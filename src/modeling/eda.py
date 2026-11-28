@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import platform
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import matplotlib
@@ -22,8 +22,15 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     report.parent.mkdir(parents=True, exist_ok=True)
     audit["source_sha256"] = source_hash(source)
+
+    def installed_version(package: str) -> str | None:
+        try:
+            return version(package)
+        except PackageNotFoundError:
+            return None
+
     audit["versions"] = {"python": platform.python_version(), **{
-        package: version(package)
+        package: installed_version(package)
         for package in ("pandas", "numpy", "scikit-learn", "matplotlib", "nbformat", "nbclient")
     }}
     (output / "audit.json").write_text(

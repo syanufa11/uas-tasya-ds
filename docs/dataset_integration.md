@@ -22,6 +22,49 @@ Langkah dan durasi aktif hanya dari activity.day_summary, tanpa menjumlahkan sum
 langkah alternatif. Tanggal aktivitas harus unik; join memakai one_to_one dan outer
 calendar. Kalender tanpa observasi tidak diisi nol.
 
+## Struktur sumber dan pemeriksaan integrasi
+
+Dataset aktivitas `com.samsung.shealth.activity.day_summary` memakai `day_time`
+sebagai label tanggal, `step_count` sebagai langkah, dan `active_time` sebagai
+durasi sumber. Implementasi menolak label waktu yang bukan tengah malam, tanggal
+duplikat, nilai negatif, langkah pecahan, dan durasi aktif di atas 24 jam. Nilai
+`active_time` dikonversi dengan pembagi 60.000 menjadi menit kandidat; unit ini
+empiris dan belum dikonfirmasi secara independen.
+
+Dataset tidur `com.samsung.shealth.sleep` menggunakan
+`com.samsung.health.sleep.start_time`, `end_time`, `time_offset`, dan `sleep_duration`.
+Waktu awal/akhir dan offset wajib terbaca; durasi tersimpan boleh kosong. Waktu
+divalidasi sebagai interval positif hingga 24 jam. Timestamp teks diperlakukan
+sebagai UTC menurut asumsi pipeline, lalu dikonversi ke Asia/Jakarta menggunakan
+offset `UTC+0700`. Tanggal integrasi tidur adalah tanggal kalender lokal saat
+bangun (`end_local`), bukan tanggal mulai tidur. Asumsi UTC ini dan batas tanggal
+aktivitas masih perlu konfirmasi terhadap ekspor/aplikasi.
+
+Jika beberapa sesi tidur berakhir pada tanggal lokal yang sama, sesi yang memiliki
+interval terpanjang dipakai sebagai sesi utama; seri dipecahkan dengan waktu mulai
+UTC paling awal. Sesi lain hanya dihitung dalam
+`secondary_sleep_session_count`, tidak dijumlahkan sebagai durasi tidur. Semua
+sesi yang overlap dengan sesi lain dikarantina, termasuk interval identik, agar
+durasi tidak terhitung ganda. Hitungan sesi tambahan tidak menyatakan bahwa sesi
+tersebut adalah nap.
+
+Aktivitas dan tidur digabung dengan outer join satu-ke-satu pada kolom tanggal,
+kemudian diperluas ke setiap hari kalender dari minimum hingga maksimum tanggal
+gabungan. Ini mempertahankan hari yang hanya memiliki aktivitas atau hanya tidur,
+serta tanggal kalender di antara keduanya tanpa pengamatan. Untuk tanggal tanpa
+catatan tidur, `sleep_duration_minutes` dan kolom tidur terkait tetap kosong
+(NaN/sel CSV kosong), bukan nol atau nilai hasil imputasi. Durasi tidur tersimpan
+yang hilang juga tidak diganti dengan interval end-start; keduanya merupakan
+kolom berbeda dengan definisi berbeda.
+
+Pemeriksaan ulang CSV gabungan yang tersedia: 740 hari kalender kandidat, 12
+kolom, 419 nilai `sleep_duration_minutes` terisi, dan 321 kosong. Semua 740 tanggal
+unik dan berurutan pada rentang 09/11/2024–18/11/2026. Ini memverifikasi hasil
+CSV lokal saat ini. Folder ekspor mentah `samsunghealth_*` tidak tersedia pada
+workspace saat pemeriksaan, sehingga pipeline sumber-ke-hasil tidak dapat
+dijalankan ulang; rincian skema dan cleaning sumber di atas mengikuti kode serta
+artefak audit lokal yang tersimpan.
+
 `date` menggunakan **dd/mm/yyyy**, sesuai arahan terbaru. Baca dengan
 `pd.to_datetime(df['date'], format='%d/%m/%Y')`. Timestamp tidur memakai ISO 8601
 dengan offset. active_time_minutes memakai konversi empiris milidetik/60000.

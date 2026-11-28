@@ -1,0 +1,50 @@
+{
+  "source": "data_processed/samsung_health_merged.csv",
+  "source_rows": 740,
+  "source_date_range": [
+    "2024-11-09",
+    "2026-11-18"
+  ],
+  "eda_rows": 740,
+  "eda_columns": 22,
+  "model_split": {
+    "method": "chronological; first 80% train, final 20% test",
+    "train_rows": 592,
+    "test_rows": 148,
+    "train_date_range": [
+      "2024-11-09",
+      "2026-06-23"
+    ],
+    "test_date_range": [
+      "2026-06-24",
+      "2026-11-18"
+    ],
+    "preprocessing_fitted": false,
+    "reason": "candidate readiness is BLOCKED; no model training or preprocessing fit"
+  },
+  "readiness": "BLOCKED",
+  "blockers": [
+    "Batas hari aktivitas UTC/Asia-Jakarta belum terkonfirmasi.",
+    "Satuan active_time_minutes masih merupakan konversi empiris.",
+    "Konversi timestamp tidur dari UTC belum dikonfirmasi pada histori aplikasi.",
+    "CSV memilih sesi terpanjang per tanggal bangun secara retrospektif; belum mewakili sesi berikutnya yang ditetapkan sebelum pengamatan."
+  ],
+  "missing_source_columns": {
+    "date": 0,
+    "sleep_duration_minutes": 321,
+    "sleep_interval_minutes": 91,
+    "sleep_start_local": 91,
+    "sleep_end_local": 91,
+    "bedtime_hour": 91,
+    "wake_hour": 91,
+    "step_count": 0,
+    "active_time_minutes": 0,
+    "secondary_sleep_session_count": 91,
+    "day_of_week": 0,
+    "is_weekend": 0
+  },
+  "outputs": [
+    "samsung_health_eda.csv",
+    "samsung_health_model_split.csv"
+  ]
+}
