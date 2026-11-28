@@ -96,7 +96,7 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
         for name in ("DummyRegressor", "LinearRegression", "RandomForestRegressor")
     )
     report.write_text(
-        "# Evaluasi Model Samsung Health — TASK 16\n\n"
+        "# Evaluasi Model Samsung Health\n\n"
         "**PRIVAT — lokal saja. Pelatihan ditunda karena masalah kritis.**\n\n"
         "## Data Understanding\n\n"
         f"CSV aktual: {audit['rows']} baris × {audit['columns']} kolom; "
@@ -130,7 +130,7 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
         "Nol tidak membuktikan perangkat dipakai. Outlier aturan 1,5×IQR: "
         + outliers + ". Flag tidak dihapus otomatis dan bukan diagnosis.\n\n"
         "Distribusi, pola hari (count/mean/median), matriks korelasi dan grafik missing "
-        "tersimpan di artifacts/task16/. Korelasi pairwise pada tanggal sama hanya "
+        "tersimpan di artifacts/modeling/. Korelasi pairwise pada tanggal sama hanya "
         "deskriptif; kalender redundan dan missing dapat memengaruhi asosiasi. "
         "Tidak digunakan sebagai bukti aktivitas mendahului tidur atau sebab-akibat.\n\n"
         "## Modeling dan Evaluation\n\n"

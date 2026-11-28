@@ -21,7 +21,7 @@ def main() -> None:
     for cell in notebook.cells:
         if cell.cell_type == "code" and (cell.outputs or cell.execution_count is not None):
             raise ValueError("Public notebook must have no executed health outputs")
-    output = ROOT / "artifacts/task16"
+    output = ROOT / "artifacts/modeling"
     os.environ["IPYTHONDIR"] = str(output / "ipython")
     os.environ["JUPYTER_RUNTIME_DIR"] = str(output / "jupyter-runtime")
     os.environ["MPLCONFIGDIR"] = str(ROOT / "artifacts/mpl-cache")
@@ -31,7 +31,7 @@ def main() -> None:
     kernel.mkdir(parents=True, exist_ok=True)
     (kernel / "kernel.json").write_text(json.dumps({
         "argv": [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
-        "display_name": "TASK 16 private local", "language": "python",
+        "display_name": "Private modeling analysis", "language": "python",
     }), encoding="utf-8")
     client = NotebookClient(
         notebook, timeout=180, kernel_name="python3",

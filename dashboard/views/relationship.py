@@ -50,7 +50,7 @@ def render() -> None:
     st.caption(
         "Pasangan demo memakai tanggal yang sama, bukan alignment temporal "
         "penelitian. Data nyata memerlukan validasi UTC, overlap, dan urutan aktivitas "
-        "sebelum onset tidur seperti prosedur TASK 11A."
+        "sebelum onset tidur sesuai prosedur analisis temporal."
     )
     st.dataframe(
         frame[["date", column, "duration_h"]],

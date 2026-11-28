@@ -1,1 +1,1 @@
-"""TASK 16: private diagnostics and untrained model specifications."""
+"""Private diagnostics and untrained model specifications."""

@@ -1,6 +1,6 @@
 # uas-tasya-ds — Analisis Data Tidur Samsung Health
 
-Pipeline dataset lokal TASK 13: lihat [panduan integrasi](docs/dataset_integration.md).
+Pipeline dataset lokal: lihat [panduan integrasi](docs/dataset_integration.md).
 CSV asli dan laporan hasil integrasi tetap privat; validasi waktu/satuan yang belum
 selesai ditandai dalam laporan lokal.
 
@@ -14,6 +14,10 @@ Proyek Data Science tingkat S2 untuk audit, pembersihan, analisis pola dan konsi
 - Menyiapkan alur pembersihan dan transformasi data yang *reproducible* tanpa mengubah data mentah dan tanpa *data leakage* pada data temporal.
 - Menganalisis pola durasi, waktu tidur/bangun, serta konsistensi tidur (termasuk perbandingan hari kerja dan akhir pekan).
 - Menyediakan dashboard interaktif berbasis Streamlit untuk eksplorasi metrik kualitas data, pola tidur, dan metodologi penelitian (saat ini menggunakan data demo sintetis yang aman untuk publikasi).
+
+Dokumentasi latar belakang, masalah pengguna, objektif bisnis, manfaat, dan
+luaran yang diharapkan tersedia di
+[`docs/objektif-bisnis.md`](docs/objektif-bisnis.md).
 
 ---
 
@@ -180,7 +184,7 @@ Praktik pengembangan perangkat lunak Python pada AI Skills (`.github/skills/pyth
 - Contoh kode program mengikuti lisensi **MIT**.
 
 
-## TASK 12 - Dashboard analitik
+## Dashboard analitik
 
 Skill orisinal `build-admin-panel` tersedia untuk Copilot di `.github/skills/`.
 Dashboard tetap Streamlit dengan Plotly dan analisis Altair yang dipertahankan.
@@ -189,12 +193,12 @@ tersedia pada menu Settings > Appearance. Semua angka publik bersifat sintetis;
 korelasi tidak menyatakan sebab-akibat.
 
 Audit lisensi, keputusan Tailwind, desain, dan bukti pengujian dijelaskan dalam
-[catatan TASK 12](docs/task12-dashboard.md). URL hosting produksi belum tercatat;
+[catatan dashboard](docs/dashboard-analytics.md). URL hosting produksi belum tercatat;
 verifikasi CI dan tampilan deployment harus dilakukan terpisah.
-## TASK 16 — Model Machine Learning
+## Model Machine Learning
 
 Notebook dan pipeline diagnostik tersedia pada
-[`docs/task16-modeling.md`](docs/task16-modeling.md).
+[`docs/modeling-readiness.md`](docs/modeling-readiness.md).
 Pelatihan masih tertahan verifikasi kontrak waktu, satuan aktivitas dan target
 sesi berikutnya. Dashboard memiliki halaman **Model Evaluation** dengan status
 metrik belum tersedia; belum ada model terbaik. Laporan dan grafik kesehatan

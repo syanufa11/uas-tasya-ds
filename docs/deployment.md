@@ -144,9 +144,9 @@ Lihat [panduan event App Control dari Microsoft](https://learn.microsoft.com/en-
 3. **Tanpa kredensial di repositori:** File `.env`, `secrets.toml`, token, dan kunci privat dilarang masuk ke repositori.
 
 
-## Pembaruan TASK 12
+## Pembaruan dashboard
 
 Dataset demo aktif ada di `src/samsung_health/dashboard_data.py`; dashboard tidak
 membaca ekspor pribadi. Dependensi UI minimum Streamlit 1.67 dan Plotly 6.
 Pilih tema melalui Settings > Appearance. Filter tersedia bersama pada sidebar.
-Lihat [bukti QA dan keterbatasan TASK 12](task12-dashboard.md).
+Lihat [bukti QA dan keterbatasan dashboard](dashboard-analytics.md).

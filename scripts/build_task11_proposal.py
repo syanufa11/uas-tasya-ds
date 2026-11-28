@@ -262,12 +262,12 @@ def main():
 
         refs = [
             (
-                "Sumber: brief TASK 11; README.md; data_audit/audit_report.md bagian 6A"
+                "Sumber: ringkasan penelitian; README.md; data_audit/audit_report.md bagian 6A"
                 ". Batas: data satu individu dan pencatatan, bukan pengukuran fisiologi"
                 "s tervalidasi."
             ),
             (
-                "Sumber: brief TASK 11; data_audit/audit_report.md bagian 4 dan 6A. Har"
+                "Sumber: ringkasan penelitian; data_audit/audit_report.md bagian 4 dan 6A. Har"
                 "i kerja/akhir pekan memerlukan definisi kalender dan kecukupan cakupan"
                 "."
             ),
@@ -351,7 +351,7 @@ def main():
             "## Sumber dan status",
             "",
             (
-                "Narasi mengacu pada brief TASK 11, README.md, data_audit/audit_report."
+                "Narasi mengacu pada ringkasan penelitian, README.md, data_audit/audit_report."
                 "md, data_audit/inventory.csv, dan data_audit/sleep_data_dictionary.csv"
                 ". Periode mengikuti timestamp teks ekspor, bukan tanggal lokal final. "
                 "Laporan cleaning belum tersedia pada saat penyusunan. Proposal belum m"

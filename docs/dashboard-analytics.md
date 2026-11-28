@@ -1,10 +1,10 @@
-# TASK 12 — Integrasi skill dan dashboard analitik
+# Integrasi skill dan dashboard analitik
 
 ## Research dan scope
 
 Framework tetap **Streamlit**, tanpa React/Next.js, autentikasi, CRUD, role,
 database, atau API tambahan. Pengolahan data tetap di `src/samsung_health/`.
-Pipeline pembersihan dan dokumen TASK 01–11 dipertahankan.
+Pipeline pembersihan dan dokumentasi penelitian sebelumnya dipertahankan.
 
 Referensi [admin panel Owais232](https://github.com/Owais232/Admin-Panel-Skill-LLM-Models)
 ditelaah bersama kedua referensinya. Izin penyalinan belum dapat ditetapkan;
@@ -13,7 +13,7 @@ skrip, atau aset upstream. Atribusi dan keputusan penggunaan ada di
 [references/attribution.md](../.github/skills/build-admin-panel/references/attribution.md).
 Skill tidak membutuhkan dependensi runtime tambahan.
 
-`tailwind-4-docs` TASK 09 tetap satu instalasi dengan lisensi BSD-3-Clause.
+`tailwind-4-docs` tetap satu instalasi dengan lisensi BSD-3-Clause.
 Panduan engineering yang sudah tersedia digunakan untuk keputusan token dan
 reuse. Snapshot dokumentasi belum diinisialisasi dan tidak diunduh. Tidak ada
 persetujuan lisensi snapshot yang diasumsikan. Tailwind v4 tidak ditambahkan ke
@@ -56,7 +56,7 @@ tooltip, dan responsivitas nyata.
 Data publik sepenuhnya sintetis: tanggal tahun 2000, seed tetap, aktivitas dibuat
 independen dari tidur. Tidak ada loader ekspor pribadi dalam jalur dashboard.
 Korelasi demo memakai tanggal yang sama dan tidak menggantikan alignment
-temporal penelitian TASK 11A; nilai r tidak menjadi kesimpulan atau sebab-akibat.
+temporal penelitian; nilai r tidak menjadi kesimpulan atau sebab-akibat.
 Score, stage, dan efficiency tidak ditampilkan sebagai hasil nyata.
 
 `validate_dataset()` memeriksa skema demo terpisah dari kelayakan data asli.
@@ -75,7 +75,7 @@ Pemeriksaan ini tidak membuktikan kualitas setiap observasi atau alignment.
 
 - Ruff seluruh proyek: lulus.
 - Pytest: 31 lulus untuk berkas yang dipublikasikan; seluruh workspace 33 lulus
-  termasuk dua test lokal TASK 11A yang sudah ada. Cakupan mencakup keenam renderer,
+  termasuk dua pengujian lokal yang sudah ada. Cakupan mencakup keenam renderer,
   perubahan jendela/jenis hari, kedua analisis tidur, pilihan metrik aktivitas/
   hubungan, tanggal tidak lengkap, data kosong, dan kegagalan skema.
 - Konfigurasi TOML, compileall, validasi skill, dan `pip check`: lulus.
@@ -91,8 +91,8 @@ Pemeriksaan ini tidak membuktikan kualitas setiap observasi atau alignment.
 
 Gunakan workflow CI yang ada; versi minimum Streamlit menjadi 1.67 untuk API UI
 yang dipakai dan Plotly 6 ditambahkan pada kedua requirements. Commit dan push
-TASK 12 hanya mencakup file task ini; perubahan bawaan `.gitignore` dan berkas
-verifikasi TASK 11A lokal tidak dicampurkan.
+Pembaruan dashboard hanya mencakup berkas terkait; perubahan bawaan `.gitignore`
+dan berkas verifikasi lokal tidak dicampurkan.
 
 URL produksi Streamlit belum tercatat di repository dan API GitHub deployments
 tidak menampilkan deployment saat audit. Keberhasilan CI tidak membuktikan

@@ -1,4 +1,4 @@
-"""Reproduce local TASK 11A diagnostics without exporting individual records."""
+"""Reproduce local dataset diagnostics without exporting individual records."""
 
 from __future__ import annotations
 

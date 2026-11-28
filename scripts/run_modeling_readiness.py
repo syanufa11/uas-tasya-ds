@@ -1,4 +1,4 @@
-"""Run TASK 16 private EDA only; intentionally never train candidate data."""
+"""Run private EDA only; intentionally never train candidate data."""
 
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ from src.modeling.eda import write_diagnostics  # noqa: E402
 if __name__ == "__main__":
     write_diagnostics(
         ROOT / "data_processed/samsung_health_merged.csv",
-        ROOT / "artifacts/task16",
+        ROOT / "artifacts/modeling",
         ROOT / "reports/model_evaluation.md",
     )
     print("Private EDA saved locally. BLOCKED: no model fitted; see private report.")

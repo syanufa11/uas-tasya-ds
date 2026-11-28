@@ -1,4 +1,4 @@
-# Integrasi skill akademik TASK 10
+# Integrasi skill akademik
 
 ## Audit dan pemilihan
 
@@ -89,7 +89,7 @@ dirender, dan diperiksa seluruh halaman/slide. Pisahkan hasil pemeriksaan paket,
 pembukaan aplikasi, dan QA visual. File uji sementara dihapus setelah inspeksi;
 script reproduksi dipertahankan.
 
-## Pemeriksaan TASK 10
+## Hasil pemeriksaan
 
 - Validator: 22 skill (19 `.github` + 3 `.agents`), tanpa masalah metadata/link lokal.
 - Smoke test: DOCX dan PPTX berhasil dibuat, disunting, dibuka ulang, serta lolos CRC/XML dan konsistensi isi.
@@ -104,7 +104,7 @@ script reproduksi dipertahankan.
   baru: seluruhnya valid.
 - Regresi `python -m pytest -q` memakai Python sistem: 21 lulus, 1 gagal pada
   smoke dashboard karena Windows App Control memblokir DLL PyArrow; tetap
-  terjadi di luar sandbox. Tidak ada kode dashboard yang diubah dalam TASK 10.
+  terjadi di luar sandbox. Kode dashboard tidak diubah dalam pembaruan ini.
   Lingkungan `.venv` memiliki PyArrow 19.0.1 yang dapat diimpor, tetapi belum
   memiliki pytest; suite ini tidak membuktikan status regresi lingkungan tersebut.
 - Pemeriksaan privasi sebelum commit: lulus, 100 file terindeks diperiksa;

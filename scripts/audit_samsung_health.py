@@ -278,7 +278,7 @@ year_counts=Counter(b.year for b in ends)
 month_counts=Counter(b.strftime('%Y-%m') for b in ends)
 constant={c:next(iter(v)) for c in h if len(v:={r[c] for r in s if r[c]})==1 and not any(x in c for x in ['uuid','pkg_name'])}
 dup_content=len(s)-len(set(J({k:v for k,v in r.items() if k not in [key('datauuid'),key('create_time'),key('update_time')]}) for r in s))
-report=f'''# Audit dataset Samsung Health — TASK 01
+report=f'''# Audit dataset Samsung Health
 
 Tanggal audit: 18 November 2026 (Asia/Jakarta). Data kesehatan pribadi; seluruh hasil audit hanya untuk penyimpanan lokal. Identitas akun, nama perangkat personal, UUID, komentar, dan nilai profil pribadi tidak ditampilkan di laporan ini. Nama file pada inventaris menggunakan path relatif terhadap akar ekspor (nama folder akun tidak disalin).
 

@@ -135,7 +135,7 @@ def validate_daily(frame: pd.DataFrame) -> dict:
 def prior_activity_dates(sleep_starts: pd.Series) -> pd.Series:
     """Conservative retrospective exposure D: UTC date(start)-1, closed before sleep.
 
-    Never substitute wake date minus one. A predictive task also needs availability
+    Never substitute wake date minus one. Prediction also requires availability
     verification, chronological splits, and a target definition fixed in advance.
     """
     starts = pd.to_datetime(sleep_starts, utc=True, errors="raise")

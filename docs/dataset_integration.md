@@ -1,4 +1,4 @@
-# Integrasi dataset lokal — TASK 13
+# Integrasi dataset lokal
 
 Pipeline membaca ekspor asli tanpa mengubahnya dan menghasilkan satu CSV privat:
 `data_processed/samsung_health_merged.csv`. Laporan berisi hasil aktual berada di

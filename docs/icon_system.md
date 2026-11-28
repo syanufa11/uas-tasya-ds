@@ -1,4 +1,4 @@
-# Sistem ikon dashboard — TASK 15
+# Sistem ikon dashboard
 
 Dashboard tetap memakai Streamlit, tanpa React atau dependensi ikon tambahan.
 Audit menemukan emoji pada favicon, Overview, Data Quality, Methodology, banner
@@ -72,7 +72,7 @@ metrik, dan keadaan kosong/error. Pemeriksaan visual browser desktop/mobile
 dan light/dark harus dilaporkan terpisah dari AppTest dan agent API.
 
 Tidak ada pembacaan CSV privat, perubahan dataset, algoritma, atau hasil
-analisis. Perubahan TASK 13 yang sudah ada tidak disertakan dalam commit ikon.
+analisis. Perubahan integrasi dataset sebelumnya tidak disertakan dalam pembaruan ikon.
 
 Hasil eksekusi lokal: Ruff seluruh proyek lulus, 63 tes lulus menggunakan
 dependensi `.venv` dan pytest dari instalasi Python lokal. Enam halaman pada

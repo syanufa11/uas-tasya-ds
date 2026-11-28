@@ -129,14 +129,14 @@ def write_report(evidence: dict) -> None:
     """Generate the private academic report from actual aggregate validation."""
     v = evidence["validation"]
     lines = [
-        "# Integrasi Dataset Samsung Health — TASK 13",
+        "# Integrasi Dataset Samsung Health",
         "", "**PRIVAT, hanya lokal. Status: kandidat; belum siap untuk ML final.**", "",
         "## Data Understanding dan Data Preparation", "",
         "Sumber: CSV sleep dan activity.day_summary dari satu ekspor asli. Parser proyek "
         "menangani preamble, BOM UTF-8, header kedua, dan field terminal kosong; struktur "
         "malformed ditolak. Tidak ada imputasi, penggabungan seri langkah, atau perubahan raw.",
         "", "Sumber langkah alternatif step_daily_trend dan pedometer_day_summary mempunyai "
-        "beberapa sumber per hari (audit TASK 01); keduanya tidak ditambahkan atau dijumlahkan. "
+        "beberapa sumber per hari (lihat laporan audit); keduanya tidak ditambahkan atau dijumlahkan. "
         "activity.day_summary menjadi satu-satunya sumber aktivitas dan langkah.",
         "", "## Aturan waktu, agregasi, dan join", "",
         "Zona keluaran Asia/Jakarta. Teks waktu tidur diasumsikan UTC lalu dikonversi sekali "
@@ -162,7 +162,7 @@ def write_report(evidence: dict) -> None:
         "dan end_time; sleep_duration_minutes dari sleep_duration asli. sleep_interval_minutes "
         "= (end-start)/60 detik, tidak mengisi durasi asli. step_count dan active_time berasal "
         "hanya dari activity.day_summary. active_time/60000 merupakan konversi menit empiris "
-        "berdasarkan mTimeUnit=600000 serta rekonsiliasi JSON pada TASK 11A; bukan konfirmasi "
+        "berdasarkan mTimeUnit=600000 serta rekonsiliasi JSON; bukan konfirmasi "
         "resmi satuan ekspor. distance_km tidak dimasukkan karena satuan jarak ekspor belum pasti.",
         "", "| Kolom | Satuan/definisi | Missing | Persen |", "| --- | --- | ---: | ---: |",
     ]
@@ -204,7 +204,7 @@ def write_report(evidence: dict) -> None:
         "python -m pytest -q", "python -m ruff check src/samsung_health/merged.py "
         "scripts/build_merged_dataset.py tests/test_merged_dataset.py", "```", "",
         "CSV UTF-8 tanpa BOM, separator koma; hanya satu CSV utama di data_processed/. "
-        "JSON diagnostik di data_audit/task13_validation.json. Laporan ini juga diabaikan Git "
+        "JSON diagnostik tersimpan di data_audit/task13_validation.json. Laporan ini juga diabaikan Git "
         "karena berisi statistik kesehatan. Dokumentasi publik hanya memuat metode. "
         "Dashboard demo tetap sintetis; tidak dihubungkan ke CSV privat. Tidak ada push "
         "selama masalah validasi kritis belum selesai.",
