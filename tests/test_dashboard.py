@@ -33,13 +33,13 @@ def test_requirements_files_include_core_dependencies() -> None:
             assert pkg in content, f"{pkg} missing in {rel_path}"
 
 
-def test_synthetic_sleep_is_deterministic_and_labeled_demo() -> None:
-    """Verify synthetic_sleep produces reproducible, bounded synthetic data."""
-    assert "SINTETIS" in common.DEMO_LABEL.upper()
-    assert "BUKAN" in common.DEMO_LABEL.upper()
+def test_research_dataset_loads_with_expected_schema_and_label() -> None:
+    """Verify research dataset loader produces bounded data and explicit provenance label."""
+    assert "PENELITIAN FINAL" in common.RESEARCH_LABEL.upper()
+    assert "BLOCKED" in common.RESEARCH_LABEL.upper()
 
-    df1 = common.synthetic_sleep(days=30, seed=42)
-    df2 = common.synthetic_sleep(days=30, seed=42)
+    df1 = common.load_research_dataset()
+    df2 = common.load_research_dataset()
     pd.testing.assert_frame_equal(df1, df2)
 
     expected_cols = {
@@ -47,38 +47,22 @@ def test_synthetic_sleep_is_deterministic_and_labeled_demo() -> None:
         "bed_hour",
         "duration_h",
         "wake_hour",
-        "deep_pct",
-        "rem_pct",
-        "light_pct",
+        "step_count",
+        "active_min",
         "weekday",
         "is_weekend",
     }
     assert expected_cols.issubset(df1.columns)
-    assert len(df1) == 30
-    assert (df1["duration_h"] >= 3.5).all() and (df1["duration_h"] <= 10.0).all()
-    stage_sum = df1["deep_pct"] + df1["rem_pct"] + df1["light_pct"]
-    assert (stage_sum - 100.0).abs().max() < 1e-6
+    assert len(df1) > 0
+    valid_dur = df1["duration_h"].dropna()
+    assert (valid_dur > 0).all() and (valid_dur <= 24.0).all()
 
 
-def test_synthetic_quality_structure() -> None:
-    """Verify synthetic_quality returns expected schema."""
-    df = common.synthetic_quality()
-    assert list(df.columns) == ["Check", "Status", "Demo count"]
-    assert len(df) == 5
-
-
-def test_theme_css_supports_dark_and_light_modes() -> None:
-    """Verify design tokens and responsive rules are present for both dark and light modes."""
-    dark_css = common.build_theme_css("dark")
-    light_css = common.build_theme_css("light")
-    for css in (dark_css, light_css):
-        assert "--sh-navy:" in css
-        assert "--sh-indigo:" in css
-        assert "--sh-cyan:" in css
-        assert "@media (max-width: 768px)" in css
-    assert "#0B1120" in dark_css
-    # Native Streamlit themes own widget/card colors; the legacy CSS helper is retained.
-    assert "#F8FAFC" in light_css
+def test_theme_config_supports_dark_and_light_modes() -> None:
+    """Verify native Streamlit theme tokens are configured for both dark and light modes."""
+    assert common.PALETTE["navy"] == "#0B1120"
+    assert common.PALETTE["indigo"] == "#4F46E5"
+    assert common.PALETTE["cyan"] == "#06B6D4"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert config["theme"]["light"]["backgroundColor"] == "#F8FAFC"
     assert config["theme"]["dark"]["backgroundColor"] == "#0B1120"

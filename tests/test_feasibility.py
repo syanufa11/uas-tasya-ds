@@ -14,12 +14,14 @@ def test_conservative_bucket_and_overlap_quarantine(source_is_utc: bool) -> None
         ("2026-01-04 16:00", "2026-01-04 22:00"),
         ("2026-01-04 16:00", "2026-01-04 22:00"),
     ]
-    frame = pd.DataFrame({
-        "com.samsung.health.sleep.start_time": [s for s, _ in intervals],
-        "com.samsung.health.sleep.end_time": [e for _, e in intervals],
-        "com.samsung.health.sleep.time_offset": ["UTC+0700"] * 4,
-        "sleep_duration": [pd.NA] * 4,
-    })
+    frame = pd.DataFrame(
+        {
+            "com.samsung.health.sleep.start_time": [s for s, _ in intervals],
+            "com.samsung.health.sleep.end_time": [e for _, e in intervals],
+            "com.samsung.health.sleep.time_offset": ["UTC+0700"] * 4,
+            "sleep_duration": [pd.NA] * 4,
+        }
+    )
     selected, info = prepare(frame, source_is_utc)
     assert info["overlapping_rows"] == 2
     assert info["after_overlap_quarantine"] == 2

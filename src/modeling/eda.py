@@ -29,10 +29,13 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
         except PackageNotFoundError:
             return None
 
-    audit["versions"] = {"python": platform.python_version(), **{
-        package: installed_version(package)
-        for package in ("pandas", "numpy", "scikit-learn", "matplotlib", "nbformat", "nbclient")
-    }}
+    audit["versions"] = {
+        "python": platform.python_version(),
+        **{
+            package: installed_version(package)
+            for package in ("pandas", "numpy", "scikit-learn", "matplotlib", "nbformat", "nbclient")
+        },
+    }
     (output / "audit.json").write_text(
         json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
     )
@@ -44,8 +47,11 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
 
     fig, ax = plt.subplots(figsize=(8, 4), layout="constrained")
     frame[TARGET].dropna().plot.hist(bins=20, ax=ax)
-    ax.set(xlabel="Durasi tersimpan (menit)", ylabel="Jumlah observasi",
-           title="Distribusi tidur kandidat — privat")
+    ax.set(
+        xlabel="Durasi tersimpan (menit)",
+        ylabel="Jumlah observasi",
+        title="Distribusi tidur kandidat — privat",
+    )
     figures.append((fig, "sleep_distribution.png"))
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
@@ -135,7 +141,8 @@ def write_diagnostics(source: Path, output: Path, report: Path) -> dict:
         f"Target hilang: {audit['missing'][TARGET]}; hari bernilai langkah nol: "
         f"{audit['zero_step_days']}. Missing target tidak diimputasi. "
         "Nol tidak membuktikan perangkat dipakai. Outlier aturan 1,5×IQR: "
-        + outliers + ". Flag tidak dihapus otomatis dan bukan diagnosis.\n\n"
+        + outliers
+        + ". Flag tidak dihapus otomatis dan bukan diagnosis.\n\n"
         "Distribusi, pola hari (count/mean/median), matriks korelasi dan grafik missing "
         "tersimpan di artifacts/modeling/. Korelasi pairwise pada tanggal sama hanya "
         "deskriptif; kalender redundan dan missing dapat memengaruhi asosiasi. "

@@ -48,13 +48,18 @@ Use this skill whenever the user:
 import csv
 import pandas as pd
 
+
 def read_csv_safe(path, nrows=None):
     for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
             with open(path, "r", encoding=enc, newline="") as f:
                 sample = f.read(4096)
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
-            return pd.read_csv(path, encoding=enc, sep=dialect.delimiter, nrows=nrows), enc, dialect.delimiter
+            return (
+                pd.read_csv(path, encoding=enc, sep=dialect.delimiter, nrows=nrows),
+                enc,
+                dialect.delimiter,
+            )
         except Exception:
             continue
     return pd.read_csv(path, encoding="latin-1", nrows=nrows), "latin-1", ","

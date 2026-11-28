@@ -14,18 +14,26 @@ from src.modeling.readiness import audit_candidate, load_candidate, require_read
 def candidate(tmp_path):
     """Synthetic data deliberately crossing Jakarta midnight; not research results."""
     path = tmp_path / "synthetic.csv"
-    pd.DataFrame({
-        "date": ["01/01/2026", "02/01/2026", "03/01/2026"],
-        "sleep_start_local": [
-            "2026-01-01T01:00:00+07:00", "2026-01-02T23:00:00+07:00", None,
-        ],
-        "sleep_end_local": [
-            "2026-01-01T08:00:00+07:00", "2026-01-03T06:00:00+07:00", None,
-        ],
-        "sleep_duration_minutes": [420, 420, None],
-        "step_count": [1000, 2000, 3000], "active_time_minutes": [10, 20, 30],
-        "day_of_week": [3, 4, 5], "is_weekend": [0, 0, 1],
-    }).to_csv(path, index=False)
+    pd.DataFrame(
+        {
+            "date": ["01/01/2026", "02/01/2026", "03/01/2026"],
+            "sleep_start_local": [
+                "2026-01-01T01:00:00+07:00",
+                "2026-01-02T23:00:00+07:00",
+                None,
+            ],
+            "sleep_end_local": [
+                "2026-01-01T08:00:00+07:00",
+                "2026-01-03T06:00:00+07:00",
+                None,
+            ],
+            "sleep_duration_minutes": [420, 420, None],
+            "step_count": [1000, 2000, 3000],
+            "active_time_minutes": [10, 20, 30],
+            "day_of_week": [3, 4, 5],
+            "is_weekend": [0, 0, 1],
+        }
+    ).to_csv(path, index=False)
     return path
 
 
@@ -83,7 +91,7 @@ def test_public_model_page_has_no_private_imports_or_fake_metrics():
     at.run(timeout=30)
     assert not at.exception
     assert len(at.table) == 1
-    assert "Belum tersedia" in at.table[0].value.to_string()
+    assert "BLOCKED (Belum dilatih)" in at.table[0].value.to_string()
     assert not at.get("plotly_chart")
 
 

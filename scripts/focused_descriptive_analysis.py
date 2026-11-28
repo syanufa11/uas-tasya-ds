@@ -19,6 +19,7 @@ Constraints:
     - Circular statistics used for bedtime_hour and wake_hour.
     - Complete pairs used for correlation analysis.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -27,6 +28,7 @@ import platform
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -158,7 +160,9 @@ def circular_hour_stats(series: pd.Series, shift_midnight: bool = False) -> dict
         "q3_hour": round(q3_h, 2),
         "q3_hhmm": hours_to_hhmm(q3_h),
         "iqr_hours": round(iqr_h, 2),
-        "clock_representation": "shifted_midnight (hours<12 + 24)" if shift_midnight else "standard (0-24)",
+        "clock_representation": "shifted_midnight (hours<12 + 24)"
+        if shift_midnight
+        else "standard (0-24)",
     }
 
 
@@ -166,7 +170,15 @@ def correlation_pair(df: pd.DataFrame, x_col: str, y_col: str) -> dict:
     pair = df[[x_col, y_col]].dropna()
     n = int(len(pair))
     if n < 3 or pair[x_col].nunique() < 2 or pair[y_col].nunique() < 2:
-        return {"x": x_col, "y": y_col, "n": n, "pearson_r": None, "pearson_p": None, "spearman_rho": None, "spearman_p": None}
+        return {
+            "x": x_col,
+            "y": y_col,
+            "n": n,
+            "pearson_r": None,
+            "pearson_p": None,
+            "spearman_rho": None,
+            "spearman_p": None,
+        }
     pr, pp = pearsonr(pair[x_col], pair[y_col])
     sr, sp = spearmanr(pair[x_col], pair[y_col])
     return {
@@ -221,8 +233,20 @@ def generate_visualizations(
     s_dur = df_main["sleep_duration_minutes"].dropna()
     fig, ax = plt.subplots(figsize=(8.5, 4.8))
     ax.hist(s_dur, bins=24, color="#4C78A8", edgecolor="white", alpha=0.88)
-    ax.axvline(s_dur.mean(), color="#E45756", linestyle="--", linewidth=1.8, label=f"Mean = {s_dur.mean():.1f} menit")
-    ax.axvline(s_dur.median(), color="#2CA02C", linestyle="-", linewidth=1.8, label=f"Median = {s_dur.median():.1f} menit")
+    ax.axvline(
+        s_dur.mean(),
+        color="#E45756",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Mean = {s_dur.mean():.1f} menit",
+    )
+    ax.axvline(
+        s_dur.median(),
+        color="#2CA02C",
+        linestyle="-",
+        linewidth=1.8,
+        label=f"Median = {s_dur.median():.1f} menit",
+    )
     ax.set_title(f"Distribusi Durasi Tidur Tercatat (n = {len(s_dur)})\n{period_label}")
     ax.set_xlabel("Durasi Tidur Tercatat (menit)")
     ax.set_ylabel("Frekuensi (Jumlah Hari)")
@@ -231,7 +255,7 @@ def generate_visualizations(
 
     # 2. Boxplot durasi tidur
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
-    bp = ax.boxplot(
+    ax.boxplot(
         s_dur,
         vert=False,
         patch_artist=True,
@@ -244,10 +268,20 @@ def generate_visualizations(
     )
     q1, med, q3 = s_dur.quantile(0.25), s_dur.median(), s_dur.quantile(0.75)
     ax.annotate(f"Q1={q1:.1f}", xy=(q1, 1.26), ha="center", fontsize=9, color="#2F4B7C")
-    ax.annotate(f"Median={med:.1f}", xy=(med, 0.72), ha="center", fontsize=9, color="#D62728", fontweight="bold")
+    ax.annotate(
+        f"Median={med:.1f}",
+        xy=(med, 0.72),
+        ha="center",
+        fontsize=9,
+        color="#D62728",
+        fontweight="bold",
+    )
     ax.annotate(f"Q3={q3:.1f}", xy=(q3, 1.26), ha="center", fontsize=9, color="#2F4B7C")
     ax.set_yticks([])
-    ax.set_title(f"Boxplot Sebaran Durasi Tidur Tercatat (n = {len(s_dur)}, IQR = {q3 - q1:.1f} menit)\n{period_label}")
+    ax.set_title(
+        f"Boxplot Sebaran Durasi Tidur Tercatat (n = {len(s_dur)}, "
+        f"IQR = {q3 - q1:.1f} menit)\n{period_label}"
+    )
     ax.set_xlabel("Durasi Tidur Tercatat (menit)")
     created.append(save_fig(fig, "fokus-boxplot-durasi-tidur.png"))
 
@@ -255,12 +289,20 @@ def generate_visualizations(
     bed = df_main["bedtime_hour"].dropna()
     wake = df_main["wake_hour"].dropna()
     bed_shifted = np.where(bed < 12.0, bed + 24.0, bed)
-    circ_bed_shifted = sleep_circ_bed["circular_mean_hour"] + (24.0 if sleep_circ_bed["circular_mean_hour"] < 12.0 else 0.0)
+    circ_bed_shifted = sleep_circ_bed["circular_mean_hour"] + (
+        24.0 if sleep_circ_bed["circular_mean_hour"] < 12.0 else 0.0
+    )
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.6))
     bins_bed = np.arange(18, 36.5, 1.0)
     ax1.hist(bed_shifted, bins=bins_bed, color="#54A24B", edgecolor="white", alpha=0.88)
-    ax1.axvline(circ_bed_shifted, color="#E45756", linestyle="--", linewidth=1.8, label=f"Circular Mean = {sleep_circ_bed['circular_mean_hhmm']}")
+    ax1.axvline(
+        circ_bed_shifted,
+        color="#E45756",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Circular Mean = {sleep_circ_bed['circular_mean_hhmm']}",
+    )
     xticks_bed = np.arange(18, 37, 2)
     ax1.set_xticks(xticks_bed)
     ax1.set_xticklabels([f"{int(x % 24):02d}:00" for x in xticks_bed], rotation=30, ha="right")
@@ -271,7 +313,13 @@ def generate_visualizations(
 
     bins_wake = np.arange(0, 24.5, 1.0)
     ax2.hist(wake, bins=bins_wake, color="#72B7B2", edgecolor="white", alpha=0.88)
-    ax2.axvline(sleep_circ_wake["circular_mean_hour"], color="#E45756", linestyle="--", linewidth=1.8, label=f"Circular Mean = {sleep_circ_wake['circular_mean_hhmm']}")
+    ax2.axvline(
+        sleep_circ_wake["circular_mean_hour"],
+        color="#E45756",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Circular Mean = {sleep_circ_wake['circular_mean_hhmm']}",
+    )
     xticks_wake = np.arange(0, 25, 2)
     ax2.set_xticks(xticks_wake)
     ax2.set_xticklabels([f"{int(x % 24):02d}:00" for x in xticks_wake], rotation=30, ha="right")
@@ -280,14 +328,24 @@ def generate_visualizations(
     ax2.set_ylabel("Frekuensi (Jumlah Hari)")
     ax2.legend(frameon=True, facecolor="white")
 
-    fig.suptitle(f"Distribusi Waktu Mulai dan Bangun Tidur — {period_label}", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle(
+        f"Distribusi Waktu Mulai dan Bangun Tidur — {period_label}",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
     created.append(save_fig(fig, "fokus-distribusi-waktu-tidur-bangun.png"))
 
     # 4. Pola durasi tidur berdasarkan hari dalam minggu
     fig, ax = plt.subplots(figsize=(10, 4.8))
-    day_data = [df_main.loc[df_main["weekday"] == d, "sleep_duration_minutes"].dropna().values for d in DAY_ORDER]
-    day_labels = [f"{DAY_LABELS_ID[d]}\n(n={len(vals)})" for d, vals in zip(DAY_ORDER, day_data)]
-    bp = ax.boxplot(
+    day_data = [
+        df_main.loc[df_main["weekday"] == d, "sleep_duration_minutes"].dropna().values
+        for d in DAY_ORDER
+    ]
+    day_labels = [
+        f"{DAY_LABELS_ID[d]}\n(n={len(vals)})" for d, vals in zip(DAY_ORDER, day_data, strict=True)
+    ]
+    ax.boxplot(
         day_data,
         tick_labels=day_labels,
         patch_artist=True,
@@ -296,8 +354,18 @@ def generate_visualizations(
         flierprops={"marker": "o", "markersize": 4, "alpha": 0.6},
     )
     means = [float(np.mean(v)) for v in day_data]
-    ax.plot(range(1, 8), means, color="#E45756", marker="D", markersize=6, linewidth=1.5, label="Mean per Hari")
-    ax.set_title(f"Pola Durasi Tidur Berdasarkan Hari dalam Minggu (Tanggal Bangun)\n{period_label}")
+    ax.plot(
+        range(1, 8),
+        means,
+        color="#E45756",
+        marker="D",
+        markersize=6,
+        linewidth=1.5,
+        label="Mean per Hari",
+    )
+    ax.set_title(
+        f"Pola Durasi Tidur Berdasarkan Hari dalam Minggu (Tanggal Bangun)\n{period_label}"
+    )
     ax.set_ylabel("Durasi Tidur Tercatat (menit)")
     ax.legend(frameon=True, facecolor="white")
     created.append(save_fig(fig, "fokus-tidur-hari-minggu.png"))
@@ -331,15 +399,42 @@ def generate_visualizations(
     ax2.set_title("Jumlah Langkah (step_count): Hari Kerja vs Akhir Pekan")
     ax2.set_ylabel("Jumlah Langkah (langkah/hari)")
 
-    fig.suptitle(f"Perbandingan Hari Kerja vs Akhir Pekan — {period_label}", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle(
+        f"Perbandingan Hari Kerja vs Akhir Pekan — {period_label}",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
     created.append(save_fig(fig, "fokus-perbandingan-weekday-weekend.png"))
 
     # 6. Tren durasi tidur bulanan & kuartalan
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.5, 7.2))
     x_m = np.arange(len(monthly_df))
-    ax1.fill_between(x_m, monthly_df["sleep_q1"], monthly_df["sleep_q3"], color="#4C78A8", alpha=0.22, label="Rentang IQR (Q1–Q3)")
-    ax1.plot(x_m, monthly_df["sleep_mean"], color="#4C78A8", marker="o", linewidth=2.0, label="Mean Bulanan")
-    ax1.plot(x_m, monthly_df["sleep_median"], color="#E45756", marker="s", linestyle="--", linewidth=1.6, label="Median Bulanan")
+    ax1.fill_between(
+        x_m,
+        monthly_df["sleep_q1"],
+        monthly_df["sleep_q3"],
+        color="#4C78A8",
+        alpha=0.22,
+        label="Rentang IQR (Q1–Q3)",
+    )
+    ax1.plot(
+        x_m,
+        monthly_df["sleep_mean"],
+        color="#4C78A8",
+        marker="o",
+        linewidth=2.0,
+        label="Mean Bulanan",
+    )
+    ax1.plot(
+        x_m,
+        monthly_df["sleep_median"],
+        color="#E45756",
+        marker="s",
+        linestyle="--",
+        linewidth=1.6,
+        label="Median Bulanan",
+    )
     ax1.set_xticks(x_m)
     ax1.set_xticklabels(monthly_df.index, rotation=35, ha="right")
     ax1.set_ylabel("Durasi Tidur (menit)")
@@ -347,7 +442,14 @@ def generate_visualizations(
     ax1.legend(frameon=True, facecolor="white")
 
     x_q = np.arange(len(quarterly_df))
-    bars = ax2.bar(x_q, quarterly_df["sleep_mean"], color="#72B7B2", alpha=0.85, edgecolor="#2F4B7C", width=0.55)
+    bars = ax2.bar(
+        x_q,
+        quarterly_df["sleep_mean"],
+        color="#72B7B2",
+        alpha=0.85,
+        edgecolor="#2F4B7C",
+        width=0.55,
+    )
     ax2.errorbar(
         x_q,
         quarterly_df["sleep_mean"],
@@ -358,7 +460,7 @@ def generate_visualizations(
         linewidth=1.4,
         label="± 1 SD",
     )
-    for bar, (_, row) in zip(bars, quarterly_df.iterrows()):
+    for bar, (_, row) in zip(bars, quarterly_df.iterrows(), strict=True):
         ax2.text(
             bar.get_x() + bar.get_width() / 2,
             bar.get_height() + 8,
@@ -377,42 +479,118 @@ def generate_visualizations(
 
     # 7. Distribusi step_count
     steps = df_main["step_count"].dropna()
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.8, 5.4), gridspec_kw={"height_ratios": [3.2, 1]}, sharex=True)
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(8.8, 5.4), gridspec_kw={"height_ratios": [3.2, 1]}, sharex=True
+    )
     ax1.hist(steps, bins=28, color="#F58518", edgecolor="white", alpha=0.88)
-    ax1.axvline(steps.mean(), color="#4C78A8", linestyle="--", linewidth=1.8, label=f"Mean = {steps.mean():.1f}")
-    ax1.axvline(steps.median(), color="#2CA02C", linestyle="-", linewidth=1.8, label=f"Median = {steps.median():.1f}")
-    ax1.set_title(f"Distribusi Jumlah Langkah Harian (step_count, n = {len(steps)}, nol = {int((steps == 0).sum())})\n{period_label}")
+    ax1.axvline(
+        steps.mean(),
+        color="#4C78A8",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Mean = {steps.mean():.1f}",
+    )
+    ax1.axvline(
+        steps.median(),
+        color="#2CA02C",
+        linestyle="-",
+        linewidth=1.8,
+        label=f"Median = {steps.median():.1f}",
+    )
+    ax1.set_title(
+        f"Distribusi Jumlah Langkah Harian (step_count, n = {len(steps)}, "
+        f"nol = {int((steps == 0).sum())})\n{period_label}"
+    )
     ax1.set_ylabel("Frekuensi (Jumlah Hari)")
     ax1.legend(frameon=True, facecolor="white")
-    ax2.boxplot(steps, vert=False, patch_artist=True, widths=0.5, boxprops={"facecolor": "#F58518", "alpha": 0.65}, medianprops={"color": "#1F1F1F", "linewidth": 1.8})
+    ax2.boxplot(
+        steps,
+        vert=False,
+        patch_artist=True,
+        widths=0.5,
+        boxprops={"facecolor": "#F58518", "alpha": 0.65},
+        medianprops={"color": "#1F1F1F", "linewidth": 1.8},
+    )
     ax2.set_yticks([])
     ax2.set_xlabel("Jumlah Langkah (langkah; batas agregasi harian belum terverifikasi)")
     created.append(save_fig(fig, "fokus-distribusi-step-count.png"))
 
     # 8. Distribusi active_time_minutes
     act = df_main["active_time_minutes"].dropna()
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.8, 5.4), gridspec_kw={"height_ratios": [3.2, 1]}, sharex=True)
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(8.8, 5.4), gridspec_kw={"height_ratios": [3.2, 1]}, sharex=True
+    )
     ax1.hist(act, bins=28, color="#E45756", edgecolor="white", alpha=0.85)
-    ax1.axvline(act.mean(), color="#4C78A8", linestyle="--", linewidth=1.8, label=f"Mean = {act.mean():.1f}")
-    ax1.axvline(act.median(), color="#2CA02C", linestyle="-", linewidth=1.8, label=f"Median = {act.median():.1f}")
-    ax1.set_title(f"Distribusi Active Time Harian (n = {len(act)}, nol = {int((act == 0).sum())})\n{period_label}")
+    ax1.axvline(
+        act.mean(), color="#4C78A8", linestyle="--", linewidth=1.8, label=f"Mean = {act.mean():.1f}"
+    )
+    ax1.axvline(
+        act.median(),
+        color="#2CA02C",
+        linestyle="-",
+        linewidth=1.8,
+        label=f"Median = {act.median():.1f}",
+    )
+    ax1.set_title(
+        f"Distribusi Active Time Harian (n = {len(act)}, "
+        f"nol = {int((act == 0).sum())})\n{period_label}"
+    )
     ax1.set_ylabel("Frekuensi (Jumlah Hari)")
     ax1.legend(frameon=True, facecolor="white")
-    ax2.boxplot(act, vert=False, patch_artist=True, widths=0.5, boxprops={"facecolor": "#E45756", "alpha": 0.65}, medianprops={"color": "#1F1F1F", "linewidth": 1.8})
+    ax2.boxplot(
+        act,
+        vert=False,
+        patch_artist=True,
+        widths=0.5,
+        boxprops={"facecolor": "#E45756", "alpha": 0.65},
+        medianprops={"color": "#1F1F1F", "linewidth": 1.8},
+    )
     ax2.set_yticks([])
     ax2.set_xlabel("Active Time (menit kandidat; satuan & batas agregasi belum terverifikasi)")
     created.append(save_fig(fig, "fokus-distribusi-active-time.png"))
 
     # 9. Tren aktivitas bulanan & kuartalan
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.5, 6.8), sharex=True)
-    ax1.plot(x_m, monthly_df["step_mean"], color="#F58518", marker="o", linewidth=2.0, label="Mean Bulanan")
-    ax1.plot(x_m, monthly_df["step_median"], color="#4C78A8", marker="s", linestyle="--", linewidth=1.6, label="Median Bulanan")
+    ax1.plot(
+        x_m,
+        monthly_df["step_mean"],
+        color="#F58518",
+        marker="o",
+        linewidth=2.0,
+        label="Mean Bulanan",
+    )
+    ax1.plot(
+        x_m,
+        monthly_df["step_median"],
+        color="#4C78A8",
+        marker="s",
+        linestyle="--",
+        linewidth=1.6,
+        label="Median Bulanan",
+    )
     ax1.set_ylabel("Jumlah Langkah (langkah)")
-    ax1.set_title(f"Tren Bulanan Aktivitas Harian (step_count & active_time_minutes) — {period_label}")
+    ax1.set_title(
+        f"Tren Bulanan Aktivitas Harian (step_count & active_time_minutes) — {period_label}"
+    )
     ax1.legend(frameon=True, facecolor="white")
 
-    ax2.plot(x_m, monthly_df["active_mean"], color="#E45756", marker="o", linewidth=2.0, label="Mean Bulanan")
-    ax2.plot(x_m, monthly_df["active_median"], color="#2CA02C", marker="s", linestyle="--", linewidth=1.6, label="Median Bulanan")
+    ax2.plot(
+        x_m,
+        monthly_df["active_mean"],
+        color="#E45756",
+        marker="o",
+        linewidth=2.0,
+        label="Mean Bulanan",
+    )
+    ax2.plot(
+        x_m,
+        monthly_df["active_median"],
+        color="#2CA02C",
+        marker="s",
+        linestyle="--",
+        linewidth=1.6,
+        label="Median Bulanan",
+    )
     ax2.set_xticks(x_m)
     ax2.set_xticklabels(monthly_df.index, rotation=35, ha="right")
     ax2.set_ylabel("Active Time (menit kandidat)")
@@ -424,25 +602,48 @@ def generate_visualizations(
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.9))
     p1 = df_main[["step_count", "sleep_duration_minutes"]].dropna()
     c1 = corr_main["step_count__sleep_duration_minutes"]
-    ax1.scatter(p1["step_count"], p1["sleep_duration_minutes"], alpha=0.58, color="#4C78A8", edgecolors="white", linewidth=0.4, s=36)
+    ax1.scatter(
+        p1["step_count"],
+        p1["sleep_duration_minutes"],
+        alpha=0.58,
+        color="#4C78A8",
+        edgecolors="white",
+        linewidth=0.4,
+        s=36,
+    )
     ax1.set_title(
         f"step_count vs sleep_duration_minutes (n = {c1['n']})\n"
-        f"Pearson r = {c1['pearson_r']:.3f} (p={c1['pearson_p']:.3f}) | Spearman ρ = {c1['spearman_rho']:.3f} (p={c1['spearman_p']:.3f})"
+        f"Pearson r = {c1['pearson_r']:.3f} (p={c1['pearson_p']:.3f}) | "
+        f"Spearman ρ = {c1['spearman_rho']:.3f} (p={c1['spearman_p']:.3f})"
     )
     ax1.set_xlabel("Jumlah Langkah (langkah; tanggal kalender sama)")
     ax1.set_ylabel("Durasi Tidur Tercatat (menit)")
 
     p2 = df_main[["active_time_minutes", "sleep_duration_minutes"]].dropna()
     c2 = corr_main["active_time_minutes__sleep_duration_minutes"]
-    ax2.scatter(p2["active_time_minutes"], p2["sleep_duration_minutes"], alpha=0.58, color="#E45756", edgecolors="white", linewidth=0.4, s=36)
+    ax2.scatter(
+        p2["active_time_minutes"],
+        p2["sleep_duration_minutes"],
+        alpha=0.58,
+        color="#E45756",
+        edgecolors="white",
+        linewidth=0.4,
+        s=36,
+    )
     ax2.set_title(
         f"active_time_minutes vs sleep_duration_minutes (n = {c2['n']})\n"
-        f"Pearson r = {c2['pearson_r']:.3f} (p={c2['pearson_p']:.3f}) | Spearman ρ = {c2['spearman_rho']:.3f} (p={c2['spearman_p']:.3f})"
+        f"Pearson r = {c2['pearson_r']:.3f} (p={c2['pearson_p']:.3f}) | "
+        f"Spearman ρ = {c2['spearman_rho']:.3f} (p={c2['spearman_p']:.3f})"
     )
     ax2.set_xlabel("Active Time (menit kandidat; satuan belum terverifikasi)")
     ax2.set_ylabel("Durasi Tidur Tercatat (menit)")
 
-    fig.suptitle(f"Asosiasi Eksploratif Non-Kausal pada Tanggal Kalender Sama — {period_label}", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle(
+        f"Asosiasi Eksploratif Non-Kausal pada Tanggal Kalender Sama — {period_label}",
+        fontsize=12.5,
+        fontweight="bold",
+        y=1.02,
+    )
     created.append(save_fig(fig, "fokus-scatter-aktivitas-tidur.png"))
 
     # 11. Heatmap korelasi (Spearman: Periode Utama vs Seluruh Periode)
@@ -450,8 +651,8 @@ def generate_visualizations(
     short_labels = ["Durasi Tidur\n(menit)", "Step Count\n(langkah)", "Active Time\n(menit kand.)"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6))
     for ax, sub_df, title in [
-        (ax1, df_main, f"Korelasi Spearman — Periode Utama\n(2025-10-01 s.d. 2026-11-18)"),
-        (ax2, df_full, f"Korelasi Spearman — Seluruh Periode\n(2024-11-09 s.d. 2026-11-18)"),
+        (ax1, df_main, "Korelasi Spearman — Periode Utama\n(2025-10-01 s.d. 2026-11-18)"),
+        (ax2, df_full, "Korelasi Spearman — Seluruh Periode\n(2024-11-09 s.d. 2026-11-18)"),
     ]:
         corr_mat = sub_df[cols].corr(method="spearman")
         im = ax.imshow(corr_mat, vmin=-1, vmax=1, cmap="coolwarm")
@@ -465,7 +666,15 @@ def generate_visualizations(
                 pair_n = int(sub_df[[cols[i], cols[j]]].dropna().shape[0])
                 val = corr_mat.iloc[i, j]
                 txt_color = "white" if abs(val) > 0.6 else "black"
-                ax.text(j, i, f"{val:.3f}\n(n={pair_n})", ha="center", va="center", color=txt_color, fontsize=9)
+                ax.text(
+                    j,
+                    i,
+                    f"{val:.3f}\n(n={pair_n})",
+                    ha="center",
+                    va="center",
+                    color=txt_color,
+                    fontsize=9,
+                )
     cbar = fig.colorbar(im, ax=[ax1, ax2], shrink=0.85, pad=0.03)
     cbar.set_label("Koefisien Korelasi Spearman (ρ)")
     created.append(save_fig(fig, "fokus-heatmap-korelasi.png"))
@@ -513,21 +722,41 @@ def main() -> None:
     }
     activity_desc = {
         "step_count": descriptive_stats(df_main["step_count"], include_zeros=True),
-        "active_time_minutes": descriptive_stats(df_main["active_time_minutes"], include_zeros=True),
-        "zero_both_n": int((df_main["step_count"].eq(0) & df_main["active_time_minutes"].eq(0)).sum()),
+        "active_time_minutes": descriptive_stats(
+            df_main["active_time_minutes"], include_zeros=True
+        ),
+        "zero_both_n": int(
+            (df_main["step_count"].eq(0) & df_main["active_time_minutes"].eq(0)).sum()
+        ),
     }
 
     # Table 1: Sleep descriptive CSV
     t1_rows = [
-        {"variable": "sleep_duration_minutes", "unit": "menit (kandidat)", **sleep_desc["sleep_duration_minutes"]},
-        {"variable": "sleep_interval_minutes", "unit": "menit (interval start-end)", **sleep_desc["sleep_interval_minutes"]},
+        {
+            "variable": "sleep_duration_minutes",
+            "unit": "menit (kandidat)",
+            **sleep_desc["sleep_duration_minutes"],
+        },
+        {
+            "variable": "sleep_interval_minutes",
+            "unit": "menit (interval start-end)",
+            **sleep_desc["sleep_interval_minutes"],
+        },
     ]
     pd.DataFrame(t1_rows).to_csv(OUT_DIR / "table_1_sleep_descriptive.csv", index=False)
 
     # Table 2: Activity descriptive CSV
     t2_rows = [
-        {"variable": "step_count", "unit": "langkah (batas agregasi belum terverifikasi)", **activity_desc["step_count"]},
-        {"variable": "active_time_minutes", "unit": "menit kandidat (satuan & agregasi belum terverifikasi)", **activity_desc["active_time_minutes"]},
+        {
+            "variable": "step_count",
+            "unit": "langkah (batas agregasi belum terverifikasi)",
+            **activity_desc["step_count"],
+        },
+        {
+            "variable": "active_time_minutes",
+            "unit": "menit kandidat (satuan & agregasi belum terverifikasi)",
+            **activity_desc["active_time_minutes"],
+        },
     ]
     pd.DataFrame(t2_rows).to_csv(OUT_DIR / "table_2_activity_descriptive.csv", index=False)
 
@@ -666,7 +895,9 @@ def main() -> None:
     for x, y in pairs:
         key = f"{x}__{y}"
         corr_rows.append({"period": "Periode Utama (2025-10-01 s.d. 2026-11-18)", **corr_main[key]})
-        corr_rows.append({"period": "Seluruh Periode (2024-11-09 s.d. 2026-11-18)", **corr_full[key]})
+        corr_rows.append(
+            {"period": "Seluruh Periode (2024-11-09 s.d. 2026-11-18)", **corr_full[key]}
+        )
     pd.DataFrame(corr_rows).to_csv(OUT_DIR / "table_7_correlation_sensitivity.csv", index=False)
 
     # 7. Visualizations
@@ -689,8 +920,16 @@ def main() -> None:
             "source_file": SOURCE.relative_to(ROOT).as_posix(),
             "source_sha256": source_sha256_after,
             "source_unchanged": source_sha256_before == source_sha256_after,
-            "main_period": {"start": MAIN_START.date().isoformat(), "end": MAIN_END.date().isoformat(), "total_rows": int(len(df_main))},
-            "full_period": {"start": FULL_START.date().isoformat(), "end": FULL_END.date().isoformat(), "total_rows": int(len(df_full))},
+            "main_period": {
+                "start": MAIN_START.date().isoformat(),
+                "end": MAIN_END.date().isoformat(),
+                "total_rows": int(len(df_main)),
+            },
+            "full_period": {
+                "start": FULL_START.date().isoformat(),
+                "end": FULL_END.date().isoformat(),
+                "total_rows": int(len(df_full)),
+            },
             "library_versions": {
                 "python": platform.python_version(),
                 "pandas": pd.__version__,

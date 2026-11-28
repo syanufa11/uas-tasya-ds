@@ -8,7 +8,9 @@ from charts import show_chart
 from common import analysis_data, empty_state, load_focused_summary, metric_cards, setup
 
 
-def _correlations(frame: pd.DataFrame, x_col: str, y_col: str) -> tuple[int, float | None, float | None]:
+def _correlations(
+    frame: pd.DataFrame, x_col: str, y_col: str
+) -> tuple[int, float | None, float | None]:
     paired = frame[[x_col, y_col]].replace([np.inf, -np.inf], np.nan).dropna()
     if len(paired) < 3 or (paired.nunique() < 2).any():
         return len(paired), None, None
@@ -20,7 +22,8 @@ def _correlations(frame: pd.DataFrame, x_col: str, y_col: str) -> tuple[int, flo
 def render() -> None:
     setup(
         "Sleep & Activity Relationship",
-        "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur (bukan sebab-akibat).",
+        "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur "
+        "(bukan sebab-akibat).",
     )
     frame = analysis_data()
     if frame.empty:

@@ -13,9 +13,18 @@ SOURCE = ROOT / "data_processed" / "samsung_health_merged.csv"
 OUTPUT = ROOT / "data_cleaned" / "samsung_health_cleaned.csv"
 EVIDENCE = ROOT / "data_cleaned" / "cleaning_validation.json"
 EXPECTED = [
-    "date", "sleep_duration_minutes", "sleep_interval_minutes", "sleep_start_local",
-    "sleep_end_local", "bedtime_hour", "wake_hour", "step_count", "active_time_minutes",
-    "secondary_sleep_session_count", "day_of_week", "is_weekend",
+    "date",
+    "sleep_duration_minutes",
+    "sleep_interval_minutes",
+    "sleep_start_local",
+    "sleep_end_local",
+    "bedtime_hour",
+    "wake_hour",
+    "step_count",
+    "active_time_minutes",
+    "secondary_sleep_session_count",
+    "day_of_week",
+    "is_weekend",
 ]
 
 
@@ -70,13 +79,13 @@ def main() -> None:
     start = out.sleep_start_local.map(
         lambda value: pd.to_datetime(value, errors="coerce", utc=True)
     )
-    end = out.sleep_end_local.map(
-        lambda value: pd.to_datetime(value, errors="coerce", utc=True)
-    )
+    end = out.sleep_end_local.map(lambda value: pd.to_datetime(value, errors="coerce", utc=True))
     has_pair = start.notna() & end.notna()
     bad_order = int((end[has_pair] <= start[has_pair]).sum())
-    mismatch = (out.loc[has_pair, "sleep_interval_minutes"] -
-                (end[has_pair] - start[has_pair]).dt.total_seconds() / 60).abs()
+    mismatch = (
+        out.loc[has_pair, "sleep_interval_minutes"]
+        - (end[has_pair] - start[has_pair]).dt.total_seconds() / 60
+    ).abs()
     bad_aggregation = int((mismatch >= 1).sum())
     missing_pattern_errors = int(
         (out.sleep_interval_minutes.isna() != out.sleep_start_local.isna()).sum()
@@ -92,9 +101,13 @@ def main() -> None:
             "(validated candidate; raw export unavailable in workspace)"
         ),
         "output": "data_cleaned/samsung_health_cleaned.csv",
-        "rows_source": before, "rows_output": len(out), "columns": len(out.columns),
-        "duplicate_full_rows": duplicate_rows, "duplicate_dates": duplicate_dates,
-        "invalid_dates": invalid_dates, "invalid_timestamps": timestamp_errors,
+        "rows_source": before,
+        "rows_output": len(out),
+        "columns": len(out.columns),
+        "duplicate_full_rows": duplicate_rows,
+        "duplicate_dates": duplicate_dates,
+        "invalid_dates": invalid_dates,
+        "invalid_timestamps": timestamp_errors,
         "invalid_sleep_duration_values": invalid_sleep,
         "invalid_sleep_interval_values": invalid_interval,
         "invalid_activity_steps": invalid_steps,
@@ -106,8 +119,10 @@ def main() -> None:
         "target_nonmissing": int(out.sleep_duration_minutes.notna().sum()),
         "target_missing": int(out.sleep_duration_minutes.isna().sum()),
         "retained_extremes": {
-            "step_count_max": float(steps.max()), "active_time_minutes_max": float(active.max()),
-            "sleep_duration_min": float(sleep.min()), "sleep_duration_max": float(sleep.max()),
+            "step_count_max": float(steps.max()),
+            "active_time_minutes_max": float(active.max()),
+            "sleep_duration_min": float(sleep.min()),
+            "sleep_duration_max": float(sleep.max()),
         },
         "changes": (
             "Explicit date/timestamp/numeric parsing and validation; no row removal, "

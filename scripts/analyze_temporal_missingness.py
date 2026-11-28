@@ -1,16 +1,18 @@
-"""Read-only temporal data coverage, missingness pattern, zero-activity, and representativeness analysis.
+"""Read-only temporal data coverage, missingness, zero-activity, and representativeness analysis.
 
 Source: data_processed/samsung_health_merged.csv (never modified).
 Outputs:
 - docs/assets/visualizations/temporal_missingness_report.json
 - 5 PNG visualizations in docs/assets/visualizations/
 """
+
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -76,7 +78,9 @@ def desc_stats(series: pd.Series) -> dict:
     }
 
 
-def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: list[dict]) -> list[str]:
+def make_visualizations(
+    df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: list[dict]
+) -> list[str]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
         {
@@ -113,7 +117,15 @@ def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: l
             )
         else:
             colors = np.where(df[label].notna(), "#1f77b4", "#e0e0e0")
-        ax.bar(dates_num, height=0.62, width=1.1, bottom=y - 0.31, color=colors, edgecolor="none", align="center")
+        ax.bar(
+            dates_num,
+            height=0.62,
+            width=1.1,
+            bottom=y - 0.31,
+            color=colors,
+            edgecolor="none",
+            align="center",
+        )
 
     ax.set_yticks(range(len(labels)))
     ax.set_yticklabels(list(reversed(labels)))
@@ -125,13 +137,20 @@ def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: l
     ax.set_title("Timeline Kelengkapan Data Samsung Health (Nov 2024 – Nov 2026)")
 
     from matplotlib.patches import Patch
+
     legend_handles = [
         Patch(facecolor="#2ca02c", label="Record kalender tersedia"),
         Patch(facecolor="#1f77b4", label="Nilai teramati (non-missing)"),
         Patch(facecolor="#ff7f0e", label="Aktivitas nol (step=0 & active_time=0)"),
         Patch(facecolor="#e0e0e0", label="Missing (kosong)"),
     ]
-    ax.legend(handles=legend_handles, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=4, frameon=False)
+    ax.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.18),
+        ncol=4,
+        frameon=False,
+    )
     plt.tight_layout()
     p1 = OUT_DIR / "temporal-timeline-kelengkapan.png"
     fig.savefig(p1, dpi=180, bbox_inches="tight")
@@ -169,9 +188,23 @@ def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: l
     fig, ax = plt.subplots(figsize=(14, 4.6))
     x = np.arange(len(months))
     width = 0.27
-    ax.bar(x - width, monthly_df["records"], width=width, label="Total record tanggal", color="#6baed6")
-    ax.bar(x, monthly_df["sleep_start_local_obs"], width=width, label="Timestamp tidur (start)", color="#3182bd")
-    ax.bar(x + width, monthly_df["sleep_duration_minutes_obs"], width=width, label="Durasi tidur (target)", color="#08519c")
+    ax.bar(
+        x - width, monthly_df["records"], width=width, label="Total record tanggal", color="#6baed6"
+    )
+    ax.bar(
+        x,
+        monthly_df["sleep_start_local_obs"],
+        width=width,
+        label="Timestamp tidur (start)",
+        color="#3182bd",
+    )
+    ax.bar(
+        x + width,
+        monthly_df["sleep_duration_minutes_obs"],
+        width=width,
+        label="Durasi tidur (target)",
+        color="#08519c",
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(months, rotation=45, ha="right", fontsize=8.5)
     ax.set_ylabel("Jumlah Observasi (Hari)")
@@ -219,16 +252,34 @@ def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: l
     created.append(p4.relative_to(ROOT).as_posix())
 
     # 5. Timeline periode nol aktivitas
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 5.5), sharex=True, gridspec_kw={"height_ratios": [2.2, 1]})
-    ax1.plot(df["date"], df["step_count"], color="#4c78a8", linewidth=0.9, alpha=0.85, label="step_count harian")
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(14, 5.5), sharex=True, gridspec_kw={"height_ratios": [2.2, 1]}
+    )
+    ax1.plot(
+        df["date"],
+        df["step_count"],
+        color="#4c78a8",
+        linewidth=0.9,
+        alpha=0.85,
+        label="step_count harian",
+    )
     zero_df = df[df["zero_both"]]
-    ax1.scatter(zero_df["date"], zero_df["step_count"], color="#e45756", s=28, zorder=5, label="Periode nol aktivitas (n=30)")
+    ax1.scatter(
+        zero_df["date"],
+        zero_df["step_count"],
+        color="#e45756",
+        s=28,
+        zorder=5,
+        label="Periode nol aktivitas (n=30)",
+    )
     for run in zero_runs:
         s = pd.Timestamp(run["start"])
         e = pd.Timestamp(run["end"]) + pd.Timedelta(days=1)
         ax1.axvspan(s, e, color="#e45756", alpha=0.18)
     ax1.set_ylabel("step_count")
-    ax1.set_title("Timeline Periode Nol Aktivitas (step_count=0 & active_time_minutes=0) dan Konteks Tidur")
+    ax1.set_title(
+        "Timeline Periode Nol Aktivitas (step_count=0 & active_time_minutes=0) dan Konteks Tidur"
+    )
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
     ax1.legend(loc="upper right", frameon=False)
 
@@ -240,7 +291,14 @@ def make_visualizations(df: pd.DataFrame, monthly_df: pd.DataFrame, zero_runs: l
         alpha=0.8,
         label="sleep_duration_minutes tersedia",
     )
-    ax2.scatter(zero_df["date"], np.full(len(zero_df), 0.5), color="#e45756", s=24, zorder=5, label="Tanggal nol aktivitas")
+    ax2.scatter(
+        zero_df["date"],
+        np.full(len(zero_df), 0.5),
+        color="#e45756",
+        s=24,
+        zorder=5,
+        label="Tanggal nol aktivitas",
+    )
     ax2.set_yticks([0, 1])
     ax2.set_yticklabels(["Missing", "Ada"])
     ax2.set_ylabel("Durasi Tidur")
@@ -270,7 +328,9 @@ def main() -> None:
     df["weekday"] = df["date"].dt.day_name()
     df["zero_both"] = df["step_count"].eq(0) & df["active_time_minutes"].eq(0)
     df["all_5_complete"] = df[FOCUS_VARS].notna().all(axis=1)
-    df["any_sleep_obs"] = df[["sleep_duration_minutes", "sleep_start_local", "sleep_end_local"]].notna().any(axis=1)
+    df["any_sleep_obs"] = (
+        df[["sleep_duration_minutes", "sleep_start_local", "sleep_end_local"]].notna().any(axis=1)
+    )
 
     # 1. Audit Cakupan Waktu
     full_calendar = pd.date_range(df["date"].min(), df["date"].max(), freq="D")
@@ -293,8 +353,14 @@ def main() -> None:
         "sleep_active_periods": {
             "sleep_duration_minutes": {
                 "count": int(df["sleep_duration_minutes"].notna().sum()),
-                "first": df.loc[df["sleep_duration_minutes"].notna(), "date"].min().date().isoformat(),
-                "last": df.loc[df["sleep_duration_minutes"].notna(), "date"].max().date().isoformat(),
+                "first": df.loc[df["sleep_duration_minutes"].notna(), "date"]
+                .min()
+                .date()
+                .isoformat(),
+                "last": df.loc[df["sleep_duration_minutes"].notna(), "date"]
+                .max()
+                .date()
+                .isoformat(),
                 "runs": get_runs(df["sleep_duration_minutes"].notna(), df["date"]),
             },
             "sleep_start_local": {
@@ -396,8 +462,7 @@ def main() -> None:
         )
 
     co_missing = {
-        a: {b: int((df[a].isna() & df[b].isna()).sum()) for b in FOCUS_VARS}
-        for a in FOCUS_VARS
+        a: {b: int((df[a].isna() & df[b].isna()).sum()) for b in FOCUS_VARS} for a in FOCUS_VARS
     }
 
     # 3. Analisis Periode Nol Aktivitas
@@ -420,10 +485,14 @@ def main() -> None:
                 "during_sleep_start_obs": int(during["sleep_start_local"].notna().sum()),
                 "during_sleep_end_obs": int(during["sleep_end_local"].notna().sum()),
                 "before_7d_n": int(len(before)),
-                "before_7d_step_median": round(float(before["step_count"].median()), 2) if len(before) else None,
+                "before_7d_step_median": round(float(before["step_count"].median()), 2)
+                if len(before)
+                else None,
                 "before_7d_sleep_dur_obs": int(before["sleep_duration_minutes"].notna().sum()),
                 "after_7d_n": int(len(after)),
-                "after_7d_step_median": round(float(after["step_count"].median()), 2) if len(after) else None,
+                "after_7d_step_median": round(float(after["step_count"].median()), 2)
+                if len(after)
+                else None,
                 "after_7d_sleep_dur_obs": int(after["sleep_duration_minutes"].notna().sum()),
             }
         )
@@ -468,7 +537,9 @@ def main() -> None:
         quarterly_sleep[q] = {
             "records": int(len(grp)),
             "sleep_duration_obs": int(grp["sleep_duration_minutes"].notna().sum()),
-            "sleep_duration_comp_pct": round(float(grp["sleep_duration_minutes"].notna().mean() * 100), 2),
+            "sleep_duration_comp_pct": round(
+                float(grp["sleep_duration_minutes"].notna().mean() * 100), 2
+            ),
             "sleep_duration_stats": desc_stats(grp["sleep_duration_minutes"]),
             "step_count_stats": desc_stats(grp["step_count"]),
         }
@@ -499,7 +570,9 @@ def main() -> None:
         "all_5_complete": int(rec_df["all_5_complete"].sum()),
         "all_5_complete_pct": round(float(rec_df["all_5_complete"].mean() * 100), 2),
         "sleep_duration_obs": int(rec_df["sleep_duration_minutes"].notna().sum()),
-        "sleep_duration_comp_pct": round(float(rec_df["sleep_duration_minutes"].notna().mean() * 100), 2),
+        "sleep_duration_comp_pct": round(
+            float(rec_df["sleep_duration_minutes"].notna().mean() * 100), 2
+        ),
         "zero_both_count": int(rec_df["zero_both"].sum()),
         "sleep_duration_stats": desc_stats(rec_df["sleep_duration_minutes"]),
         "step_count_stats": desc_stats(rec_df["step_count"]),
@@ -526,7 +599,12 @@ def main() -> None:
     out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Saved JSON: {out_json.relative_to(ROOT).as_posix()}")
     print("Visualizations:", viz_files)
-    print(f"Coverage: {coverage['first_date']} to {coverage['last_date']} | calendar={coverage['calendar_days']} | records={coverage['unique_record_dates']} | no_record={coverage['no_record_dates_count']}")
+    print(
+        f"Coverage: {coverage['first_date']} to {coverage['last_date']} "
+        f"| calendar={coverage['calendar_days']} "
+        f"| records={coverage['unique_record_dates']} "
+        f"| no_record={coverage['no_record_dates_count']}"
+    )
     print(f"All 5 complete: {coverage['all_5_complete_count']} / {coverage['total_rows']}")
     print("Missing patterns:", missing_patterns)
     print("Zero runs:", zero_runs)

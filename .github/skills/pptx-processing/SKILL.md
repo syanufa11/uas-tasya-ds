@@ -102,7 +102,10 @@ chart_data.categories = ["Baseline", "Random Forest", "XGBoost"]
 chart_data.add_series("Accuracy (%)", (78.5, 86.2, 91.4))
 s2.shapes.add_chart(
     XL_CHART_TYPE.COLUMN_CLUSTERED,
-    Inches(1.5), Inches(1.8), Inches(10), Inches(4.8),
+    Inches(1.5),
+    Inches(1.8),
+    Inches(10),
+    Inches(4.8),
     chart_data,
 )
 

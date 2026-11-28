@@ -48,11 +48,16 @@ def crosscheck_activity(raw: Path, activity: pd.DataFrame) -> dict:
             local_matches += int(stamp.tz_convert("Asia/Jakarta").date() == day)
     if units != {600000} or max(step_errors) != 0 or max(time_errors) > 1:
         raise ValueError("Activity internal reconciliation failed; review units/schema")
-    return {"json_files": len(activity), "without_bins_not_reconciled": without_bins,
-            "mTimeUnit": sorted(units),
-            "max_step_difference": max(step_errors), "max_active_time_difference": max(time_errors),
-            "hourly_entries": hourly, "utc_date_matches": utc_matches,
-            "jakarta_date_matches": local_matches}
+    return {
+        "json_files": len(activity),
+        "without_bins_not_reconciled": without_bins,
+        "mTimeUnit": sorted(units),
+        "max_step_difference": max(step_errors),
+        "max_active_time_difference": max(time_errors),
+        "hourly_entries": hourly,
+        "utc_date_matches": utc_matches,
+        "jakarta_date_matches": local_matches,
+    }
 
 
 def main() -> None:
@@ -77,30 +82,49 @@ def main() -> None:
     assert before == fingerprint(raw), "Raw source files changed"
     evidence = {
         "status": "CANDIDATE: timezone/day boundary and activity units await confirmation",
-        "pandas_version": pd.__version__, "python_version": sys.version.split()[0],
+        "pandas_version": pd.__version__,
+        "python_version": sys.version.split()[0],
         "raw_files_hash_verified_unchanged": len(before),
         "input_rows": {"sleep": len(sleep), "activity": len(activity)},
-        "cleaning": cleaning, "validation": validation,
+        "cleaning": cleaning,
+        "validation": validation,
         "activity_json_crosscheck": crosscheck,
         "source_periods": {
-            "sleep_start_raw": [str(sleep["com.samsung.health.sleep.start_time"].min()),
-                                str(sleep["com.samsung.health.sleep.start_time"].max())],
+            "sleep_start_raw": [
+                str(sleep["com.samsung.health.sleep.start_time"].min()),
+                str(sleep["com.samsung.health.sleep.start_time"].max()),
+            ],
             "activity_day_labels": [str(activity.day_time.min()), str(activity.day_time.max())],
         },
         "numeric_ranges": {
             c: {"min": float(frame[c].min()), "max": float(frame[c].max())}
-            for c in ["sleep_duration_minutes", "sleep_interval_minutes", "step_count",
-                      "active_time_minutes", "bedtime_hour", "wake_hour"]
+            for c in [
+                "sleep_duration_minutes",
+                "sleep_interval_minutes",
+                "step_count",
+                "active_time_minutes",
+                "bedtime_hour",
+                "wake_hour",
+            ]
         },
         "temporal_boundary_violations_conservative_rule": violations,
         "column_units": UNITS,
         "source_schema": {
-            name: {col: {"missing": int(df[col].isna().sum()),
-                         "observed_dtype": str(df[col].dtype)} for col in columns}
+            name: {
+                col: {"missing": int(df[col].isna().sum()), "observed_dtype": str(df[col].dtype)}
+                for col in columns
+            }
             for name, df, columns in [
-                ("sleep", sleep, ["com.samsung.health.sleep.start_time",
-                                  "com.samsung.health.sleep.end_time",
-                                  "com.samsung.health.sleep.time_offset", "sleep_duration"]),
+                (
+                    "sleep",
+                    sleep,
+                    [
+                        "com.samsung.health.sleep.start_time",
+                        "com.samsung.health.sleep.end_time",
+                        "com.samsung.health.sleep.time_offset",
+                        "sleep_duration",
+                    ],
+                ),
                 ("activity", activity, ["day_time", "step_count", "active_time"]),
             ]
         },
@@ -115,11 +139,14 @@ def main() -> None:
     reread = pd.read_csv(out, dtype={"date": str})
     pd.testing.assert_frame_equal(
         export.reset_index(drop=True).astype(object).where(export.notna(), float("nan")),
-        reread.astype(object), check_dtype=False, check_exact=False,
+        reread.astype(object),
+        check_dtype=False,
+        check_exact=False,
     )
     assert pd.to_datetime(reread.date, format="%d/%m/%Y").equals(frame.date)
     (ROOT / "data_audit" / "task13_validation.json").write_text(
-        json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8",
+        json.dumps(evidence, indent=2, ensure_ascii=False),
+        encoding="utf-8",
     )
     write_report(evidence)
     print("Private candidate CSV, report, and aggregate validation saved locally.")
@@ -130,89 +157,123 @@ def write_report(evidence: dict) -> None:
     v = evidence["validation"]
     lines = [
         "# Integrasi Dataset Samsung Health",
-        "", "**PRIVAT, hanya lokal. Status: kandidat; belum siap untuk ML final.**", "",
-        "## Data Understanding dan Data Preparation", "",
+        "",
+        "**PRIVAT, hanya lokal. Status: kandidat; belum siap untuk ML final.**",
+        "",
+        "## Data Understanding dan Data Preparation",
+        "",
         "Sumber: CSV sleep dan activity.day_summary dari satu ekspor asli. Parser proyek "
         "menangani preamble, BOM UTF-8, header kedua, dan field terminal kosong; struktur "
         "malformed ditolak. Tidak ada imputasi, penggabungan seri langkah, atau perubahan raw.",
-        "", "Sumber langkah alternatif step_daily_trend dan pedometer_day_summary mempunyai "
+        "",
+        "Sumber langkah alternatif step_daily_trend dan pedometer_day_summary mempunyai "
         "beberapa sumber per hari (lihat laporan audit); keduanya tidak ditambahkan "
         "atau dijumlahkan. "
         "activity.day_summary menjadi satu-satunya sumber aktivitas dan langkah.",
-        "", "## Aturan waktu, agregasi, dan join", "",
+        "",
+        "## Aturan waktu, agregasi, dan join",
+        "",
         "Zona keluaran Asia/Jakarta. Teks waktu tidur diasumsikan UTC lalu dikonversi sekali "
         "ke +07:00; offset seluruh sesi diperiksa. Snapshot epoch cache dalam audit mendukung "
         "asumsi ini, tetapi belum ada konfirmasi tampilan aplikasi untuk seluruh histori. "
         "day_time aktivitas dipertahankan sebagai label hari kandidat, tanpa pergeseran jam. "
         "Batas hari lokal aktivitas belum terverifikasi: join ini masih bersyarat.",
-        "", "Unit: satu baris per tanggal kalender kontinu pada union cakupan sumber. "
+        "",
+        "Unit: satu baris per tanggal kalender kontinu pada union cakupan sumber. "
         "Tidur diatribusikan ke tanggal bangun lokal. Kedua record pada overlap/interval "
         "identik dikarantina, bukan dijumlahkan atau dipilih sembarang. Dari sesi layak per "
         "tanggal, dipilih interval terpanjang; seri dipecahkan dengan awal UTC paling awal. "
         "Sesi lain dihitung sebagai sesi sekunder dan tidak dijumlahkan. Label sekunder tidak "
         "membuktikan tidur siang. Tidak ada klasifikasi nap fisiologis yang tersedia.",
-        "", "Aktivitas harus unik per tanggal; duplikasi ditolak. Outer join one_to_one, lalu "
+        "",
+        "Aktivitas harus unik per tanggal; duplikasi ditolak. Outer join one_to_one, lalu "
         "reindex kalender. Missing tetap kosong, termasuk durasi asli yang tidak tercatat. "
         "Nol aktivitas yang benar-benar ada pada sumber dipertahankan tanpa menyimpulkan "
         "ketidakaktifan. Tidak ada ID, UUID, profil, atau metadata identitas dalam CSV.",
-        "", "Format date dd/mm/yyyy mengikuti arahan pengguna terbaru, menggantikan syarat "
+        "",
+        "Format date dd/mm/yyyy mengikuti arahan pengguna terbaru, menggantikan syarat "
         "ISO pada brief awal. Timestamp lengkap tetap ISO 8601 dengan +07:00. Baca date "
         "dengan format eksplisit %d/%m/%Y; jangan gunakan inferensi bulan/hari.",
-        "", "## Kamus kolom", "",
+        "",
+        "## Kamus kolom",
+        "",
         "sleep_start_local dan sleep_end_local berasal dari com.samsung.health.sleep.start_time "
         "dan end_time; sleep_duration_minutes dari sleep_duration asli. sleep_interval_minutes "
         "= (end-start)/60 detik, tidak mengisi durasi asli. step_count dan active_time berasal "
         "hanya dari activity.day_summary. active_time/60000 merupakan konversi menit empiris "
         "berdasarkan mTimeUnit=600000 serta rekonsiliasi JSON; bukan konfirmasi "
         "resmi satuan ekspor. distance_km tidak dimasukkan karena satuan jarak ekspor belum pasti.",
-        "", "| Kolom | Satuan/definisi | Missing | Persen |", "| --- | --- | ---: | ---: |",
+        "",
+        "| Kolom | Satuan/definisi | Missing | Persen |",
+        "| --- | --- | ---: | ---: |",
     ]
     for col, unit in UNITS.items():
         miss = v["missing"][col]
         lines.append(f"| {col} | {unit} | {miss['count']} | {miss['percent']:.4f}% |")
-    lines.extend([
-        "", "## Hasil validasi aktual", "",
-        "Rekonsiliasi aktivitas dijalankan ulang pada setiap build. JSON tanpa bin tidak "
-        "dianggap sebagai pengukuran nol dan tidak direkonstruksi; nilai ringkasan CSV "
-        "tetap dipertahankan. Jumlah JSON tanpa bin dan selisih maksimum pada JSON yang "
-        "memiliki bin dicatat dalam activity_json_crosscheck. Timestamp jam menunjukkan "
-        "perbedaan kecocokan tanggal UTC versus Jakarta, sehingga batas hari aktivitas "
-        "tetap dinyatakan belum final.", "",
-        "```json", json.dumps(evidence, ensure_ascii=False, indent=2), "```", "",
-        "## Kelayakan dan batas penggunaan", "",
-        "Minimal lima kolom informatif terpenuhi secara struktur; lima field sumber adalah "
-        "awal tidur, akhir tidur, durasi tersimpan, langkah, dan durasi aktif. Durasi interval, "
-        "jam, serta kalender merupakan turunan dan tidak dihitung sebagai pengukuran independen. "
-        "Awal, akhir, serta durasi saling berkaitan; lima field bukan lima dimensi independen.",
-        "", "EDA eksploratif dapat dilakukan dengan label kandidat dan pemeriksaan missing. "
-        "Regresi dan clustering final belum layak sebelum konfirmasi waktu/batas hari dan "
-        "satuan aktivitas. Data berasal dari satu individu dan tidak mendukung generalisasi "
-        "populasi atau klaim klinis. Interval tercatat tidak membuktikan durasi tidur fisiologis. "
-        "Stage, skor tidur, dan efisiensi tidak tersedia secara valid. Rentang awal/akhir ekspor "
-        "dan hari terbaru dapat parsial. Nilai nol tidak membuktikan perangkat dipakai seharian.",
-        "", "Join tanggal sama hanya untuk deskripsi, bukan bukti aktivitas mendahului tidur. "
-        "Untuk asosiasi retrospektif gunakan prior_activity_dates: D=tanggal UTC mulai tidur-1; "
-        "akhir konservatif D+1 00:00 UTC harus <= mulai tidur. Ambil aktivitas lewat lookup "
-        "tanggal D dengan validate one_to_one/many_to_one, bukan shift baris subset berlubang. "
-        "Jangan memakai tanggal bangun-1 secara otomatis. Pemilihan sesi terpanjang bersifat "
-        "retrospektif. Prediksi memerlukan definisi target sebelum pengamatan, verifikasi "
-        "ketersediaan fitur, split kronologis dan preprocessing hanya pada data latih. "
-        "Jangan memasukkan akhir/jam bangun/durasi interval target untuk memprediksi durasinya. "
-        "Clustering memerlukan scaling, representasi sin/cos jam, seleksi fitur redundan, "
-        "dan evaluasi stabilitas; belum ada model atau metrik performa yang dijalankan.",
-        "", "## Reproduksi dan privasi", "",
-        "```powershell", "python scripts/build_merged_dataset.py",
-        "python -m pytest -q", "python -m ruff check src/samsung_health/merged.py "
-        "scripts/build_merged_dataset.py tests/test_merged_dataset.py", "```", "",
-        "CSV UTF-8 tanpa BOM, separator koma; hanya satu CSV utama di data_processed/. "
-        "JSON diagnostik tersimpan di data_audit/task13_validation.json. Laporan ini "
-        "juga diabaikan Git "
-        "karena berisi statistik kesehatan. Dokumentasi publik hanya memuat metode. "
-        "Dashboard demo tetap sintetis; tidak dihubungkan ke CSV privat. Tidak ada push "
-        "selama masalah validasi kritis belum selesai.",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Hasil validasi aktual",
+            "",
+            "Rekonsiliasi aktivitas dijalankan ulang pada setiap build. JSON tanpa bin tidak "
+            "dianggap sebagai pengukuran nol dan tidak direkonstruksi; nilai ringkasan CSV "
+            "tetap dipertahankan. Jumlah JSON tanpa bin dan selisih maksimum pada JSON yang "
+            "memiliki bin dicatat dalam activity_json_crosscheck. Timestamp jam menunjukkan "
+            "perbedaan kecocokan tanggal UTC versus Jakarta, sehingga batas hari aktivitas "
+            "tetap dinyatakan belum final.",
+            "",
+            "```json",
+            json.dumps(evidence, ensure_ascii=False, indent=2),
+            "```",
+            "",
+            "## Kelayakan dan batas penggunaan",
+            "",
+            "Minimal lima kolom informatif terpenuhi secara struktur; lima field sumber adalah "
+            "awal tidur, akhir tidur, durasi tersimpan, langkah, dan durasi aktif. Durasi "
+            "interval, jam, serta kalender merupakan turunan dan tidak dihitung sebagai "
+            "pengukuran independen. Awal, akhir, serta durasi saling berkaitan; lima field "
+            "bukan lima dimensi independen.",
+            "",
+            "EDA eksploratif dapat dilakukan dengan label kandidat dan pemeriksaan missing. "
+            "Regresi dan clustering final belum layak sebelum konfirmasi waktu/batas hari dan "
+            "satuan aktivitas. Data berasal dari satu individu dan tidak mendukung "
+            "generalisasi populasi atau klaim klinis. Interval tercatat tidak membuktikan "
+            "durasi tidur fisiologis. Stage, skor tidur, dan efisiensi tidak tersedia secara "
+            "valid. Rentang awal/akhir ekspor dan hari terbaru dapat parsial. Nilai nol tidak "
+            "membuktikan perangkat dipakai seharian.",
+            "",
+            "Join tanggal sama hanya untuk deskripsi, bukan bukti aktivitas mendahului tidur. "
+            "Untuk asosiasi retrospektif gunakan prior_activity_dates: D=tanggal UTC mulai "
+            "tidur-1; akhir konservatif D+1 00:00 UTC harus <= mulai tidur. Ambil aktivitas "
+            "lewat lookup tanggal D dengan validate one_to_one/many_to_one, bukan shift baris "
+            "subset berlubang. Jangan memakai tanggal bangun-1 secara otomatis. Pemilihan sesi "
+            "terpanjang bersifat retrospektif. Prediksi memerlukan definisi target sebelum "
+            "pengamatan, verifikasi ketersediaan fitur, split kronologis dan preprocessing "
+            "hanya pada data latih. Jangan memasukkan akhir/jam bangun/durasi interval target "
+            "untuk memprediksi durasinya. Clustering memerlukan scaling, representasi sin/cos "
+            "jam, seleksi fitur redundan, dan evaluasi stabilitas; belum ada model atau metrik "
+            "performa yang dijalankan.",
+            "",
+            "## Reproduksi dan privasi",
+            "",
+            "```powershell",
+            "python scripts/build_merged_dataset.py",
+            "python -m pytest -q",
+            "python -m ruff check src/samsung_health/merged.py "
+            "scripts/build_merged_dataset.py tests/test_merged_dataset.py",
+            "```",
+            "",
+            "CSV UTF-8 tanpa BOM, separator koma; hanya satu CSV utama di data_processed/. "
+            "JSON diagnostik tersimpan di data_audit/task13_validation.json. Laporan ini "
+            "juga diabaikan Git "
+            "karena berisi statistik kesehatan. Dokumentasi publik hanya memuat metode. "
+            "Dashboard demo tetap sintetis; tidak dihubungkan ke CSV privat. Tidak ada push "
+            "selama masalah validasi kritis belum selesai.",
+        ]
+    )
     (ROOT / "reports" / "dataset_integration_report.md").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8",
+        "\n".join(lines) + "\n",
+        encoding="utf-8",
     )
 
 

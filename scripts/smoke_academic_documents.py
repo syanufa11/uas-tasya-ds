@@ -116,10 +116,7 @@ def build_slides(path: Path) -> None:
     reopened = Presentation(path)
     assert len(reopened.slides) == 3
     texts = [
-        shape.text
-        for slide in reopened.slides
-        for shape in slide.shapes
-        if shape.has_text_frame
+        shape.text for slide in reopened.slides for shape in slide.shapes if shape.has_text_frame
     ]
     assert SUMMARY in texts
     values = [shape.table for shape in reopened.slides[1].shapes if shape.has_table][0]

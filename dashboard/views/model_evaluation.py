@@ -24,12 +24,13 @@ def render() -> None:
     )
     st.subheader("4 Blocker Kontrak Data (`src/modeling/readiness.py`)", anchor=False)
     st.markdown(
-        """
-1. **Batas hari aktivitas UTC/Asia-Jakarta** belum terkonfirmasi pada sumber mentah.
-2. **Satuan `active_time_minutes`** masih merupakan konversi empiris (belum terverifikasi terhadap ekspor mentah).
-3. **Konversi timestamp tidur dari UTC** belum dikonfirmasi pada histori aplikasi.
-4. **Seleksi sesi tidur retrospektif** pada CSV harian memilih sesi terpanjang per tanggal bangun, belum mewakili target sesi tidur berikutnya secara prospektif.
-        """
+        "\n1. **Batas hari aktivitas UTC/Asia-Jakarta** belum terkonfirmasi pada sumber mentah.\n"
+        "2. **Satuan `active_time_minutes`** masih merupakan konversi empiris "
+        "(belum terverifikasi terhadap ekspor mentah).\n"
+        "3. **Konversi timestamp tidur dari UTC** belum dikonfirmasi pada histori aplikasi.\n"
+        "4. **Seleksi sesi tidur retrospektif** pada CSV harian memilih sesi terpanjang "
+        "per tanggal bangun, belum mewakili target sesi tidur berikutnya secara prospektif.\n"
+        "        "
     )
     st.subheader("Rancangan Model (Belum Dilatih)", anchor=False)
     st.table(

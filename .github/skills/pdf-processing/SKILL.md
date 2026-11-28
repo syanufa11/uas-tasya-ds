@@ -58,7 +58,7 @@ doc = pymupdf.open("input.pdf")
 print("Pages:", len(doc))
 print("Metadata:", doc.metadata)
 for i, page in enumerate(doc):
-    print(f"--- Page {i+1} ---")
+    print(f"--- Page {i + 1} ---")
     print(page.get_text("text"))
 doc.close()
 ```
@@ -71,7 +71,7 @@ with pdfplumber.open("input.pdf") as pdf:
     for i, page in enumerate(pdf.pages):
         tables = page.extract_tables()
         for j, table in enumerate(tables):
-            print(f"Page {i+1}, Table {j+1}:")
+            print(f"Page {i + 1}, Table {j + 1}:")
             for row in table:
                 print(row)
 ```
@@ -85,7 +85,7 @@ for page_idx, page in enumerate(doc):
     for img_idx, img in enumerate(page.get_images(full=True)):
         xref = img[0]
         base = doc.extract_image(xref)
-        with open(f"page{page_idx+1}_img{img_idx+1}.{base['ext']}", "wb") as f:
+        with open(f"page{page_idx + 1}_img{img_idx + 1}.{base['ext']}", "wb") as f:
             f.write(base["image"])
 doc.close()
 ```
@@ -97,7 +97,7 @@ from pdf2image import convert_from_path
 
 images = convert_from_path("scanned.pdf")
 for i, img in enumerate(images):
-    print(f"=== Page {i+1} ===")
+    print(f"=== Page {i + 1} ===")
     print(pytesseract.image_to_string(img))
 ```
 

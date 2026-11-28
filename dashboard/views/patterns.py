@@ -118,9 +118,7 @@ def render() -> None:
                     alt.Tooltip("kelompok:N", title="Kelompok"),
                     alt.Tooltip("bed_hour:Q", title="Jam Tidur", format=".2f"),
                     alt.Tooltip("wake_hour:Q", title="Jam Bangun", format=".2f"),
-                    alt.Tooltip(
-                        "sleep_duration_minutes:Q", title="Durasi (menit)", format=".0f"
-                    ),
+                    alt.Tooltip("sleep_duration_minutes:Q", title="Durasi (menit)", format=".0f"),
                 ],
             )
             .properties(height=270),
@@ -133,9 +131,7 @@ def render() -> None:
             "Distribusi durasi tidur pada hari kerja dibandingkan akhir pekan.",
         )
         box_df = sleep_df.copy()
-        box_df["kelompok"] = box_df["is_weekend"].map(
-            {True: "Akhir Pekan", False: "Hari Kerja"}
-        )
+        box_df["kelompok"] = box_df["is_weekend"].map({True: "Akhir Pekan", False: "Hari Kerja"})
         st.altair_chart(
             alt.Chart(box_df)
             .mark_boxplot(extent="min-max", size=42)

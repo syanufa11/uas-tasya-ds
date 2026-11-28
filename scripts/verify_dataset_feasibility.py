@@ -23,7 +23,8 @@ def fingerprint(root: Path) -> dict[Path, str]:
     """Hash source files locally; never put source paths in outputs."""
     return {
         p.relative_to(root): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in root.rglob("*") if p.is_file()
+        for p in root.rglob("*")
+        if p.is_file()
     }
 
 
@@ -45,9 +46,12 @@ def describe(frame: pd.DataFrame, columns: list[str]) -> dict:
         values = frame[col]
         numeric = pd.to_numeric(values, errors="raise")
         result[col] = {
-            "rows": len(values), "missing": int(values.isna().sum()),
-            "unique": int(values.nunique()), "zero": int(numeric.eq(0).sum()),
-            "min": float(numeric.min()), "max": float(numeric.max()),
+            "rows": len(values),
+            "missing": int(values.isna().sum()),
+            "unique": int(values.nunique()),
+            "zero": int(numeric.eq(0).sum()),
+            "min": float(numeric.min()),
+            "max": float(numeric.max()),
         }
     return result
 
@@ -60,26 +64,42 @@ def prepare(sleep: pd.DataFrame, source_is_utc: bool) -> tuple[pd.DataFrame, dic
     It intentionally does not claim to measure the entire waking day before bed.
     """
     clean, quarantine, info = clean_sleep_sessions(
-        sleep, start_col="com.samsung.health.sleep.start_time",
+        sleep,
+        start_col="com.samsung.health.sleep.start_time",
         end_col="com.samsung.health.sleep.end_time",
-        offset_col="com.samsung.health.sleep.time_offset", source_is_utc=source_is_utc,
+        offset_col="com.samsung.health.sleep.time_offset",
+        source_is_utc=source_is_utc,
     )
     assert quarantine.empty
     eligible = clean.loc[~clean["is_overlapping"]].copy()
-    eligible["activity_date"] = (
-        eligible["start_utc"].dt.tz_localize(None).dt.normalize() - pd.Timedelta(days=1)
+    eligible["activity_date"] = eligible["start_utc"].dt.tz_localize(
+        None
+    ).dt.normalize() - pd.Timedelta(days=1)
+    selected = (
+        eligible.sort_values(
+            ["interval_duration_minutes", "start_utc"],
+            ascending=[False, True],
+            kind="stable",
+        )
+        .drop_duplicates("activity_date")
+        .sort_values("start_utc")
     )
-    selected = eligible.sort_values(
-        ["interval_duration_minutes", "start_utc"], ascending=[False, True], kind="stable",
-    ).drop_duplicates("activity_date").sort_values("start_utc")
-    info.update({
-        "after_overlap_quarantine": len(eligible),
-        "selected": len(selected), "secondary_intervals_not_selected": len(eligible)-len(selected),
-        "awake_dates_all": int(clean["awake_date_local"].nunique()),
-        "awake_dates_after_overlap": int(eligible["awake_date_local"].nunique()),
-        "awake_span_days": int((pd.Timestamp(clean["awake_date_local"].max())
-                                - pd.Timestamp(clean["awake_date_local"].min())).days + 1),
-    })
+    info.update(
+        {
+            "after_overlap_quarantine": len(eligible),
+            "selected": len(selected),
+            "secondary_intervals_not_selected": len(eligible) - len(selected),
+            "awake_dates_all": int(clean["awake_date_local"].nunique()),
+            "awake_dates_after_overlap": int(eligible["awake_date_local"].nunique()),
+            "awake_span_days": int(
+                (
+                    pd.Timestamp(clean["awake_date_local"].max())
+                    - pd.Timestamp(clean["awake_date_local"].min())
+                ).days
+                + 1
+            ),
+        }
+    )
     return selected, info
 
 
@@ -96,8 +116,16 @@ def main() -> None:
     assert activity["activity_date"].notna().all()
     assert not activity["activity_date"].duplicated().any()
     assert activity["activity_date"].eq(activity["activity_date"].dt.normalize()).all()
-    columns = ["step_count", "active_time", "walk_time", "run_time", "exercise_time",
-               "distance", "calorie", "move_hourly_count"]
+    columns = [
+        "step_count",
+        "active_time",
+        "walk_time",
+        "run_time",
+        "exercise_time",
+        "distance",
+        "calorie",
+        "move_hourly_count",
+    ]
     for col in columns:
         activity[col] = pd.to_numeric(activity[col], errors="raise")
         assert activity[col].ge(0).all()
@@ -105,17 +133,24 @@ def main() -> None:
     result["activity_span"] = {
         "start": str(activity["activity_date"].min().date()),
         "end": str(activity["activity_date"].max().date()),
-        "missing_days": len(pd.date_range(activity["activity_date"].min(),
-                                          activity["activity_date"].max())
-                            .difference(activity["activity_date"])),
+        "missing_days": len(
+            pd.date_range(
+                activity["activity_date"].min(), activity["activity_date"].max()
+            ).difference(activity["activity_date"])
+        ),
     }
     result["raw_sleep_duration"] = describe(
         sleep.assign(sleep_duration=pd.to_numeric(sleep["sleep_duration"])), ["sleep_duration"]
     )
     for source_is_utc, name in [(True, "utc_text_candidate"), (False, "local_text_sensitivity")]:
         selected, info = prepare(sleep, source_is_utc)
-        joined = selected.merge(activity[["activity_date", *columns]], on="activity_date",
-                                how="left", validate="one_to_one", indicator=True)
+        joined = selected.merge(
+            activity[["activity_date", *columns]],
+            on="activity_date",
+            how="left",
+            validate="one_to_one",
+            indicator=True,
+        )
         assert len(joined) == len(selected)
         matched = joined["_merge"].eq("both")
         cutoff = pd.to_datetime(joined["activity_date"], utc=True) + pd.Timedelta(days=1)
@@ -128,31 +163,63 @@ def main() -> None:
             pd.to_datetime(joined["end_local"]).dt.hour * 60
             + pd.to_datetime(joined["end_local"]).dt.minute
         )
-        info.update({
-            "matched": int(matched.sum()), "unmatched": int((~matched).sum()),
-            "duplicate_join_keys": int(joined["activity_date"].duplicated().sum()),
-            "temporal_boundary_violations": int((cutoff > joined["start_utc"]).sum()),
-            "statistics": describe(joined, ["interval_duration_minutes", "sleep_duration",
-                                            "start_clock_minutes", "end_clock_minutes", *columns]),
-            "complete_core": int(joined[["interval_duration_minutes", "start_clock_minutes",
-                                         "end_clock_minutes", "step_count", "active_time"]]
-                                 .notna().all(axis=1).sum()),
-            "activity_date_span": [str(joined["activity_date"].min().date()),
-                                   str(joined["activity_date"].max().date())],
-            "sleep_local_span": [str(min(joined["start_local"])),
-                                 str(max(joined["end_local"]))],
-        })
+        info.update(
+            {
+                "matched": int(matched.sum()),
+                "unmatched": int((~matched).sum()),
+                "duplicate_join_keys": int(joined["activity_date"].duplicated().sum()),
+                "temporal_boundary_violations": int((cutoff > joined["start_utc"]).sum()),
+                "statistics": describe(
+                    joined,
+                    [
+                        "interval_duration_minutes",
+                        "sleep_duration",
+                        "start_clock_minutes",
+                        "end_clock_minutes",
+                        *columns,
+                    ],
+                ),
+                "complete_core": int(
+                    joined[
+                        [
+                            "interval_duration_minutes",
+                            "start_clock_minutes",
+                            "end_clock_minutes",
+                            "step_count",
+                            "active_time",
+                        ]
+                    ]
+                    .notna()
+                    .all(axis=1)
+                    .sum()
+                ),
+                "activity_date_span": [
+                    str(joined["activity_date"].min().date()),
+                    str(joined["activity_date"].max().date()),
+                ],
+                "sleep_local_span": [
+                    str(min(joined["start_local"])),
+                    str(max(joined["end_local"])),
+                ],
+            }
+        )
         result[name] = info
 
     # Reproduce the attractive but unsafe wake-date-minus-one join diagnostic.
     clean, _, _ = clean_sleep_sessions(
-        sleep, start_col="com.samsung.health.sleep.start_time",
+        sleep,
+        start_col="com.samsung.health.sleep.start_time",
         end_col="com.samsung.health.sleep.end_time",
         offset_col="com.samsung.health.sleep.time_offset",
     )
-    wake = clean.loc[~clean["is_overlapping"]].sort_values(
-        ["interval_duration_minutes", "start_utc"], ascending=[False, True],
-    ).drop_duplicates("awake_date_local")
+    wake = (
+        clean.loc[~clean["is_overlapping"]]
+        .sort_values(
+            ["interval_duration_minutes", "start_utc"],
+            ascending=[False, True],
+        )
+        .drop_duplicates("awake_date_local")
+    )
     local_start = pd.to_datetime(wake["start_local"]).dt.tz_localize(None)
     previous_local_day_end = pd.to_datetime(wake["awake_date_local"])
     result["unsafe_wake_minus_one"] = {
@@ -173,26 +240,31 @@ def main() -> None:
         bin_count += len(bins)
         units.update(b["mTimeUnit"] for b in bins)
         sums = {
-            "step_count": sum(b.get("walkStep", 0)+b.get("runStep", 0) for b in bins),
+            "step_count": sum(b.get("walkStep", 0) + b.get("runStep", 0) for b in bins),
             "walk_time": sum(b.get("mWalkTime", 0) for b in bins),
             "run_time": sum(b.get("mRunTime", 0) for b in bins),
             "exercise_time": sum(b.get("exerciseTime", 0) for b in bins),
             "distance": sum(b.get("distance", 0) for b in bins),
             "calorie": sum(b.get("mCalorie", 0) for b in bins),
         }
-        sums["active_time"] = (sums["walk_time"]+sums["run_time"]
-                               + sum(b.get("mOthersTime", 0) for b in bins))
+        sums["active_time"] = (
+            sums["walk_time"] + sums["run_time"] + sum(b.get("mOthersTime", 0) for b in bins)
+        )
         for col, value in sums.items():
-            differences[col].append(abs(float(row[col])-value))
+            differences[col].append(abs(float(row[col]) - value))
         for hour in obj.get("hourlyDataList", []):
             dt = pd.to_datetime(hour["startTime"], unit="ms", utc=True)
             utc_day_match += int(dt.date() == row["activity_date"].date())
-            local_day_match += int(dt.tz_convert("Asia/Jakarta").date()
-                                   == row["activity_date"].date())
+            local_day_match += int(
+                dt.tz_convert("Asia/Jakarta").date() == row["activity_date"].date()
+            )
             hourly_count += 1
     result["json_crosscheck"] = {
-        "files": len(activity), "bins": bin_count, "mTimeUnit_values": sorted(units),
-        "hourly_entries": hourly_count, "utc_date_matches": utc_day_match,
+        "files": len(activity),
+        "bins": bin_count,
+        "mTimeUnit_values": sorted(units),
+        "hourly_entries": hourly_count,
+        "utc_date_matches": utc_day_match,
         "local_date_matches": local_day_match,
         "max_absolute_sum_difference": {k: max(v) for k, v in differences.items()},
     }

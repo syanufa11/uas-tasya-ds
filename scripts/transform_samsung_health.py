@@ -67,10 +67,12 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
             frame.date.min().date().isoformat(),
             frame.date.max().date().isoformat(),
         ],
-        "eda_rows": len(eda), "eda_columns": len(eda.columns),
+        "eda_rows": len(eda),
+        "eda_columns": len(eda.columns),
         "model_split": {
             "method": "chronological; first 80% train, final 20% test",
-            "train_rows": len(train), "test_rows": len(test),
+            "train_rows": len(train),
+            "test_rows": len(test),
             "train_date_range": [
                 train.date.min().date().isoformat(),
                 train.date.max().date().isoformat(),

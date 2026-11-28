@@ -12,21 +12,56 @@ from pathlib import Path
 import streamlit as st
 
 ASSETS = Path(__file__).parent / "assets" / "icons"
-ICONS = frozenset({
-    "layout-dashboard", "moon", "footprints", "chart-no-axes-combined", "shield-check",
-    "book-open", "calendar-days", "settings", "sliders-horizontal", "download", "clock",
-    "sunrise", "flask-conical", "info",
-})
+ICONS = frozenset(
+    {
+        "layout-dashboard",
+        "moon",
+        "footprints",
+        "chart-no-axes-combined",
+        "shield-check",
+        "book-open",
+        "calendar-days",
+        "settings",
+        "sliders-horizontal",
+        "download",
+        "clock",
+        "sunrise",
+        "flask-conical",
+        "info",
+    }
+)
 PAGE_ICONS = {
-    "Overview": "layout-dashboard", "Sleep Analytics": "moon", "Physical Activity": "footprints",
-    "Sleep & Activity Relationship": "chart-no-axes-combined", "Data Quality": "shield-check",
-    "Model Evaluation": "flask-conical", "Methodology": "book-open",
+    "Overview": "layout-dashboard",
+    "Sleep Analytics": "moon",
+    "Physical Activity": "footprints",
+    "Sleep & Activity Relationship": "chart-no-axes-combined",
+    "Data Quality": "shield-check",
+    "Model Evaluation": "flask-conical",
+    "Methodology": "book-open",
 }
 _TAGS = {"svg", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
 _ATTRS = {
-    "width", "height", "viewBox", "fill", "stroke", "stroke-width", "stroke-linecap",
-    "stroke-linejoin", "d", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r",
-    "rx", "ry", "points",
+    "width",
+    "height",
+    "viewBox",
+    "fill",
+    "stroke",
+    "stroke-width",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "d",
+    "x",
+    "y",
+    "x1",
+    "x2",
+    "y1",
+    "y2",
+    "cx",
+    "cy",
+    "r",
+    "rx",
+    "ry",
+    "points",
 }
 
 
@@ -55,8 +90,11 @@ def svg(name: str, size: int = 22, label: str | None = None) -> str:
         raise ValueError("Unsupported icon size")
     source = _asset(name).replace('width="24"', f'width="{size}"', 1)
     source = source.replace('height="24"', f'height="{size}"', 1)
-    accessibility = ('aria-hidden="true"' if label is None else
-                     f'role="img" aria-label="{escape(label, quote=True)}"')
+    accessibility = (
+        'aria-hidden="true"'
+        if label is None
+        else f'role="img" aria-label="{escape(label, quote=True)}"'
+    )
     return source.replace("<svg", f'<svg focusable="false" {accessibility}', 1)
 
 

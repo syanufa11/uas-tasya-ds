@@ -19,18 +19,26 @@ from samsung_health.merged import (  # noqa: E402
 
 def sessions(intervals: list[tuple[str, str, object]]) -> pd.DataFrame:
     """Build explicitly synthetic UTC-text sleep records."""
-    return pd.DataFrame([
-        {SLEEP_PREFIX + "start_time": start, SLEEP_PREFIX + "end_time": end,
-         SLEEP_PREFIX + "time_offset": "UTC+0700", "sleep_duration": duration}
-        for start, end, duration in intervals
-    ])
+    return pd.DataFrame(
+        [
+            {
+                SLEEP_PREFIX + "start_time": start,
+                SLEEP_PREFIX + "end_time": end,
+                SLEEP_PREFIX + "time_offset": "UTC+0700",
+                "sleep_duration": duration,
+            }
+            for start, end, duration in intervals
+        ]
+    )
 
 
 def test_daily_selection_missing_and_midnight() -> None:
-    raw = sessions([
-        ("2030-01-01 16:00", "2030-01-01 23:00", None),
-        ("2030-01-02 06:00", "2030-01-02 07:00", 60),
-    ])
+    raw = sessions(
+        [
+            ("2030-01-01 16:00", "2030-01-01 23:00", None),
+            ("2030-01-02 06:00", "2030-01-02 07:00", 60),
+        ]
+    )
     original = raw.copy(deep=True)
     result, info = daily_sleep(raw)
     assert len(result) == 1
@@ -46,11 +54,13 @@ def test_daily_selection_missing_and_midnight() -> None:
 
 
 def test_all_overlaps_quarantined() -> None:
-    raw = sessions([
-        ("2030-01-01 16:00", "2030-01-01 23:00", 420),
-        ("2030-01-01 16:00", "2030-01-01 23:00", 420),
-        ("2030-01-02 16:00", "2030-01-02 23:00", 420),
-    ])
+    raw = sessions(
+        [
+            ("2030-01-01 16:00", "2030-01-01 23:00", 420),
+            ("2030-01-01 16:00", "2030-01-01 23:00", 420),
+            ("2030-01-02 16:00", "2030-01-02 23:00", 420),
+        ]
+    )
     result, info = daily_sleep(raw)
     assert len(result) == 1
     assert info["overlap_quarantined"] == 2
@@ -59,8 +69,13 @@ def test_all_overlaps_quarantined() -> None:
 
 def test_join_preserves_unobserved_calendar_days() -> None:
     raw = sessions([("2030-01-01 16:00", "2030-01-01 23:00", 420)])
-    activity = pd.DataFrame({"day_time": ["2030-01-01", "2030-01-04"],
-                             "step_count": [0, 12], "active_time": [0, 120000]})
+    activity = pd.DataFrame(
+        {
+            "day_time": ["2030-01-01", "2030-01-04"],
+            "step_count": [0, 12],
+            "active_time": [0, 120000],
+        }
+    )
     result, info = build_daily(raw, activity)
     assert len(result) == 4
     assert result.date.is_unique
@@ -76,14 +91,22 @@ def test_join_preserves_unobserved_calendar_days() -> None:
 @pytest.mark.parametrize("steps,active", [([-1], [0]), ([1.5], [0]), ([1], [-1])])
 def test_invalid_activity_rejected(steps: list, active: list) -> None:
     with pytest.raises(ValueError):
-        daily_activity(pd.DataFrame({"day_time": ["2030-01-01"],
-                                     "step_count": steps, "active_time": active}))
+        daily_activity(
+            pd.DataFrame({"day_time": ["2030-01-01"], "step_count": steps, "active_time": active})
+        )
 
 
 def test_duplicate_activity_rejected() -> None:
     with pytest.raises(ValueError, match="Duplicate"):
-        daily_activity(pd.DataFrame({"day_time": ["2030-01-01"] * 2,
-                                     "step_count": [1, 2], "active_time": [60000, 120000]}))
+        daily_activity(
+            pd.DataFrame(
+                {
+                    "day_time": ["2030-01-01"] * 2,
+                    "step_count": [1, 2],
+                    "active_time": [60000, 120000],
+                }
+            )
+        )
 
 
 def test_temporal_rule_uses_start_not_wake_date() -> None:

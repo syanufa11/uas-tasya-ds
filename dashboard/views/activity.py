@@ -18,7 +18,8 @@ def _iqr_outlier_count(series) -> int:
 def render() -> None:
     setup(
         "Physical Activity",
-        "Distribusi dan tren harian langkah (`step_count`) serta waktu aktif (`active_time_minutes`).",
+        "Distribusi dan tren harian langkah (`step_count`) "
+        "serta waktu aktif (`active_time_minutes`).",
     )
     frame = analysis_data()
     if frame.empty:
@@ -30,11 +31,19 @@ def render() -> None:
         [
             ("Rata-rata Langkah", f"{frame['step_count'].mean():,.2f}", "langkah / hari"),
             ("Median Langkah", f"{frame['step_count'].median():,.1f}", "langkah / hari"),
-            ("Rata-rata Active Time", f"{frame['active_time_minutes'].mean():.2f} mnt", "konversi empiris*"),
+            (
+                "Rata-rata Active Time",
+                f"{frame['active_time_minutes'].mean():.2f} mnt",
+                "konversi empiris*",
+            ),
             ("Outlier 1,5×IQR", str(step_outliers), "tidak dihapus (non-destruktif)"),
         ]
     )
-    metric = st.selectbox("Metrik aktivitas", ["Langkah (step_count)", "Waktu aktif (active_time_minutes)"], key="activity_metric")
+    metric = st.selectbox(
+        "Metrik aktivitas",
+        ["Langkah (step_count)", "Waktu aktif (active_time_minutes)"],
+        key="activity_metric",
+    )
     column = "step_count" if metric.startswith("Langkah") else "active_time_minutes"
     with st.container(border=True):
         st.subheader("Tren aktivitas harian", anchor=False)

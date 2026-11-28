@@ -23,17 +23,21 @@ def parse_samsung_csv(text: str) -> tuple[list[str], list[dict[str, str]], dict[
     than silently skipped.
     """
     if not text.strip():
-        return [], [], {
-            "delimiter": repr(","),
-            "has_preamble": False,
-            "header_row": 0,
-            "metadata_rows": 0,
-            "row_count": 0,
-            "trailing_empty_field_rows": 0,
-            "malformed_rows": 0,
-            "duplicate_header_names": 0,
-            "status": "empty",
-        }
+        return (
+            [],
+            [],
+            {
+                "delimiter": repr(","),
+                "has_preamble": False,
+                "header_row": 0,
+                "metadata_rows": 0,
+                "row_count": 0,
+                "trailing_empty_field_rows": 0,
+                "malformed_rows": 0,
+                "duplicate_header_names": 0,
+                "status": "empty",
+            },
+        )
 
     candidates: list[tuple[int, str, list[list[str]]]] = []
     for delimiter in _DELIMITERS:
@@ -42,9 +46,7 @@ def parse_samsung_csv(text: str) -> tuple[list[str], list[dict[str, str]], dict[
         candidates.append((max_cols, delimiter, parsed))
 
     _, delimiter, parsed = max(candidates, key=lambda item: item[0])
-    has_preamble = bool(
-        parsed and len(parsed[0]) == 3 and parsed[0][0].startswith("com.samsung.")
-    )
+    has_preamble = bool(parsed and len(parsed[0]) == 3 and parsed[0][0].startswith("com.samsung."))
     header_idx = 1 if has_preamble else 0
     header = parsed[header_idx] if len(parsed) > header_idx else []
     data_rows = parsed[header_idx + 1 :]
@@ -163,12 +165,8 @@ def validate_and_normalize_timestamps(
             errors.append("invalid_time_offset")
             continue
 
-        s_utc, s_loc, s_err = _to_utc_and_local(
-            out[start_col].iloc[idx], offset_tz, source_is_utc
-        )
-        e_utc, e_loc, e_err = _to_utc_and_local(
-            out[end_col].iloc[idx], offset_tz, source_is_utc
-        )
+        s_utc, s_loc, s_err = _to_utc_and_local(out[start_col].iloc[idx], offset_tz, source_is_utc)
+        e_utc, e_loc, e_err = _to_utc_and_local(out[end_col].iloc[idx], offset_tz, source_is_utc)
         err = s_err or e_err
         if err is not None or s_utc is None or e_utc is None:
             start_utcs.append(pd.NaT)
@@ -189,9 +187,7 @@ def validate_and_normalize_timestamps(
     out["end_local"] = end_locals
     out["timestamp_error"] = errors
     out["timestamp_valid"] = out["timestamp_error"].isna()
-    out["interval_duration_minutes"] = (
-        (out["end_utc"] - out["start_utc"]).dt.total_seconds() / 60.0
-    )
+    out["interval_duration_minutes"] = (out["end_utc"] - out["start_utc"]).dt.total_seconds() / 60.0
     out["awake_date_local"] = [
         dt.date() if isinstance(dt, datetime) else None for dt in out["end_local"]
     ]
@@ -330,9 +326,7 @@ def integrate_sleep_with_daily_activity(
         )
 
     left = sleep_df.copy()
-    left["_join_activity_date"] = pd.to_datetime(left[sleep_date_col]) - pd.Timedelta(
-        days=lag_days
-    )
+    left["_join_activity_date"] = pd.to_datetime(left[sleep_date_col]) - pd.Timedelta(days=lag_days)
     right = activity_df.copy()
     right["_join_activity_date"] = pd.to_datetime(right[activity_date_col])
 

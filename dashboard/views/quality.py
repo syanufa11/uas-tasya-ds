@@ -36,7 +36,10 @@ def render() -> None:
     missing_sleep = int(frame["sleep_duration_minutes"].isna().sum())
     dup_dates = int(frame["date"].duplicated().sum())
     out_of_range_sleep = int(
-        (~frame["sleep_duration_minutes"].between(0, 1440) & frame["sleep_duration_minutes"].notna()).sum()
+        (
+            ~frame["sleep_duration_minutes"].between(0, 1440)
+            & frame["sleep_duration_minutes"].notna()
+        ).sum()
     )
     neg_activity = int((frame[["step_count", "active_time_minutes"]] < 0).sum().sum())
     zero_steps = int((frame["step_count"] == 0).sum())
@@ -74,7 +77,11 @@ def render() -> None:
     metric_cards(
         [
             ("Hari Kalender", str(len(frame)), "sesuai filter aktif"),
-            ("Observasi Tidur", str(int(frame["sleep_duration_minutes"].notna().sum())), f"{missing_sleep} hilang"),
+            (
+                "Observasi Tidur",
+                str(int(frame["sleep_duration_minutes"].notna().sum())),
+                f"{missing_sleep} hilang",
+            ),
             ("Duplikasi Tanggal", str(dup_dates), "terverifikasi"),
         ]
     )

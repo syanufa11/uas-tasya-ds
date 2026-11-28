@@ -47,14 +47,16 @@ Use this skill whenever the user:
 from docx import Document
 
 doc = Document("input.docx")
-print(f"Paragraphs: {len(doc.paragraphs)}, Tables: {len(doc.tables)}, Sections: {len(doc.sections)}")
+print(
+    f"Paragraphs: {len(doc.paragraphs)}, Tables: {len(doc.tables)}, Sections: {len(doc.sections)}"
+)
 
 for p in doc.paragraphs:
     if p.text.strip():
         print(f"[{p.style.name}] {p.text}")
 
 for t_idx, table in enumerate(doc.tables):
-    print(f"--- Table {t_idx+1} ({len(table.rows)}x{len(table.columns)}) ---")
+    print(f"--- Table {t_idx + 1} ({len(table.rows)}x{len(table.columns)}) ---")
     for row in table.rows:
         print([cell.text.strip() for cell in row.cells])
 ```

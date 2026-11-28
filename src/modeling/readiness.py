@@ -36,9 +36,7 @@ def load_candidate(path: Path) -> pd.DataFrame:
         values = frame[column].dropna()
         if not values.str.endswith("+07:00").all():
             raise ValueError(f"Timestamp must explicitly use +07:00: {column}")
-        frame[column] = pd.to_datetime(
-            frame[column], format="ISO8601", utc=True, errors="raise"
-        )
+        frame[column] = pd.to_datetime(frame[column], format="ISO8601", utc=True, errors="raise")
     return frame.sort_values("date", kind="stable").reset_index(drop=True)
 
 
@@ -51,11 +49,9 @@ def retrospective_pairs(frame: pd.DataFrame) -> pd.DataFrame:
     """
     sleeps = frame.loc[frame.sleep_start_local.notna()].copy()
     starts = sleeps.sleep_start_local
-    sleeps["activity_date"] = (
-        starts.dt.tz_localize(None).dt.normalize() - pd.Timedelta(days=1)
-    )
-    sleeps["activity_end_candidate"] = (
-        sleeps.activity_date.dt.tz_localize("UTC") + pd.Timedelta(days=1)
+    sleeps["activity_date"] = starts.dt.tz_localize(None).dt.normalize() - pd.Timedelta(days=1)
+    sleeps["activity_end_candidate"] = sleeps.activity_date.dt.tz_localize("UTC") + pd.Timedelta(
+        days=1
     )
     activities = frame[["date", "step_count", "active_time_minutes"]].rename(
         columns={"date": "activity_date"}
@@ -88,12 +84,13 @@ def audit_candidate(frame: pd.DataFrame) -> dict:
         pairs = retrospective_pairs(frame)
     numeric = frame[NUMERIC]
     q1, q3 = numeric.quantile(0.25), numeric.quantile(0.75)
-    outliers = (numeric.lt(q1 - 1.5 * (q3 - q1)) | numeric.gt(q3 + 1.5 * (q3 - q1)))
+    outliers = numeric.lt(q1 - 1.5 * (q3 - q1)) | numeric.gt(q3 + 1.5 * (q3 - q1))
     source_fields = ["sleep_start_local", "sleep_end_local", *NUMERIC[:3]]
     return {
         "status": "BLOCKED",
         "blockers": [*BLOCKERS, *extra],
-        "rows": len(frame), "columns": len(frame.columns),
+        "rows": len(frame),
+        "columns": len(frame.columns),
         "date_range": [str(frame.date.min().date()), str(frame.date.max().date())],
         "informative_columns": [c for c in frame if c != "date" and frame[c].nunique() > 1],
         "five_source_fields_complete": int(frame[source_fields].notna().all(axis=1).sum()),
@@ -106,11 +103,17 @@ def audit_candidate(frame: pd.DataFrame) -> dict:
         "zero_step_days": int(frame.step_count.eq(0).sum()),
         "retrospective_complete_pairs": int(
             pairs[[TARGET, "step_count", "active_time_minutes"]].notna().all(axis=1).sum()
-        ) if not pairs.empty else 0,
+        )
+        if not pairs.empty
+        else 0,
         "candidate_boundary_violations": int(
             (pairs.activity_end_candidate > pairs.sleep_start_local).sum()
-        ) if not pairs.empty else 0,
-        "effective_training_samples": 0, "train_samples": 0, "test_samples": 0,
+        )
+        if not pairs.empty
+        else 0,
+        "effective_training_samples": 0,
+        "train_samples": 0,
+        "test_samples": 0,
     }
 
 

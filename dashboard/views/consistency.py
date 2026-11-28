@@ -36,8 +36,16 @@ def render() -> None:
         [
             ("Simpangan Jam Tidur", f"{metrics['bedtime_sd_min']:.1f} mnt", "SD jadwal tidur"),
             ("Simpangan Jam Bangun", f"{metrics['waketime_sd_min']:.1f} mnt", "SD jadwal bangun"),
-            ("Simpangan Midpoint", f"{metrics['midpoint_sd_min']:.1f} mnt", "SD titik tengah tidur"),
-            ("Social Jetlag", f"{metrics['social_jetlag_min']:.1f} mnt", "selisih akhir pekan vs kerja"),
+            (
+                "Simpangan Midpoint",
+                f"{metrics['midpoint_sd_min']:.1f} mnt",
+                "SD titik tengah tidur",
+            ),
+            (
+                "Social Jetlag",
+                f"{metrics['social_jetlag_min']:.1f} mnt",
+                "selisih akhir pekan vs kerja",
+            ),
         ]
     )
 

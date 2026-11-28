@@ -30,9 +30,7 @@ from views import (  # noqa: E402
 pages = [
     st.Page(overview.render, title="Overview", url_path="overview", default=True),
     st.Page(sleep.render, title="Sleep Analytics", url_path="sleep"),
-    st.Page(
-        activity.render, title="Physical Activity", url_path="activity"
-    ),
+    st.Page(activity.render, title="Physical Activity", url_path="activity"),
     st.Page(
         relationship.render,
         title="Sleep & Activity Relationship",

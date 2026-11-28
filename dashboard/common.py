@@ -15,9 +15,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 DATASET_PATH = _REPO_ROOT / "data_processed" / "samsung_health_merged.csv"
-SUMMARY_JSON_PATH = (
-    _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
-)
+SUMMARY_JSON_PATH = _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
 
 MAIN_PERIOD_START = pd.Timestamp("2025-10-01").date()
 MAIN_PERIOD_END = pd.Timestamp("2026-11-18").date()
@@ -141,9 +139,7 @@ def analysis_data() -> pd.DataFrame:
     """Load and filter the canonical research dataset for every analytic page."""
     try:
         frame = load_research_dataset()
-        period = st.session_state.get(
-            "analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END)
-        )
+        period = st.session_state.get("analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END))
         if not isinstance(period, (tuple, list)) or len(period) != 2:
             st.info("Lengkapi tanggal awal dan akhir periode.")
             return frame.iloc[:0]

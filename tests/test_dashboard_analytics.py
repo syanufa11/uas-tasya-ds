@@ -54,36 +54,41 @@ def test_all_pages_and_shared_filters(page):
     )
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
-    at.select_slider[0].set_value(30).run()
+    at.radio(key="period_preset").set_value("Seluruh Dataset").run()
     at.selectbox(key="day_type").select("Akhir pekan").run()
     assert not at.exception
     if page == "sleep":
         at.segmented_control[0].set_value("Konsistensi").run()
         assert not at.exception
-    if page in ("activity", "relationship"):
-        at.selectbox(key=f"{page}_metric").select("Menit aktif").run()
+    if page == "activity":
+        at.selectbox(key="activity_metric").select("Waktu aktif (active_time_minutes)").run()
+        assert not at.exception
+    if page == "relationship":
+        at.selectbox(key="relationship_metric").select("Waktu aktif (active_time_minutes)*").run()
         assert not at.exception
 
 
 def test_empty_incomplete_and_error_states():
     source = "from common import sidebar_controls\nfrom views import overview\n"
     at = AppTest.from_string(source + "sidebar_controls()\noverview.render()")
-    at.run()
-    at.date_input[0].set_value((pd.Timestamp("2000-01-03").date(),)).run()
+    at.run(timeout=30)
+    # 2025-10-01 is a Wednesday (weekday) within the valid dataset range.
+    weekday_date = pd.Timestamp("2025-10-01").date()
+    at.date_input[0].set_value((weekday_date,)).run()
     assert not at.exception
     assert any("Lengkapi" in item.value for item in at.info)
-    at.date_input[0].set_value((pd.Timestamp("2000-01-03").date(),) * 2)
+    at.date_input[0].set_value((weekday_date, weekday_date))
     at.selectbox(key="day_type").select("Akhir pekan").run()
     assert not at.exception
-    assert any("kosong" in item.value for item in at.info)
+    assert any("tidak tersedia" in item.value for item in at.info)
     broken = AppTest.from_string(
         "import common\nimport pandas as pd\n"
-        "original = common.public_dataset\n"
+        "original = common.load_research_dataset\n"
         "try:\n"
-        "    common.public_dataset = lambda: pd.DataFrame({'bad': [1]})\n"
+        "    common.load_research_dataset = lambda: pd.DataFrame({'bad': [1]})\n"
         "    common.analysis_data()\n"
         "finally:\n"
-        "    common.public_dataset = original\n"
+        "    common.load_research_dataset = original\n"
     ).run()
     assert not broken.exception
     assert broken.error

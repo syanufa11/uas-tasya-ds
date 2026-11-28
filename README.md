@@ -125,11 +125,15 @@ Jalankan pemeriksaan berikut dari root proyek (tidak memerlukan data Samsung Hea
 
 - **Pemeriksaan sintaks Python:**
   ```bash
-  python -m compileall -q dashboard scripts tests
+  python -m compileall -q src dashboard scripts tests
   ```
-- **Lint dengan Ruff:**
+- **Lint dengan Ruff (sama dengan GitHub Actions):**
   ```bash
-  ruff check dashboard tests scripts/check_privacy.py
+  ruff check .
+  ```
+- **Pemeriksaan format kode dengan Ruff:**
+  ```bash
+  ruff format --check .
   ```
 - **Unit test dan smoke test (`pytest`):**
   ```bash
