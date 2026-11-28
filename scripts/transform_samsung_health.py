@@ -52,19 +52,33 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
     train["split"] = "train"
     test["split"] = "test"
     model = pd.concat([train, test], ignore_index=True)
-    model.to_csv(out / "samsung_health_model_split.csv", index=False, na_rep="", lineterminator="\n")
+    model.to_csv(
+        out / "samsung_health_model_split.csv",
+        index=False,
+        na_rep="",
+        lineterminator="\n",
+    )
 
     audit = audit_candidate(frame)
     report = {
         "source": SOURCE.relative_to(ROOT).as_posix(),
         "source_rows": len(frame),
-        "source_date_range": [frame.date.min().date().isoformat(), frame.date.max().date().isoformat()],
+        "source_date_range": [
+            frame.date.min().date().isoformat(),
+            frame.date.max().date().isoformat(),
+        ],
         "eda_rows": len(eda), "eda_columns": len(eda.columns),
         "model_split": {
             "method": "chronological; first 80% train, final 20% test",
             "train_rows": len(train), "test_rows": len(test),
-            "train_date_range": [train.date.min().date().isoformat(), train.date.max().date().isoformat()],
-            "test_date_range": [test.date.min().date().isoformat(), test.date.max().date().isoformat()],
+            "train_date_range": [
+                train.date.min().date().isoformat(),
+                train.date.max().date().isoformat(),
+            ],
+            "test_date_range": [
+                test.date.min().date().isoformat(),
+                test.date.max().date().isoformat(),
+            ],
             "preprocessing_fitted": False,
             "reason": "candidate readiness is BLOCKED; no model training or preprocessing fit",
         },

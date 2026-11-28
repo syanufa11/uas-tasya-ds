@@ -48,7 +48,9 @@ def main() -> None:
     if timestamp_errors:
         raise ValueError("Invalid local timestamp format/value")
 
-    numeric_cols = [c for c in EXPECTED if c not in {"date", "sleep_start_local", "sleep_end_local"}]
+    numeric_cols = [
+        c for c in EXPECTED if c not in {"date", "sleep_start_local", "sleep_end_local"}
+    ]
     for col in numeric_cols:
         out[col] = pd.to_numeric(out[col], errors="coerce")
 
@@ -65,21 +67,30 @@ def main() -> None:
     if invalid_sleep or invalid_interval or invalid_steps or invalid_active:
         raise ValueError("Impossible sleep/activity domain value")
 
-    start = out.sleep_start_local.map(lambda value: pd.to_datetime(value, errors="coerce", utc=True))
-    end = out.sleep_end_local.map(lambda value: pd.to_datetime(value, errors="coerce", utc=True))
+    start = out.sleep_start_local.map(
+        lambda value: pd.to_datetime(value, errors="coerce", utc=True)
+    )
+    end = out.sleep_end_local.map(
+        lambda value: pd.to_datetime(value, errors="coerce", utc=True)
+    )
     has_pair = start.notna() & end.notna()
     bad_order = int((end[has_pair] <= start[has_pair]).sum())
     mismatch = (out.loc[has_pair, "sleep_interval_minutes"] -
                 (end[has_pair] - start[has_pair]).dt.total_seconds() / 60).abs()
     bad_aggregation = int((mismatch >= 1).sum())
-    missing_pattern_errors = int((out.sleep_interval_minutes.isna() != out.sleep_start_local.isna()).sum())
+    missing_pattern_errors = int(
+        (out.sleep_interval_minutes.isna() != out.sleep_start_local.isna()).sum()
+    )
     if bad_order or bad_aggregation or missing_pattern_errors:
         raise ValueError("Sleep interval aggregation inconsistency")
 
     OUTPUT.parent.mkdir(exist_ok=True)
     out.to_csv(OUTPUT, index=False, encoding="utf-8", na_rep="", lineterminator="\n")
     evidence = {
-        "source": "data_processed/samsung_health_merged.csv (validated candidate; raw export unavailable in workspace)",
+        "source": (
+            "data_processed/samsung_health_merged.csv "
+            "(validated candidate; raw export unavailable in workspace)"
+        ),
         "output": "data_cleaned/samsung_health_cleaned.csv",
         "rows_source": before, "rows_output": len(out), "columns": len(out.columns),
         "duplicate_full_rows": duplicate_rows, "duplicate_dates": duplicate_dates,
@@ -98,7 +109,10 @@ def main() -> None:
             "step_count_max": float(steps.max()), "active_time_minutes_max": float(active.max()),
             "sleep_duration_min": float(sleep.min()), "sleep_duration_max": float(sleep.max()),
         },
-        "changes": "Explicit date/timestamp/numeric parsing and validation; no row removal, imputation, statistical-outlier removal, unit rescaling, or target filling.",
+        "changes": (
+            "Explicit date/timestamp/numeric parsing and validation; no row removal, "
+            "imputation, statistical-outlier removal, unit rescaling, or target filling."
+        ),
     }
     EVIDENCE.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(evidence, ensure_ascii=False, indent=2))

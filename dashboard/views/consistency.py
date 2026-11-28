@@ -20,35 +20,36 @@ from src.samsung_health.metrics import (
 
 
 def render() -> None:
-    """Render sleep consistency page using separated analysis helpers."""
+    """Render sleep consistency page using validated research dataset."""
     setup(
         "Sleep Analytics",
-        "Variasi jadwal tidur, tren mingguan, dan kalender aktivitas tidur (mode demo sintetis).",
+        "Variasi jadwal tidur, tren mingguan, dan kalender durasi tidur.",
     )
     df = analysis_data()
-    if df.empty:
-        empty_state("Data demo tidur kosong.")
+    sleep_df = df.dropna(subset=["sleep_duration_minutes"]).copy()
+    if sleep_df.empty:
+        empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
         return
 
-    metrics = compute_consistency_metrics(df)
+    metrics = compute_consistency_metrics(sleep_df)
     metric_cards(
         [
-            ("Simpangan Jam Tidur", f"{metrics['bedtime_sd_min']:.1f} mnt", "DEMO SINTETIS"),
-            ("Simpangan Jam Bangun", f"{metrics['waketime_sd_min']:.1f} mnt", "DEMO SINTETIS"),
-            ("Simpangan Midpoint", f"{metrics['midpoint_sd_min']:.1f} mnt", "DEMO SINTETIS"),
-            ("Social Jetlag", f"{metrics['social_jetlag_min']:.1f} mnt", "DEMO SINTETIS"),
+            ("Simpangan Jam Tidur", f"{metrics['bedtime_sd_min']:.1f} mnt", "SD jadwal tidur"),
+            ("Simpangan Jam Bangun", f"{metrics['waketime_sd_min']:.1f} mnt", "SD jadwal bangun"),
+            ("Simpangan Midpoint", f"{metrics['midpoint_sd_min']:.1f} mnt", "SD titik tengah tidur"),
+            ("Social Jetlag", f"{metrics['social_jetlag_min']:.1f} mnt", "selisih akhir pekan vs kerja"),
         ]
     )
 
     section_header(
-        "Variasi Jam Tidur & Jam Bangun Harian (Demo)",
+        "Variasi Jam Tidur & Jam Bangun Harian",
         "Fluktuasi waktu mulai tidur (indigo) dan waktu bangun (cyan) sepanjang periode.",
     )
-    long = prepare_consistency_series(df)
+    long = prepare_consistency_series(sleep_df)
     long["event_label"] = long["event"].map({"bed_hour": "Jam Tidur", "wake_hour": "Jam Bangun"})
     st.altair_chart(
         alt.Chart(long)
-        .mark_line(point=True, strokeWidth=2)
+        .mark_line(point=False, strokeWidth=1.8)
         .encode(
             x=alt.X("date:T", title="Tanggal"),
             y=alt.Y("hour:Q", title="Jam (0–24)"),
@@ -73,16 +74,16 @@ def render() -> None:
     c1, c2 = st.columns(2)
     with c1:
         section_header(
-            "Tren Mingguan Durasi Tidur (Demo)",
+            "Tren Mingguan Durasi Tidur",
             "Rata-rata durasi tidur per minggu kalender.",
         )
-        weekly = prepare_weekly_trends(df)
+        weekly = prepare_weekly_trends(sleep_df)
         st.altair_chart(
             alt.Chart(weekly)
             .mark_line(
-                point=alt.OverlayMarkDef(color=PALETTE["cyan_bright"], size=60),
+                point=alt.OverlayMarkDef(color=PALETTE["cyan_bright"], size=45),
                 color=PALETTE["indigo"],
-                strokeWidth=2.5,
+                strokeWidth=2.2,
             )
             .encode(
                 x=alt.X("week_start:T", title="Awal Minggu"),
@@ -103,13 +104,13 @@ def render() -> None:
 
     with c2:
         section_header(
-            "Kalender Aktivitas Tidur (Demo)",
+            "Kalender Aktivitas Tidur",
             "Peta panas durasi tidur berdasarkan minggu dan hari dalam seminggu.",
         )
-        cal = prepare_calendar_heatmap(df)
+        cal = prepare_calendar_heatmap(sleep_df)
         st.altair_chart(
             alt.Chart(cal)
-            .mark_rect(cornerRadius=4)
+            .mark_rect(cornerRadius=3)
             .encode(
                 x=alt.X(
                     "weekday_short:N",

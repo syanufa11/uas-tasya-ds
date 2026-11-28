@@ -13,6 +13,7 @@
 - Ikuti pola proyek. Setelah perubahan, laporkan pemeriksaan yang benar-benar dijalankan, hasilnya, dan pekerjaan tersisa; jangan mengklaim pengujian atau deploy tanpa bukti.
 - Gunakan AI Skills di `.github/skills/` hanya ketika relevan dengan tugas saat ini; jangan memuat seluruh skill sekaligus.
 - Untuk presentasi/slide PowerPoint, baca `pptx-presentation/SKILL.md`; untuk keluaran laporan Word, baca `docx-academic-report/SKILL.md`. Path relatif terhadap `.github/skills/`.
+- Untuk pemrosesan dokumen umum (baca, ekstrak, buat, edit, validasi), gunakan skill yang sesuai di `.github/skills/`: `pdf-processing/SKILL.md` (PDF), `docx-processing/SKILL.md` (DOCX), `csv-processing/SKILL.md` (CSV/TSV), dan `pptx-processing/SKILL.md` (PPTX). Selalu inspeksi file input terlebih dahulu, jaga file asli, dan verifikasi file output dengan membukanya kembali.
 - Pertahankan `academic-report` untuk isi dan bukti penelitian. Terapkan `clear-indonesian-writing` pada narasi dokumen akademik Indonesia; baca `academic-paraphrasing` hanya saat diminta menyunting atau memparafrase teks sumber.
 - Muat hanya skill yang relevan dan referensi teknis yang diperlukan pada langkah tersebut. Jangan otomatis mengaktifkan parafrase saat membuat dokumen baru.
 - Cocokkan isi PPTX dan DOCX dengan artefak analisis yang sama. Jangan membuat hasil, angka, atau sitasi fiktif; tandai data sintetis dan bagian yang belum tersedia. Laporkan validasi struktur, pembukaan aplikasi, dan QA visual secara terpisah.

@@ -19,7 +19,7 @@ from src.samsung_health.metrics import (
 
 
 def render() -> None:
-    """Render sleep patterns page using separated analysis helpers."""
+    """Render sleep patterns page using validated research dataset."""
     setup(
         "Sleep Analytics",
         (
@@ -28,39 +28,44 @@ def render() -> None:
         ),
     )
     df = analysis_data()
-    if df.empty:
-        empty_state("Data demo tidur kosong.")
+    sleep_df = df.dropna(subset=["sleep_duration_minutes"]).copy()
+    if sleep_df.empty:
+        empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
         return
 
     c1, c2 = st.columns(2)
     with c1:
         section_header(
-            "Distribusi Durasi Tidur (Demo)",
-            "Histogram durasi tidur dengan garis rata-rata.",
+            "Distribusi Durasi Tidur",
+            "Histogram durasi tidur (menit) dengan garis rata-rata.",
         )
-        mean_val = float(df["duration_h"].mean())
+        mean_val = float(sleep_df["sleep_duration_minutes"].mean())
         hist = (
-            alt.Chart(df)
+            alt.Chart(sleep_df)
             .mark_bar(color=PALETTE["indigo"], cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
             .encode(
-                x=alt.X("duration_h:Q", bin=alt.Bin(maxbins=14), title="Durasi Tidur (jam)"),
+                x=alt.X(
+                    "sleep_duration_minutes:Q",
+                    bin=alt.Bin(maxbins=16),
+                    title="Durasi Tidur (menit)",
+                ),
                 y=alt.Y("count()", title="Jumlah Malam"),
                 tooltip=[alt.Tooltip("count()", title="Jumlah Malam")],
             )
         )
         mean_rule = (
-            alt.Chart(pd.DataFrame({"mean_h": [mean_val]}))
+            alt.Chart(pd.DataFrame({"mean_m": [mean_val]}))
             .mark_rule(color=PALETTE["cyan_bright"], strokeDash=[5, 4], strokeWidth=2)
-            .encode(x="mean_h:Q")
+            .encode(x="mean_m:Q")
         )
         st.altair_chart((hist + mean_rule).properties(height=270), width="stretch")
 
     with c2:
         section_header(
-            "Rata-rata Durasi per Hari (Demo)",
-            "Perbandingan rata-rata durasi tidur Senin hingga Minggu.",
+            "Rata-rata Durasi per Hari",
+            "Perbandingan rata-rata durasi tidur (jam) Senin hingga Minggu.",
         )
-        weekday_summary = summarize_weekday_duration(df)
+        weekday_summary = summarize_weekday_duration(sleep_df)
         st.altair_chart(
             alt.Chart(weekday_summary)
             .mark_bar(color=PALETTE["cyan"], cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
@@ -79,16 +84,16 @@ def render() -> None:
     c3, c4 = st.columns(2)
     with c3:
         section_header(
-            "Pola Jam Tidur dan Jam Bangun (Demo)",
+            "Pola Jam Tidur dan Jam Bangun",
             "Sebaran jam mulai tidur vs jam bangun (warna membedakan hari kerja dan akhir pekan).",
         )
-        scatter_df = df.copy()
+        scatter_df = sleep_df.copy()
         scatter_df["kelompok"] = scatter_df["is_weekend"].map(
             {True: "Akhir Pekan", False: "Hari Kerja"}
         )
         st.altair_chart(
             alt.Chart(scatter_df)
-            .mark_circle(size=70, opacity=0.8)
+            .mark_circle(size=55, opacity=0.75)
             .encode(
                 x=alt.X(
                     "bed_hour:Q",
@@ -113,7 +118,9 @@ def render() -> None:
                     alt.Tooltip("kelompok:N", title="Kelompok"),
                     alt.Tooltip("bed_hour:Q", title="Jam Tidur", format=".2f"),
                     alt.Tooltip("wake_hour:Q", title="Jam Bangun", format=".2f"),
-                    alt.Tooltip("duration_h:Q", title="Durasi (jam)", format=".2f"),
+                    alt.Tooltip(
+                        "sleep_duration_minutes:Q", title="Durasi (menit)", format=".0f"
+                    ),
                 ],
             )
             .properties(height=270),
@@ -122,17 +129,23 @@ def render() -> None:
 
     with c4:
         section_header(
-            "Perbandingan Hari Kerja vs Akhir Pekan (Demo)",
+            "Perbandingan Hari Kerja vs Akhir Pekan",
             "Distribusi durasi tidur pada hari kerja dibandingkan akhir pekan.",
         )
-        box_df = df.copy()
-        box_df["kelompok"] = box_df["is_weekend"].map({True: "Akhir Pekan", False: "Hari Kerja"})
+        box_df = sleep_df.copy()
+        box_df["kelompok"] = box_df["is_weekend"].map(
+            {True: "Akhir Pekan", False: "Hari Kerja"}
+        )
         st.altair_chart(
             alt.Chart(box_df)
             .mark_boxplot(extent="min-max", size=42)
             .encode(
                 x=alt.X("kelompok:N", title=None),
-                y=alt.Y("duration_h:Q", title="Durasi Tidur (jam)", scale=alt.Scale(zero=False)),
+                y=alt.Y(
+                    "sleep_duration_minutes:Q",
+                    title="Durasi Tidur (menit)",
+                    scale=alt.Scale(zero=False),
+                ),
                 color=alt.Color(
                     "kelompok:N",
                     legend=None,
@@ -146,9 +159,9 @@ def render() -> None:
             width="stretch",
         )
 
-    section_header("Ringkasan Statistik Hari Kerja vs Akhir Pekan (Demo)")
-    st.dataframe(summarize_weekday_vs_weekend(df), width="stretch", hide_index=True)
+    section_header("Ringkasan Statistik Hari Kerja vs Akhir Pekan")
+    st.dataframe(summarize_weekday_vs_weekend(sleep_df), width="stretch", hide_index=True)
     st.caption(
-        "Catatan: Tahapan tidur (REM/Deep), Sleep Score, dan Sleep Efficiency tidak ditampilkan "
-        "karena belum didukung oleh skema dataset Samsung Health yang diaudit."
+        "Catatan: Observasi dengan nilai tidur hilang tidak diimputasi menjadi nol. "
+        "Tahapan tidur (REM/Deep), Sleep Score, dan Sleep Efficiency tidak tersedia pada dataset."
     )

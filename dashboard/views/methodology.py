@@ -1,52 +1,56 @@
-"""Methodology page: CRISP-DM workflow, cleaning pipeline, analysis methods, and limitations."""
+"""Methodology page: CRISP-DM workflow, preprocessing, analysis methods, and limitations."""
 
 import streamlit as st
 from common import section_header, setup
 
 
 def render() -> None:
-    """Render Methodology page following CRISP-DM structure."""
+    """Render Methodology page aligned with the final research."""
     setup(
         "Methodology",
         (
-            "Kerangka CRISP-DM: pemahaman bisnis, akuisisi data, "
-            "pembersihan, metode analisis, dan batasan."
+            "Kerangka CRISP-DM penelitian final: Descriptive Data Science & "
+            "Exploratory Relationship Analysis pada data Samsung Health (N = 1)."
         ),
     )
 
     sections = [
         (
-            "1. Business Understanding",
-            "Memahami pola durasi tidur, keteraturan jadwal tidur–bangun, dan perbedaan hari "
-            "kerja vs akhir pekan dari data pelacakan personal Samsung Health untuk mendukung "
-            "evaluasi kebiasaan tidur.",
+            "1. Pendekatan Penelitian Final",
+            "Penelitian ini menggunakan pendekatan **Descriptive Data Science** dan "
+            "**Exploratory Relationship Analysis** pada data pelacakan personal satu individu "
+            "(N = 1) dari Samsung Health. Periode analisis utama adalah **1 Oktober 2025 – "
+            "18 November 2026** (414 hari kalender; 413 observasi durasi tidur; 414 observasi "
+            "aktivitas), dipisahkan secara eksplisit dari cakupan dataset penuh 740 hari "
+            "(9 November 2024 – 18 November 2026).",
         ),
         (
-            "2. Data Acquisition",
-            "Data berasal dari ekspor resmi Samsung Health (CSV & JSON) yang disimpan secara "
-            "lokal dan dikecualikan dari Git melalui .gitignore. Pada deployment publik, "
-            "dashboard berjalan dalam mode demo sintetis deterministik (seed=42) tanpa memuat "
-            "data kesehatan pribadi.",
+            "2. Sumber Data & Integritas",
+            "Sumber data kanonik adalah `data_processed/samsung_health_merged.csv` "
+            "(740 baris × 12 kolom, 0 duplikasi tanggal) serta ringkasan tervalidasi pada "
+            "`reports/focused_analysis/focused_analysis_summary.json`.",
         ),
         (
-            "3. Data Cleaning",
-            "Pipeline pembersihan di src/samsung_health/sleep.py mencakup parsing header Samsung "
-            "Health, validasi offset UTC tanpa pergeseran ganda, deteksi duplikasi sesi, "
-            "identifikasi sesi overlap (tanpa menandai sesi yang sekadar bersentuhan batas), "
-            "serta karantina durasi di luar rentang wajar.",
+            "3. Preprocessing Non-Destruktif",
+            "Nilai tidur hilang (1 hari pada periode utama: 2026-10-28; 321 hari pada dataset "
+            "penuh) **tidak diimputasi** dan tidak disajikan sebagai nol. Sebanyak 16 outlier "
+            "ekor atas aktivitas (aturan 1,5×IQR pada periode utama) ditandai secara eksploratif "
+            "dan **tidak dihapus**.",
         ),
         (
-            "4. Metode Analisis",
-            "Analisis deskriptif menggunakan statistik ringkas (mean, median, IQR), pergeseran "
-            "jam tidur lintas tengah malam untuk menghitung simpangan baku (SD) jam "
-            "tidur/bangun, social jetlag (selisih midpoint akhir pekan vs hari kerja), serta "
-            "agregasi tren mingguan dan peta panas kalender.",
+            "4. Metode Analisis & Gate Pemodelan",
+            "Analisis meliputi statistik deskriptif (mean, SD, median, Q1, Q3, IQR), statistik "
+            "sirkular jam tidur/bangun, perbandingan hari kerja vs akhir pekan, tren bulanan/"
+            "kuartalan, serta korelasi Pearson & Spearman. Pemodelan regresi berstatus "
+            "**BLOCKED** (`effective_training_samples = 0`) dan K-Means **tidak dijalankan**.",
         ),
         (
             "5. Batasan Penelitian",
-            "Analisis bersifat observasional dan bukan alat diagnosis medis. Metrik REM, Deep "
-            "Sleep, Sleep Score, dan Sleep Efficiency tidak diklaim sebagai hasil aktual karena "
-            "belum didukung oleh skema dataset yang diaudit secara lengkap.",
+            "Data berasal dari satu individu (N = 1) sehingga tidak dapat digeneralisasikan ke "
+            "populasi maupun digunakan sebagai diagnosis klinis. Korelasi eksploratif tidak "
+            "menyatakan sebab-akibat. Satuan `active_time_minutes` masih memiliki keterbatasan "
+            "verifikasi sumber (konversi empiris), dan berkas ekspor mentah Samsung Health tidak "
+            "tersedia di workspace.",
         ),
     ]
 
@@ -55,19 +59,9 @@ def render() -> None:
             st.subheader(title, anchor=False)
             st.markdown(body)
 
-    section_header("Arsitektur UI & Integrasi Skill")
+    section_header("Arsitektur Dashboard")
     st.caption(
-        "Dashboard dibangun dengan Streamlit native + Plotly + Altair. Logika analisis ada di "
-        "`src/samsung_health/metrics.py`, serta mengadopsi design tokens modern "
-        "(navy, indigo, cyan) dengan dukungan mode gelap dan terang."
-    )
-
-    st.info(
-        "Hubungan aktivitas-tidur bersifat eksploratif. Korelasi bukan sebab-akibat; "
-        "data demo tidak menghasilkan kesimpulan penelitian atau diagnosis."
-    )
-    st.caption(
-        "Kelayakan minimal lima kolom data asli diperiksa lokal melalui "
-        "scripts/check_dashboard_schema.py. Dashboard publik memvalidasi skema "
-        "demo secara terpisah dan tidak membuka data pribadi."
+        "Dashboard dibangun dengan Streamlit + Plotly + Altair dan membaca langsung dataset "
+        "kanonik `data_processed/samsung_health_merged.csv` serta ringkasan tervalidasi "
+        "`reports/focused_analysis/focused_analysis_summary.json`."
     )

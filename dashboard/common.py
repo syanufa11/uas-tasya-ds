@@ -1,7 +1,8 @@
-"""Shared UI tokens, layout components, and synthetic demo helpers for Streamlit."""
+"""Shared UI tokens, layout components, and research dataset loaders for Streamlit."""
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -13,13 +14,21 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from src.samsung_health.metrics import (  # noqa: E402
-    synthetic_quality_checks,
-    synthetic_sleep_data,
+DATASET_PATH = _REPO_ROOT / "data_processed" / "samsung_health_merged.csv"
+SUMMARY_JSON_PATH = (
+    _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
 )
 
-APP_NAME = "Samsung Health Sleep Analytics"
-DEMO_LABEL = "DEMO SINTETIS — data acak buatan, BUKAN data Samsung Health asli"
+MAIN_PERIOD_START = pd.Timestamp("2025-10-01").date()
+MAIN_PERIOD_END = pd.Timestamp("2026-11-18").date()
+FULL_PERIOD_START = pd.Timestamp("2024-11-09").date()
+FULL_PERIOD_END = pd.Timestamp("2026-11-18").date()
+
+APP_NAME = "Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health"
+RESEARCH_LABEL = (
+    "PENELITIAN FINAL — Descriptive Data Science & Exploratory Relationship Analysis "
+    "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · Pemodelan: BLOCKED)"
+)
 
 PALETTE = {
     "navy": "#0B1120",
@@ -33,256 +42,144 @@ PALETTE = {
     "rose": "#F43F5E",
 }
 
-_THEME_TOKENS = {
-    "dark": {
-        "bg": "#0B1120",
-        "sidebar_bg": "#0F172A",
-        "surface": "#131C31",
-        "surface_alt": "#1A2540",
-        "border": "#263354",
-        "text": "#F1F5F9",
-        "text_muted": "#94A3B8",
-        "accent": "#6366F1",
-        "accent_2": "#22D3EE",
-        "banner_bg": "rgba(245, 158, 11, 0.12)",
-        "banner_border": "rgba(245, 158, 11, 0.45)",
-        "banner_text": "#FDE68A",
-        "shadow": "0 8px 24px rgba(2, 6, 23, 0.35)",
-    },
-    "light": {
-        "bg": "#F8FAFC",
-        "sidebar_bg": "#EEF2FF",
-        "surface": "#FFFFFF",
-        "surface_alt": "#F1F5F9",
-        "border": "#CBD5E1",
-        "text": "#0F172A",
-        "text_muted": "#475569",
-        "accent": "#4F46E5",
-        "accent_2": "#0891B2",
-        "banner_bg": "#FFFBEB",
-        "banner_border": "#F59E0B",
-        "banner_text": "#92400E",
-        "shadow": "0 4px 16px rgba(15, 23, 42, 0.08)",
-    },
-}
-
-
-def build_theme_css(mode: str = "dark") -> str:
-    """Build scoped CSS using Tailwind-inspired design tokens for light or dark mode."""
-    t = _THEME_TOKENS.get(mode, _THEME_TOKENS["dark"])
-    return f"""
-<style>
-:root {{
-  --sh-navy: #0B1120;
-  --sh-indigo: #4F46E5;
-  --sh-cyan: #06B6D4;
-  --sh-bg: {t["bg"]};
-  --sh-sidebar-bg: {t["sidebar_bg"]};
-  --sh-surface: {t["surface"]};
-  --sh-surface-alt: {t["surface_alt"]};
-  --sh-border: {t["border"]};
-  --sh-text: {t["text"]};
-  --sh-text-muted: {t["text_muted"]};
-  --sh-accent: {t["accent"]};
-  --sh-accent-2: {t["accent_2"]};
-  --sh-radius-md: 12px;
-  --sh-radius-lg: 16px;
-  --sh-shadow: {t["shadow"]};
-}}
-.sh-hero {{
-  background: linear-gradient(135deg, rgba(79,70,229,0.16), rgba(6,182,212,0.12));
-  border: 1px solid var(--sh-border);
-  border-radius: var(--sh-radius-lg);
-  padding: 1.15rem 1.35rem;
-  margin-bottom: 0.9rem;
-  box-shadow: var(--sh-shadow);
-}}
-.sh-brand {{
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sh-accent-2);
-  margin-bottom: 0.25rem;
-}}
-.sh-hero-sub {{
-  color: var(--sh-text-muted);
-  font-size: 0.95rem;
-  margin: 0.2rem 0 0 0;
-  line-height: 1.45;
-}}
-.demo-banner {{
-  background: var(--sh-surface);
-  border: 1px solid var(--sh-border);
-  color: var(--sh-text);
-  padding: 0.65rem 1rem;
-  border-radius: var(--sh-radius-md);
-  font-size: 0.88rem;
-  font-weight: 600;
-  margin-bottom: 1.15rem;
-}}
-.sh-kpi-grid {{
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 0.85rem;
-  margin: 0.5rem 0 1.25rem 0;
-}}
-.card {{
-  background: var(--sh-surface);
-  border: 1px solid var(--sh-border);
-  border-top: 3px solid var(--sh-accent);
-  border-radius: var(--sh-radius-md);
-  padding: 1rem 1.15rem;
-  box-shadow: var(--sh-shadow);
-}}
-.card .k {{
-  color: var(--sh-text-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}}
-.card .v {{
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: var(--sh-text);
-  margin: 0.25rem 0 0.2rem 0;
-  line-height: 1.2;
-}}
-.card .t {{
-  color: var(--sh-accent-2);
-  font-size: 0.72rem;
-  font-weight: 600;
-}}
-.sh-section {{
-  margin-top: 1.1rem;
-  margin-bottom: 0.4rem;
-}}
-.sh-section h3 {{
-  margin: 0;
-  font-size: 1.12rem;
-  font-weight: 700;
-  color: var(--sh-text);
-}}
-.sh-section p {{
-  margin: 0.15rem 0 0.5rem 0;
-  font-size: 0.86rem;
-  color: var(--sh-text-muted);
-}}
-.sh-panel {{
-  background: var(--sh-surface);
-  border: 1px solid var(--sh-border);
-  border-radius: var(--sh-radius-md);
-  padding: 1rem 1.15rem;
-  margin-bottom: 0.9rem;
-}}
-.sh-panel h4 {{
-  margin: 0 0 0.35rem 0;
-  color: var(--sh-accent-2);
-  font-size: 0.96rem;
-}}
-.sh-panel p, .sh-panel li {{
-  color: var(--sh-text);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}}
-@media (max-width: 768px) {{
-  .sh-kpi-grid {{ grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }}
-  .card .v {{ font-size: 1.4rem; }}
-}}
-</style>
-"""
-
 
 def setup(title: str, subtitle: str = "") -> None:
-    """Render shared page heading and explicit public demo provenance."""
-    st.caption("SAMSUNG HEALTH / ANALYTICS WORKSPACE")
+    """Render shared page heading and explicit research provenance."""
+    st.caption("SAMSUNG HEALTH / UAS DATA SCIENCE RESEARCH DASHBOARD")
     leading_icon("page_title", "h1", PAGE_ICONS.get(title, "moon"), 24)
     with st.container(key="page_title"):
         st.title(title)
     if subtitle:
         st.caption(subtitle)
-    leading_icon("demo_notice", "p", "flask-conical", 20)
-    with st.container(key="demo_notice"):
-        st.info(DEMO_LABEL)
+    leading_icon("research_notice", "p", "flask-conical", 20)
+    with st.container(key="research_notice"):
+        st.info(RESEARCH_LABEL)
+
+
+def _sync_period_preset() -> None:
+    preset = st.session_state.get("period_preset", "Periode Utama")
+    if preset == "Seluruh Dataset":
+        st.session_state["analysis_period"] = (FULL_PERIOD_START, FULL_PERIOD_END)
+    else:
+        st.session_state["analysis_period"] = (MAIN_PERIOD_START, MAIN_PERIOD_END)
 
 
 def sidebar_controls() -> None:
     """Entrypoint controls persist across all pages via Streamlit's common frame."""
     with st.sidebar:
         st.caption("RESEARCH WORKSPACE · UAS DATA SCIENCE")
-        st.subheader("Health insights", anchor=False)
-        st.caption("Demo publik · 90 hari fiktif pada tahun 2000")
-        icon_caption("Filter analisis", "sliders-horizontal", "analysis_filter_heading")
-        st.select_slider(
-            "Rentang Demo Sintetis (hari)", [30, 60, 90], value=60, key="demo_days_window"
+        st.subheader("Filter Analisis", anchor=False)
+        st.caption("Sumber: data_processed/samsung_health_merged.csv")
+        icon_caption("Preset periode", "sliders-horizontal", "analysis_filter_heading")
+        st.radio(
+            "Cakupan periode",
+            ["Periode Utama", "Seluruh Dataset"],
+            captions=[
+                "1 Okt 2025 – 18 Nov 2026 (414 hari)",
+                "9 Nov 2024 – 18 Nov 2026 (740 hari)",
+            ],
+            key="period_preset",
+            on_change=_sync_period_preset,
         )
         icon_caption("Kalender pengamatan", "calendar-days", "analysis_calendar_heading")
+        if "analysis_period" not in st.session_state:
+            st.session_state["analysis_period"] = (MAIN_PERIOD_START, MAIN_PERIOD_END)
         st.date_input(
-            "Periode analisis",
-            value=(pd.Timestamp("2000-01-01").date(), pd.Timestamp("2000-03-30").date()),
-            min_value=pd.Timestamp("2000-01-01").date(),
-            max_value=pd.Timestamp("2000-03-30").date(),
+            "Rentang tanggal",
+            min_value=FULL_PERIOD_START,
+            max_value=FULL_PERIOD_END,
             key="analysis_period",
         )
         st.selectbox("Jenis hari", ["Semua", "Hari kerja", "Akhir pekan"], key="day_type")
-        st.caption("Jendela hari dihitung mundur dari akhir periode yang dipilih.")
         st.divider()
         icon_caption(
             "Tampilan terang/gelap: menu ⋮ → Settings → Appearance.",
-            "settings", "appearance_help",
+            "settings",
+            "appearance_help",
         )
-        st.caption("Privasi: hanya generator sintetis. Tidak memuat ekspor pribadi.")
+        st.caption(
+            "Preprocessing non-destruktif: nilai tidur hilang tidak diimputasi "
+            "dan outlier aktivitas tidak dihapus."
+        )
 
 
 @st.cache_data
-def public_dataset() -> pd.DataFrame:
-    from src.samsung_health.dashboard_data import demo_dataset
+def load_research_dataset() -> pd.DataFrame:
+    """Load canonical Samsung Health merged dataset without destructive imputation."""
+    df = pd.read_csv(DATASET_PATH)
+    df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+    numeric_cols = [
+        "sleep_duration_minutes",
+        "sleep_interval_minutes",
+        "bedtime_hour",
+        "wake_hour",
+        "step_count",
+        "active_time_minutes",
+        "secondary_sleep_session_count",
+    ]
+    for col in numeric_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
 
-    return demo_dataset()
+    df["duration_h"] = df["sleep_duration_minutes"] / 60.0
+    df["bed_hour"] = df["bedtime_hour"]
+    df["active_min"] = df["active_time_minutes"]
+    df["weekday"] = df["date"].dt.day_name()
+    df["is_weekend"] = df["is_weekend"].astype(bool)
+    return df.sort_values("date").reset_index(drop=True)
+
+
+@st.cache_data
+def load_focused_summary() -> dict:
+    """Load validated focused analysis summary JSON."""
+    if not SUMMARY_JSON_PATH.exists():
+        return {}
+    return json.loads(SUMMARY_JSON_PATH.read_text(encoding="utf-8"))
 
 
 def analysis_data() -> pd.DataFrame:
-    """Load, validate, and filter the same public series for every analytic page."""
-    from src.samsung_health.dashboard_data import filter_period, validate_dataset
-
+    """Load and filter the canonical research dataset for every analytic page."""
     try:
-        with st.spinner("Menyiapkan data demo…"):
-            frame = public_dataset()
-            validate_dataset(frame)
-        period = st.session_state.get("analysis_period", (frame.date.min(), frame.date.max()))
-        if len(period) != 2:
+        frame = load_research_dataset()
+        period = st.session_state.get(
+            "analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END)
+        )
+        if not isinstance(period, (tuple, list)) or len(period) != 2:
             st.info("Lengkapi tanggal awal dan akhir periode.")
             return frame.iloc[:0]
         start, end = map(pd.Timestamp, period)
         if start > end:
             st.error("Tanggal awal harus mendahului tanggal akhir.")
             return frame.iloc[:0]
-        start = max(start, end - pd.Timedelta(days=active_demo_days() - 1))
-        result = filter_period(frame, start, end, st.session_state.get("day_type", "Semua"))
+        mask = frame["date"].between(start, end)
+        day_type = st.session_state.get("day_type", "Semua")
+        if day_type == "Hari kerja":
+            mask &= ~frame["is_weekend"]
+        elif day_type == "Akhir pekan":
+            mask &= frame["is_weekend"]
+        result = frame.loc[mask].copy()
+        sleep_n = int(result["sleep_duration_minutes"].notna().sum())
+        act_n = int(result["step_count"].notna().sum())
         st.caption(
-            f"Periode aktif: {start:%d %b %Y} – {end:%d %b %Y} · {len(result)} observasi sintetis"
+            f"Periode aktif: {start:%d %b %Y} – {end:%d %b %Y} · "
+            f"{len(result)} hari kalender · {sleep_n} observasi tidur · "
+            f"{act_n} observasi aktivitas"
         )
         return result
-    except (ValueError, KeyError, TypeError, OSError):
-        st.error("Data demo gagal dimuat atau skemanya tidak valid. Muat ulang halaman.")
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        st.error(f"Dataset penelitian gagal dimuat: {exc}")
         return pd.DataFrame()
 
 
-def active_demo_days() -> int:
-    """Return currently selected synthetic demo window length."""
-    return int(st.session_state.get("demo_days_window", 60))
-
-
 def metric_cards(items: list[tuple[str, str] | tuple[str, str, str]]) -> None:
-    """Responsive native cards follow the selected theme, including on first load."""
+    """Responsive native cards follow the selected theme."""
     with st.container(horizontal=True):
         for item in items:
             with st.container(width=220, border=True):
                 st.html(svg(metric_icon(str(item[0])), 24), width="content")
                 st.metric(str(item[0]), str(item[1]))
-                st.caption(str(item[2]) if len(item) > 2 else "DEMO SINTETIS")
+                if len(item) > 2:
+                    st.caption(str(item[2]))
 
 
 def section_header(title: str, description: str = "") -> None:
@@ -297,15 +194,3 @@ def empty_state(message: str = "Data tidak tersedia untuk filter yang dipilih.")
     leading_icon("empty_notice", "p", "info", 20)
     with st.container(key="empty_notice"):
         st.info(message)
-
-
-@st.cache_data
-def synthetic_sleep(days: int = 60, seed: int = 42) -> pd.DataFrame:
-    """Cached wrapper around deterministic synthetic sleep demo data."""
-    return synthetic_sleep_data(days=days, seed=seed)
-
-
-@st.cache_data
-def synthetic_quality() -> pd.DataFrame:
-    """Cached wrapper around synthetic quality check table."""
-    return synthetic_quality_checks()

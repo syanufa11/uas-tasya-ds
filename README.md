@@ -1,4 +1,4 @@
-﻿# uas-tasya-ds â€” Analisis Data Tidur Samsung Health
+# Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health
 
 Pipeline dataset lokal: lihat [panduan integrasi](docs/dataset_integration.md).
 CSV asli dan laporan hasil integrasi tetap privat; validasi waktu/satuan yang belum

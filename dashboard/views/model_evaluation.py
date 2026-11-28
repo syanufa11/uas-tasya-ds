@@ -1,34 +1,49 @@
-"""Public method status only: never import private research diagnostics."""
+"""Model Evaluation page: accurate BLOCKED status and readiness gate."""
 
 import streamlit as st
-from common import setup
+from common import metric_cards, setup
 
 
 def render() -> None:
-    """Present honest unavailable metrics while the data contract is unresolved."""
-    setup("Model Evaluation", "Status kesiapan model dan rancangan evaluasi temporal.")
-    st.warning(
-        "Pelatihan penelitian belum dijalankan: batas hari aktivitas, satuan, "
-        "dan definisi sesi tidur berikutnya memerlukan verifikasi."
+    """Present accurate BLOCKED modeling gate status matching final research."""
+    setup(
+        "Model Evaluation",
+        "Status gate pemodelan prediktif & clustering sesuai audit penelitian final.",
     )
-    st.table({
-        "Model": ["DummyRegressor (median)", "LinearRegression", "RandomForestRegressor"],
-        "Status": ["Belum dilatih"] * 3,
-        "MAE (menit)": ["Belum tersedia"] * 3,
-        "RMSE (menit)": ["Belum tersedia"] * 3,
-        "R²": ["Belum tersedia"] * 3,
-    }, alt="Model yang direncanakan; seluruh metrik belum tersedia")
-    st.subheader("Grafik prediksi dan interpretasi")
-    st.info(
-        "Actual vs Predicted, residual, dan feature importance belum tersedia. "
-        "Belum ada model terbaik; Random Forest belum dapat dinyatakan unggul. "
-        "Tidak ada hasil demo yang digunakan sebagai hasil penelitian."
+    metric_cards(
+        [
+            ("Status Regresi", "BLOCKED", "fail-closed readiness gate"),
+            ("effective_training_samples", "0", "train = 0 · test = 0"),
+            ("K-Means Clustering", "TIDAK DIJALANKAN", "tidak ada cluster / silhouette"),
+        ]
     )
-    st.subheader("Metode dan keterbatasan")
+    st.error(
+        "**Status Pemodelan: BLOCKED (`effective_training_samples = 0`).** "
+        "Tidak ada model regresi yang dilatih, tidak ada prediksi durasi tidur yang tersedia, "
+        "dan tidak ada evaluasi MAE, RMSE, R², maupun silhouette score yang dijalankan."
+    )
+    st.subheader("4 Blocker Kontrak Data (`src/modeling/readiness.py`)", anchor=False)
     st.markdown(
-        "Rencana: split kronologis, preprocessing di Pipeline hanya pada train, "
-        "validasi temporal untuk tuning, dan pengujian semua model pada test yang sama. "
-        "Data satu individu dan missing target membatasi generalisasi. Korelasi bukan "
-        "sebab-akibat; K-Means ditunda sampai data layak."
+        """
+1. **Batas hari aktivitas UTC/Asia-Jakarta** belum terkonfirmasi pada sumber mentah.
+2. **Satuan `active_time_minutes`** masih merupakan konversi empiris (belum terverifikasi terhadap ekspor mentah).
+3. **Konversi timestamp tidur dari UTC** belum dikonfirmasi pada histori aplikasi.
+4. **Seleksi sesi tidur retrospektif** pada CSV harian memilih sesi terpanjang per tanggal bangun, belum mewakili target sesi tidur berikutnya secara prospektif.
+        """
     )
-    st.caption("Halaman publik ini tidak memuat data, statistik, atau prediksi kesehatan pribadi.")
+    st.subheader("Rancangan Model (Belum Dilatih)", anchor=False)
+    st.table(
+        {
+            "Model": ["DummyRegressor (median)", "LinearRegression", "RandomForestRegressor"],
+            "Status": ["BLOCKED (Belum dilatih)"] * 3,
+            "MAE (menit)": ["—"] * 3,
+            "RMSE (menit)": ["—"] * 3,
+            "R²": ["—"] * 3,
+        }
+    )
+    st.info(
+        "Actual vs Predicted, residual, feature importance, dan clustering K-Means tidak "
+        "tersedia karena pelatihan ditahan secara sadar oleh gate validasi (`require_ready`). "
+        "Penelitian final berfokus pada **Descriptive Data Science** dan "
+        "**Exploratory Relationship Analysis**."
+    )

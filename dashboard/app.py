@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from icons import PAGE_ICONS, data_uri, leading_icon  # noqa: E402
 
 st.set_page_config(
-    page_title="Samsung Health Sleep Analytics",
+    page_title="Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health",
     page_icon=data_uri("moon", favicon=True),
     layout="wide",
     initial_sidebar_state="expanded",

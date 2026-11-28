@@ -1,0 +1,2065 @@
+{
+  "source": "data_processed/samsung_health_merged.csv",
+  "n_records": 740,
+  "first_date": "2024-11-09",
+  "last_date": "2026-11-18",
+  "calendar_days": 740,
+  "record_dates": 740,
+  "no_record_dates": [],
+  "per_variable": {
+    "sleep_duration_minutes": {
+      "observed": 419,
+      "missing": 321,
+      "completeness_pct": 56.62162162162162,
+      "missing_runs": [
+        {
+          "start": "2024-11-09",
+          "end": "2025-09-24",
+          "days": 320
+        },
+        {
+          "start": "2026-10-28",
+          "end": "2026-10-28",
+          "days": 1
+        }
+      ],
+      "observed_runs": [
+        {
+          "start": "2025-09-25",
+          "end": "2026-10-27",
+          "days": 398
+        },
+        {
+          "start": "2026-10-29",
+          "end": "2026-11-18",
+          "days": 21
+        }
+      ]
+    },
+    "sleep_start_local": {
+      "observed": 649,
+      "missing": 91,
+      "completeness_pct": 87.70270270270271,
+      "missing_runs": [
+        {
+          "start": "2024-11-09",
+          "end": "2025-02-01",
+          "days": 85
+        },
+        {
+          "start": "2025-02-03",
+          "end": "2025-02-03",
+          "days": 1
+        },
+        {
+          "start": "2025-02-25",
+          "end": "2025-02-25",
+          "days": 1
+        },
+        {
+          "start": "2025-03-08",
+          "end": "2025-03-09",
+          "days": 2
+        },
+        {
+          "start": "2025-03-17",
+          "end": "2025-03-17",
+          "days": 1
+        },
+        {
+          "start": "2026-10-28",
+          "end": "2026-10-28",
+          "days": 1
+        }
+      ],
+      "observed_runs": [
+        {
+          "start": "2025-02-02",
+          "end": "2025-02-02",
+          "days": 1
+        },
+        {
+          "start": "2025-02-04",
+          "end": "2025-02-24",
+          "days": 21
+        },
+        {
+          "start": "2025-02-26",
+          "end": "2025-03-07",
+          "days": 10
+        },
+        {
+          "start": "2025-03-10",
+          "end": "2025-03-16",
+          "days": 7
+        },
+        {
+          "start": "2025-03-18",
+          "end": "2026-10-27",
+          "days": 589
+        },
+        {
+          "start": "2026-10-29",
+          "end": "2026-11-18",
+          "days": 21
+        }
+      ]
+    },
+    "sleep_end_local": {
+      "observed": 649,
+      "missing": 91,
+      "completeness_pct": 87.70270270270271,
+      "missing_runs": [
+        {
+          "start": "2024-11-09",
+          "end": "2025-02-01",
+          "days": 85
+        },
+        {
+          "start": "2025-02-03",
+          "end": "2025-02-03",
+          "days": 1
+        },
+        {
+          "start": "2025-02-25",
+          "end": "2025-02-25",
+          "days": 1
+        },
+        {
+          "start": "2025-03-08",
+          "end": "2025-03-09",
+          "days": 2
+        },
+        {
+          "start": "2025-03-17",
+          "end": "2025-03-17",
+          "days": 1
+        },
+        {
+          "start": "2026-10-28",
+          "end": "2026-10-28",
+          "days": 1
+        }
+      ],
+      "observed_runs": [
+        {
+          "start": "2025-02-02",
+          "end": "2025-02-02",
+          "days": 1
+        },
+        {
+          "start": "2025-02-04",
+          "end": "2025-02-24",
+          "days": 21
+        },
+        {
+          "start": "2025-02-26",
+          "end": "2025-03-07",
+          "days": 10
+        },
+        {
+          "start": "2025-03-10",
+          "end": "2025-03-16",
+          "days": 7
+        },
+        {
+          "start": "2025-03-18",
+          "end": "2026-10-27",
+          "days": 589
+        },
+        {
+          "start": "2026-10-29",
+          "end": "2026-11-18",
+          "days": 21
+        }
+      ]
+    },
+    "step_count": {
+      "observed": 740,
+      "missing": 0,
+      "completeness_pct": 100.0,
+      "missing_runs": [],
+      "observed_runs": [
+        {
+          "start": "2024-11-09",
+          "end": "2026-11-18",
+          "days": 740
+        }
+      ]
+    },
+    "active_time_minutes": {
+      "observed": 740,
+      "missing": 0,
+      "completeness_pct": 100.0,
+      "missing_runs": [],
+      "observed_runs": [
+        {
+          "start": "2024-11-09",
+          "end": "2026-11-18",
+          "days": 740
+        }
+      ]
+    }
+  },
+  "sleep_active_periods": [
+    {
+      "type": "duration_observed",
+      "dates": 419,
+      "runs": [
+        {
+          "start": "2025-09-25",
+          "end": "2026-10-27",
+          "days": 398
+        },
+        {
+          "start": "2026-10-29",
+          "end": "2026-11-18",
+          "days": 21
+        }
+      ]
+    },
+    {
+      "type": "timestamps_observed",
+      "dates": 649,
+      "runs": [
+        {
+          "start": "2025-02-02",
+          "end": "2025-02-02",
+          "days": 1
+        },
+        {
+          "start": "2025-02-04",
+          "end": "2025-02-24",
+          "days": 21
+        },
+        {
+          "start": "2025-02-26",
+          "end": "2025-03-07",
+          "days": 10
+        },
+        {
+          "start": "2025-03-10",
+          "end": "2025-03-16",
+          "days": 7
+        },
+        {
+          "start": "2025-03-18",
+          "end": "2026-10-27",
+          "days": 589
+        },
+        {
+          "start": "2026-10-29",
+          "end": "2026-11-18",
+          "days": 21
+        }
+      ]
+    }
+  ],
+  "activity_active_periods": {
+    "step_count": [
+      {
+        "start": "2024-11-09",
+        "end": "2026-11-18",
+        "days": 740
+      }
+    ],
+    "active_time_minutes": [
+      {
+        "start": "2024-11-09",
+        "end": "2026-11-18",
+        "days": 740
+      }
+    ]
+  },
+  "by_month": {
+    "2024-11": {
+      "records": 22,
+      "calendar_days": 30,
+      "zero_both": 22,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 22,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 0,
+          "missing": 22,
+          "completeness_pct": 0.0
+        },
+        "sleep_end_local": {
+          "n": 0,
+          "missing": 22,
+          "completeness_pct": 0.0
+        },
+        "step_count": {
+          "n": 22,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 22,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2024-12": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 5,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_end_local": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-01": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_end_local": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-02": {
+      "records": 28,
+      "calendar_days": 28,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 28,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 25,
+          "missing": 3,
+          "completeness_pct": 89.28571428571429
+        },
+        "sleep_end_local": {
+          "n": 25,
+          "missing": 3,
+          "completeness_pct": 89.28571428571429
+        },
+        "step_count": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-03": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 1,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 28,
+          "missing": 3,
+          "completeness_pct": 90.32258064516128
+        },
+        "sleep_end_local": {
+          "n": 28,
+          "missing": 3,
+          "completeness_pct": 90.32258064516128
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-04": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 30,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-05": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-06": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 30,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-07": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 1,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-08": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 31,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025-09": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 6,
+          "missing": 24,
+          "completeness_pct": 20.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 6,
+        "mean": 468.3333333333333,
+        "median": 495.0,
+        "std_sample": 113.03391821336933,
+        "q1": 397.5,
+        "q3": 540.0
+      }
+    },
+    "2025-10": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 430.96774193548384,
+        "median": 460.0,
+        "std_sample": 114.02791584255958,
+        "q1": 340.0,
+        "q3": 505.0
+      }
+    },
+    "2025-11": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 30,
+        "mean": 421.6666666666667,
+        "median": 450.0,
+        "std_sample": 91.31541899989529,
+        "q1": 365.0,
+        "q3": 477.5
+      }
+    },
+    "2025-12": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 419.6774193548387,
+        "median": 420.0,
+        "std_sample": 101.20882276981396,
+        "q1": 385.0,
+        "q3": 490.0
+      }
+    },
+    "2026-01": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 1,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 399.6774193548387,
+        "median": 410.0,
+        "std_sample": 131.76959363393215,
+        "q1": 270.0,
+        "q3": 475.0
+      }
+    },
+    "2026-02": {
+      "records": 28,
+      "calendar_days": 28,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 28,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 28,
+        "mean": 368.2142857142857,
+        "median": 380.0,
+        "std_sample": 114.69940008976673,
+        "q1": 250.0,
+        "q3": 422.5
+      }
+    },
+    "2026-03": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 384.19354838709677,
+        "median": 390.0,
+        "std_sample": 99.02101438746516,
+        "q1": 310.0,
+        "q3": 430.0
+      }
+    },
+    "2026-04": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 30,
+        "mean": 389.0,
+        "median": 420.0,
+        "std_sample": 95.8932596243308,
+        "q1": 315.0,
+        "q3": 447.5
+      }
+    },
+    "2026-05": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 390.0,
+        "median": 390.0,
+        "std_sample": 82.42167999581987,
+        "q1": 335.0,
+        "q3": 430.0
+      }
+    },
+    "2026-06": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 30,
+        "mean": 406.0,
+        "median": 420.0,
+        "std_sample": 86.92446185605935,
+        "q1": 345.0,
+        "q3": 470.0
+      }
+    },
+    "2026-07": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 428.0967741935484,
+        "median": 420.0,
+        "std_sample": 80.13087413255461,
+        "q1": 380.0,
+        "q3": 485.0
+      }
+    },
+    "2026-08": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 31,
+        "mean": 458.0,
+        "median": 470.0,
+        "std_sample": 98.43949072061137,
+        "q1": 392.5,
+        "q3": 535.0
+      }
+    },
+    "2026-09": {
+      "records": 30,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 30,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 30,
+        "mean": 398.6666666666667,
+        "median": 405.0,
+        "std_sample": 87.79809648919752,
+        "q1": 332.5,
+        "q3": 455.0
+      }
+    },
+    "2026-10": {
+      "records": 31,
+      "calendar_days": 31,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 30,
+          "missing": 1,
+          "completeness_pct": 96.7741935483871
+        },
+        "sleep_start_local": {
+          "n": 30,
+          "missing": 1,
+          "completeness_pct": 96.7741935483871
+        },
+        "sleep_end_local": {
+          "n": 30,
+          "missing": 1,
+          "completeness_pct": 96.7741935483871
+        },
+        "step_count": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 31,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 30,
+        "mean": 391.6666666666667,
+        "median": 390.0,
+        "std_sample": 103.56018850735143,
+        "q1": 312.5,
+        "q3": 482.5
+      }
+    },
+    "2026-11": {
+      "records": 18,
+      "calendar_days": 30,
+      "zero_both": 0,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 18,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_start_local": {
+          "n": 18,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "sleep_end_local": {
+          "n": 18,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "step_count": {
+          "n": 18,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 18,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 18,
+        "mean": 411.1111111111111,
+        "median": 405.0,
+        "std_sample": 80.50494240501007,
+        "q1": 375.0,
+        "q3": 465.0
+      }
+    }
+  },
+  "by_year": {
+    "2024": {
+      "records": 53,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 0,
+          "missing": 53,
+          "completeness_pct": 0.0
+        },
+        "sleep_start_local": {
+          "n": 0,
+          "missing": 53,
+          "completeness_pct": 0.0
+        },
+        "sleep_end_local": {
+          "n": 0,
+          "missing": 53,
+          "completeness_pct": 0.0
+        },
+        "step_count": {
+          "n": 53,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 53,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "std_sample": null,
+        "q1": null,
+        "q3": null
+      }
+    },
+    "2025": {
+      "records": 365,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 98,
+          "missing": 267,
+          "completeness_pct": 26.84931506849315
+        },
+        "sleep_start_local": {
+          "n": 328,
+          "missing": 37,
+          "completeness_pct": 89.86301369863014
+        },
+        "sleep_end_local": {
+          "n": 328,
+          "missing": 37,
+          "completeness_pct": 89.86301369863014
+        },
+        "step_count": {
+          "n": 365,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 365,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 98,
+        "mean": 426.83673469387753,
+        "median": 450.0,
+        "std_sample": 102.35975508661987,
+        "q1": 360.0,
+        "q3": 480.0
+      }
+    },
+    "2026": {
+      "records": 322,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 321,
+          "missing": 1,
+          "completeness_pct": 99.68944099378882
+        },
+        "sleep_start_local": {
+          "n": 321,
+          "missing": 1,
+          "completeness_pct": 99.68944099378882
+        },
+        "sleep_end_local": {
+          "n": 321,
+          "missing": 1,
+          "completeness_pct": 99.68944099378882
+        },
+        "step_count": {
+          "n": 322,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 322,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "sleep_duration_stats": {
+        "n": 321,
+        "mean": 402.2710280373832,
+        "median": 410.0,
+        "std_sample": 99.42395681752127,
+        "q1": 340.0,
+        "q3": 470.0
+      }
+    }
+  },
+  "by_weekday": {
+    "Friday": {
+      "records": 105,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 45,
+          "completeness_pct": 57.14285714285714
+        },
+        "sleep_start_local": {
+          "n": 93,
+          "missing": 12,
+          "completeness_pct": 88.57142857142857
+        },
+        "sleep_end_local": {
+          "n": 93,
+          "missing": 12,
+          "completeness_pct": 88.57142857142857
+        },
+        "step_count": {
+          "n": 105,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 105,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Monday": {
+      "records": 106,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 46,
+          "completeness_pct": 56.60377358490566
+        },
+        "sleep_start_local": {
+          "n": 92,
+          "missing": 14,
+          "completeness_pct": 86.79245283018868
+        },
+        "sleep_end_local": {
+          "n": 92,
+          "missing": 14,
+          "completeness_pct": 86.79245283018868
+        },
+        "step_count": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Saturday": {
+      "records": 106,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 46,
+          "completeness_pct": 56.60377358490566
+        },
+        "sleep_start_local": {
+          "n": 92,
+          "missing": 14,
+          "completeness_pct": 86.79245283018868
+        },
+        "sleep_end_local": {
+          "n": 92,
+          "missing": 14,
+          "completeness_pct": 86.79245283018868
+        },
+        "step_count": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Sunday": {
+      "records": 106,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 46,
+          "completeness_pct": 56.60377358490566
+        },
+        "sleep_start_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "sleep_end_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "step_count": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Thursday": {
+      "records": 105,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 45,
+          "completeness_pct": 57.14285714285714
+        },
+        "sleep_start_local": {
+          "n": 93,
+          "missing": 12,
+          "completeness_pct": 88.57142857142857
+        },
+        "sleep_end_local": {
+          "n": 93,
+          "missing": 12,
+          "completeness_pct": 88.57142857142857
+        },
+        "step_count": {
+          "n": 105,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 105,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Tuesday": {
+      "records": 106,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 60,
+          "missing": 46,
+          "completeness_pct": 56.60377358490566
+        },
+        "sleep_start_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "sleep_end_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "step_count": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    },
+    "Wednesday": {
+      "records": 106,
+      "variables": {
+        "sleep_duration_minutes": {
+          "n": 59,
+          "missing": 47,
+          "completeness_pct": 55.660377358490564
+        },
+        "sleep_start_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "sleep_end_local": {
+          "n": 93,
+          "missing": 13,
+          "completeness_pct": 87.73584905660378
+        },
+        "step_count": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "missing": 0,
+          "completeness_pct": 100.0
+        }
+      }
+    }
+  },
+  "joint_missing_counts": {
+    "sleep_duration_minutes": {
+      "sleep_duration_minutes": 321,
+      "sleep_start_local": 91,
+      "sleep_end_local": 91,
+      "step_count": 0,
+      "active_time_minutes": 0
+    },
+    "sleep_start_local": {
+      "sleep_duration_minutes": 91,
+      "sleep_start_local": 91,
+      "sleep_end_local": 91,
+      "step_count": 0,
+      "active_time_minutes": 0
+    },
+    "sleep_end_local": {
+      "sleep_duration_minutes": 91,
+      "sleep_start_local": 91,
+      "sleep_end_local": 91,
+      "step_count": 0,
+      "active_time_minutes": 0
+    },
+    "step_count": {
+      "sleep_duration_minutes": 0,
+      "sleep_start_local": 0,
+      "sleep_end_local": 0,
+      "step_count": 0,
+      "active_time_minutes": 0
+    },
+    "active_time_minutes": {
+      "sleep_duration_minutes": 0,
+      "sleep_start_local": 0,
+      "sleep_end_local": 0,
+      "step_count": 0,
+      "active_time_minutes": 0
+    }
+  },
+  "zero_both": {
+    "count": 30,
+    "dates": [
+      "2024-11-09",
+      "2024-11-10",
+      "2024-11-11",
+      "2024-11-12",
+      "2024-11-13",
+      "2024-11-14",
+      "2024-11-15",
+      "2024-11-16",
+      "2024-11-17",
+      "2024-11-18",
+      "2024-11-19",
+      "2024-11-20",
+      "2024-11-21",
+      "2024-11-22",
+      "2024-11-23",
+      "2024-11-24",
+      "2024-11-25",
+      "2024-11-26",
+      "2024-11-27",
+      "2024-11-28",
+      "2024-11-29",
+      "2024-11-30",
+      "2024-12-01",
+      "2024-12-02",
+      "2024-12-03",
+      "2024-12-04",
+      "2024-12-05",
+      "2025-03-06",
+      "2025-07-06",
+      "2026-01-01"
+    ],
+    "runs": [
+      {
+        "start": "2024-11-09",
+        "end": "2024-12-05",
+        "days": 27
+      },
+      {
+        "start": "2025-03-06",
+        "end": "2025-03-06",
+        "days": 1
+      },
+      {
+        "start": "2025-07-06",
+        "end": "2025-07-06",
+        "days": 1
+      },
+      {
+        "start": "2026-01-01",
+        "end": "2026-01-01",
+        "days": 1
+      }
+    ],
+    "sleep_any_count": 3,
+    "sleep_any_dates": [
+      "2025-03-06",
+      "2025-07-06",
+      "2026-01-01"
+    ],
+    "by_month": {
+      "2024-11": 22,
+      "2024-12": 5,
+      "2025-03": 1,
+      "2025-07": 1,
+      "2026-01": 1
+    },
+    "context": {
+      "2024-11-09": {
+        "prev_step": null,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-10": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-11": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-12": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-13": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-14": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-15": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-16": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-17": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-18": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-19": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-20": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-21": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-22": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-23": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-24": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-25": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-26": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-27": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-28": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-29": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-11-30": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-12-01": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-12-02": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-12-03": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-12-04": {
+        "prev_step": 0.0,
+        "next_step": 0.0,
+        "sleep_duration": null
+      },
+      "2024-12-05": {
+        "prev_step": 0.0,
+        "next_step": 46.0,
+        "sleep_duration": null
+      },
+      "2025-03-06": {
+        "prev_step": 65.0,
+        "next_step": 433.0,
+        "sleep_duration": null
+      },
+      "2025-07-06": {
+        "prev_step": 142.0,
+        "next_step": 2045.0,
+        "sleep_duration": null
+      },
+      "2026-01-01": {
+        "prev_step": 2281.0,
+        "next_step": 868.0,
+        "sleep_duration": 480.0
+      }
+    }
+  },
+  "per_month_sleep_duration_stats": {
+    "2024-11": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2024-12": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-01": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-02": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-03": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-04": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-05": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-06": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-07": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-08": {
+      "n": 0,
+      "mean": null,
+      "median": null,
+      "std_sample": null,
+      "q1": null,
+      "q3": null
+    },
+    "2025-09": {
+      "n": 6,
+      "mean": 468.3333333333333,
+      "median": 495.0,
+      "std_sample": 113.03391821336933,
+      "q1": 397.5,
+      "q3": 540.0
+    },
+    "2025-10": {
+      "n": 31,
+      "mean": 430.96774193548384,
+      "median": 460.0,
+      "std_sample": 114.02791584255958,
+      "q1": 340.0,
+      "q3": 505.0
+    },
+    "2025-11": {
+      "n": 30,
+      "mean": 421.6666666666667,
+      "median": 450.0,
+      "std_sample": 91.31541899989529,
+      "q1": 365.0,
+      "q3": 477.5
+    },
+    "2025-12": {
+      "n": 31,
+      "mean": 419.6774193548387,
+      "median": 420.0,
+      "std_sample": 101.20882276981396,
+      "q1": 385.0,
+      "q3": 490.0
+    },
+    "2026-01": {
+      "n": 31,
+      "mean": 399.6774193548387,
+      "median": 410.0,
+      "std_sample": 131.76959363393215,
+      "q1": 270.0,
+      "q3": 475.0
+    },
+    "2026-02": {
+      "n": 28,
+      "mean": 368.2142857142857,
+      "median": 380.0,
+      "std_sample": 114.69940008976673,
+      "q1": 250.0,
+      "q3": 422.5
+    },
+    "2026-03": {
+      "n": 31,
+      "mean": 384.19354838709677,
+      "median": 390.0,
+      "std_sample": 99.02101438746516,
+      "q1": 310.0,
+      "q3": 430.0
+    },
+    "2026-04": {
+      "n": 30,
+      "mean": 389.0,
+      "median": 420.0,
+      "std_sample": 95.8932596243308,
+      "q1": 315.0,
+      "q3": 447.5
+    },
+    "2026-05": {
+      "n": 31,
+      "mean": 390.0,
+      "median": 390.0,
+      "std_sample": 82.42167999581987,
+      "q1": 335.0,
+      "q3": 430.0
+    },
+    "2026-06": {
+      "n": 30,
+      "mean": 406.0,
+      "median": 420.0,
+      "std_sample": 86.92446185605935,
+      "q1": 345.0,
+      "q3": 470.0
+    },
+    "2026-07": {
+      "n": 31,
+      "mean": 428.0967741935484,
+      "median": 420.0,
+      "std_sample": 80.13087413255461,
+      "q1": 380.0,
+      "q3": 485.0
+    },
+    "2026-08": {
+      "n": 31,
+      "mean": 458.0,
+      "median": 470.0,
+      "std_sample": 98.43949072061137,
+      "q1": 392.5,
+      "q3": 535.0
+    },
+    "2026-09": {
+      "n": 30,
+      "mean": 398.6666666666667,
+      "median": 405.0,
+      "std_sample": 87.79809648919752,
+      "q1": 332.5,
+      "q3": 455.0
+    },
+    "2026-10": {
+      "n": 30,
+      "mean": 391.6666666666667,
+      "median": 390.0,
+      "std_sample": 103.56018850735143,
+      "q1": 312.5,
+      "q3": 482.5
+    },
+    "2026-11": {
+      "n": 18,
+      "mean": 411.1111111111111,
+      "median": 405.0,
+      "std_sample": 80.50494240501007,
+      "q1": 375.0,
+      "q3": 465.0
+    }
+  }
+}

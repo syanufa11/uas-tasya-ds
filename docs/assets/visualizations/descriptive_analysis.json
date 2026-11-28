@@ -1,0 +1,466 @@
+{
+  "audit": {
+    "source": "data_processed/samsung_health_merged.csv",
+    "rows": 740,
+    "columns": 12,
+    "duplicate_full_records": 0,
+    "duplicate_dates": 0,
+    "missing": {
+      "date": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "sleep_duration_minutes": {
+        "n": 321,
+        "pct": 43.37837837837838
+      },
+      "sleep_interval_minutes": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "sleep_start_local": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "sleep_end_local": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "bedtime_hour": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "wake_hour": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "step_count": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "active_time_minutes": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "secondary_sleep_session_count": {
+        "n": 91,
+        "pct": 12.297297297297298
+      },
+      "day_of_week": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "is_weekend": {
+        "n": 0,
+        "pct": 0.0
+      }
+    },
+    "dtypes": {
+      "date": "datetime64[us]",
+      "sleep_duration_minutes": "float64",
+      "sleep_interval_minutes": "float64",
+      "sleep_start_local": "str",
+      "sleep_end_local": "str",
+      "bedtime_hour": "float64",
+      "wake_hour": "float64",
+      "step_count": "int64",
+      "active_time_minutes": "float64",
+      "secondary_sleep_session_count": "float64",
+      "day_of_week": "int64",
+      "is_weekend": "int64"
+    },
+    "date_range": [
+      "2024-11-09",
+      "2026-11-18"
+    ],
+    "timestamp": {
+      "start_parseable": 649,
+      "end_parseable": 649,
+      "both_parseable": 649,
+      "nonpositive_intervals": 0,
+      "wake_date_matches_label": 649
+    },
+    "duration_consistency": {
+      "paired_n": 419,
+      "abs_diff_mean_min": 0.0013052108194112465,
+      "abs_diff_max_min": 0.28520000000003165,
+      "within_1_min": 419,
+      "nonpositive_or_over_24h_stored": 0
+    }
+  },
+  "sleep": {
+    "stored_duration_minutes": {
+      "n": 419,
+      "mean": 408.0167064439141,
+      "median": 420.0,
+      "std_sample": 100.53525272659923,
+      "min": 190.0,
+      "max": 690.0,
+      "q1": 340.0,
+      "q3": 480.0
+    },
+    "interval_minutes": {
+      "n": 649,
+      "mean": 409.8907701335388,
+      "median": 420.0,
+      "std_sample": 102.2137518506307,
+      "min": 190.0,
+      "max": 690.0,
+      "q1": 340.0,
+      "q3": 480.0
+    },
+    "start_clock_hours": {
+      "n": 649,
+      "mean": 14.512583461736003,
+      "median": 21.33333333333333,
+      "std_sample": 10.127643223166725,
+      "min": 0.0,
+      "max": 23.83333333333333,
+      "q1": 1.8333333333333333,
+      "q3": 23.0
+    },
+    "wake_clock_hours": {
+      "n": 649,
+      "mean": 6.330228808851224,
+      "median": 6.333333333333333,
+      "std_sample": 1.5612941116575543,
+      "min": 0.3333333333333333,
+      "max": 13.0,
+      "q1": 5.666666666666667,
+      "q3": 7.0
+    },
+    "by_weekday": {
+      "Monday": {
+        "n": 60,
+        "mean": 359.68333333333334,
+        "median": 345.0,
+        "std_sample": 103.68424878605083,
+        "min": 190.0,
+        "max": 630.0,
+        "q1": 295.0,
+        "q3": 425.0,
+        "sessions_dates_n": 92
+      },
+      "Tuesday": {
+        "n": 60,
+        "mean": 411.1666666666667,
+        "median": 420.0,
+        "std_sample": 96.25340261063137,
+        "min": 210.0,
+        "max": 590.0,
+        "q1": 357.5,
+        "q3": 472.5,
+        "sessions_dates_n": 93
+      },
+      "Wednesday": {
+        "n": 59,
+        "mean": 403.22033898305085,
+        "median": 390.0,
+        "std_sample": 88.54067208733065,
+        "min": 200.0,
+        "max": 580.0,
+        "q1": 345.0,
+        "q3": 470.0,
+        "sessions_dates_n": 93
+      },
+      "Thursday": {
+        "n": 60,
+        "mean": 405.1666666666667,
+        "median": 400.0,
+        "std_sample": 89.66021861594966,
+        "min": 200.0,
+        "max": 630.0,
+        "q1": 357.5,
+        "q3": 462.5,
+        "sessions_dates_n": 93
+      },
+      "Friday": {
+        "n": 60,
+        "mean": 419.0,
+        "median": 430.0,
+        "std_sample": 106.55944469748934,
+        "min": 200.0,
+        "max": 620.0,
+        "q1": 347.5,
+        "q3": 480.0,
+        "sessions_dates_n": 93
+      },
+      "Saturday": {
+        "n": 60,
+        "mean": 434.71666666666664,
+        "median": 445.0,
+        "std_sample": 114.03643361702606,
+        "min": 210.0,
+        "max": 690.0,
+        "q1": 382.5,
+        "q3": 520.0,
+        "sessions_dates_n": 92
+      },
+      "Sunday": {
+        "n": 60,
+        "mean": 423.0833333333333,
+        "median": 435.0,
+        "std_sample": 89.40050651406709,
+        "min": 210.0,
+        "max": 580.0,
+        "q1": 385.0,
+        "q3": 482.5,
+        "sessions_dates_n": 93
+      }
+    },
+    "sessions_per_wake_date": {
+      "n": 649,
+      "mean": 1.0030816640986133,
+      "median": 1.0,
+      "std_sample": 0.055469887724242634,
+      "min": 1.0,
+      "max": 2.0,
+      "q1": 1.0,
+      "q3": 1.0
+    }
+  },
+  "activity": {
+    "step_count": {
+      "n": 740,
+      "mean": 1784.9,
+      "median": 1611.5,
+      "std_sample": 1431.0119845286697,
+      "min": 0.0,
+      "max": 9887.0,
+      "q1": 801.75,
+      "q3": 2429.75
+    },
+    "active_time_minutes_candidate": {
+      "n": 740,
+      "mean": 19.085271531531532,
+      "median": 17.290975,
+      "std_sample": 14.944516276690678,
+      "min": 0.0,
+      "max": 100.46128333333333,
+      "q1": 8.745787499999999,
+      "q3": 26.1299875
+    },
+    "zeros": {
+      "step_count": 30,
+      "active_time_minutes": 30
+    },
+    "by_weekday": {
+      "Monday": {
+        "step_count": {
+          "n": 106,
+          "mean": 1814.0188679245282,
+          "median": 1628.0,
+          "std_sample": 1096.8131844326876,
+          "min": 0.0,
+          "max": 6540.0,
+          "q1": 1158.0,
+          "q3": 2287.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "mean": 19.509921698113207,
+          "median": 17.841341666666665,
+          "std_sample": 11.724861324566405,
+          "min": 0.0,
+          "max": 70.83035,
+          "q1": 12.708129166666666,
+          "q3": 24.503741666666663
+        }
+      },
+      "Tuesday": {
+        "step_count": {
+          "n": 106,
+          "mean": 1926.5566037735848,
+          "median": 1793.0,
+          "std_sample": 1047.4553481124187,
+          "min": 0.0,
+          "max": 6022.0,
+          "q1": 1271.0,
+          "q3": 2298.5
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "mean": 20.63810849056604,
+          "median": 19.324824999999997,
+          "std_sample": 11.251410694278476,
+          "min": 0.0,
+          "max": 63.08415,
+          "q1": 13.756250000000001,
+          "q3": 24.27655
+        }
+      },
+      "Wednesday": {
+        "step_count": {
+          "n": 106,
+          "mean": 1941.8490566037735,
+          "median": 1805.0,
+          "std_sample": 1088.397527100784,
+          "min": 0.0,
+          "max": 5265.0,
+          "q1": 1164.25,
+          "q3": 2450.75
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "mean": 20.746720911949687,
+          "median": 19.48005,
+          "std_sample": 11.638421540242755,
+          "min": 0.0,
+          "max": 57.17345,
+          "q1": 12.162766666666666,
+          "q3": 26.208308333333328
+        }
+      },
+      "Thursday": {
+        "step_count": {
+          "n": 105,
+          "mean": 1958.942857142857,
+          "median": 1747.0,
+          "std_sample": 1300.7217880008852,
+          "min": 0.0,
+          "max": 8691.0,
+          "q1": 1190.0,
+          "q3": 2583.0
+        },
+        "active_time_minutes": {
+          "n": 105,
+          "mean": 20.948139841269843,
+          "median": 18.4432,
+          "std_sample": 13.80669772014131,
+          "min": 0.0,
+          "max": 93.60878333333334,
+          "q1": 12.916033333333331,
+          "q3": 28.20913333333333
+        }
+      },
+      "Friday": {
+        "step_count": {
+          "n": 105,
+          "mean": 2083.9142857142856,
+          "median": 1929.0,
+          "std_sample": 1163.8898731465906,
+          "min": 0.0,
+          "max": 6263.0,
+          "q1": 1288.0,
+          "q3": 2777.0
+        },
+        "active_time_minutes": {
+          "n": 105,
+          "mean": 22.332883492063495,
+          "median": 21.32788333333333,
+          "std_sample": 12.310818686120758,
+          "min": 0.0,
+          "max": 67.57065,
+          "q1": 13.761933333333332,
+          "q3": 29.662366666666667
+        }
+      },
+      "Saturday": {
+        "step_count": {
+          "n": 106,
+          "mean": 1508.311320754717,
+          "median": 533.5,
+          "std_sample": 1894.172920970334,
+          "min": 0.0,
+          "max": 8604.0,
+          "q1": 237.75,
+          "q3": 2148.5
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "mean": 16.20176179245283,
+          "median": 5.930741666666666,
+          "std_sample": 19.98041693941011,
+          "min": 0.0,
+          "max": 84.60383333333333,
+          "q1": 2.6429875000000003,
+          "q3": 23.236695833333332
+        }
+      },
+      "Sunday": {
+        "step_count": {
+          "n": 106,
+          "mean": 1265.1698113207547,
+          "median": 394.0,
+          "std_sample": 1951.1048712225938,
+          "min": 0.0,
+          "max": 9887.0,
+          "q1": 180.75,
+          "q3": 1572.0
+        },
+        "active_time_minutes": {
+          "n": 106,
+          "mean": 13.267576572327044,
+          "median": 4.379966666666666,
+          "std_sample": 19.293451558224884,
+          "min": 0.0,
+          "max": 100.46128333333333,
+          "q1": 2.0093374999999996,
+          "q3": 17.416329166666664
+        }
+      }
+    }
+  },
+  "association": {
+    "step_count": {
+      "n": 419,
+      "pearson": {
+        "r": -0.13091141026793052,
+        "p_descriptive": 0.007291243651122747
+      },
+      "spearman": {
+        "rho": -0.17472798021597097,
+        "p_descriptive": 0.00032615336536071177
+      }
+    },
+    "active_time_minutes": {
+      "n": 419,
+      "pearson": {
+        "r": -0.1354099432189365,
+        "p_descriptive": 0.005498318757850124
+      },
+      "spearman": {
+        "rho": -0.17376344272759317,
+        "p_descriptive": 0.000352316548248305
+      }
+    }
+  },
+  "outlier_iqr_flags": {
+    "sleep_duration_minutes": {
+      "n": 0,
+      "lower": 130.0,
+      "upper": 690.0,
+      "rule": "1.5*IQR descriptive flag; no records removed"
+    },
+    "step_count": {
+      "n": 24,
+      "lower": -1640.25,
+      "upper": 4871.75,
+      "rule": "1.5*IQR descriptive flag; no records removed"
+    },
+    "active_time_minutes": {
+      "n": 24,
+      "lower": -17.3305125,
+      "upper": 52.2062875,
+      "rule": "1.5*IQR descriptive flag; no records removed"
+    }
+  },
+  "visualizations": [
+    "deskriptif-boxplot-durasi.png",
+    "deskriptif-heatmap-korelasi.png",
+    "deskriptif-histogram-active-time.png",
+    "deskriptif-histogram-durasi.png",
+    "deskriptif-histogram-langkah.png",
+    "deskriptif-scatter-active-time-tidur.png",
+    "deskriptif-scatter-langkah-tidur.png",
+    "deskriptif-tidur-hari-minggu.png",
+    "deskriptif-waktu-bangun.png",
+    "deskriptif-waktu-mulai.png"
+  ],
+  "interpretation": {
+    "FACT": "Ringkasan menghitung nilai yang tersimpan pada CSV kandidat; tiap statistik memakai nilai non-missing metriknya.",
+    "INTERPRETATION": "Grafik dan korelasi merangkum pola dalam catatan satu pengguna pada snapshot ini.",
+    "LIMITATION": "Interval start-end adalah rentang sesi tercatat, bukan pengukuran tidur fisiologis. Pasangan bertanggal sama tidak menetapkan urutan waktu aktivitas relatif terhadap tidur; korelasi bukan kausalitas.",
+    "NOT_VERIFIED": "Timezone sumber tidur, semantik resmi sleep_duration, satuan active_time_minutes, batas agregasi/tanggal aktivitas, kelengkapan pemakaian perangkat, dan waktu finalisasi aktivitas belum dapat dikonfirmasi dari export mentah yang tersedia."
+  }
+}
