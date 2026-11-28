@@ -13,7 +13,13 @@ from common import (
     section_header,
     setup,
 )
-from ui_components import render_callout, render_data_explorer
+from ui_components import (
+    render_callout,
+    render_data_explorer,
+    render_data_table,
+    render_toggle,
+    render_toolbar,
+)
 
 from src.samsung_health.metrics import (
     WEEKDAY_ORDER,
@@ -44,12 +50,16 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
         empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
         return
 
-    show_ref = st.toggle(
-        "Tampilkan garis referensi 7 jam (420 menit)",
-        value=True,
-        key="sleep_patterns_ref_line",
-        help="Menampilkan garis acuan durasi tidur umum dewasa (7 jam) sebagai pembanding visual.",
-    )
+    with render_toolbar(key="chart_sleep_patterns"):
+        show_ref = render_toggle(
+            "Tampilkan garis referensi 7 jam (420 menit)",
+            value=True,
+            key="sleep_patterns_ref_line",
+            help_text=(
+                "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
+                "sebagai pembanding visual."
+            ),
+        )
 
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
@@ -230,10 +240,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
         icon=":material/analytics:",
         expanded=True,
     ):
-        st.dataframe(
+        render_data_table(
             summarize_weekday_vs_weekend(sleep_df),
-            width="stretch",
-            hide_index=True,
             alt="Tabel ringkasan statistik tidur hari kerja dibandingkan akhir pekan",
         )
 

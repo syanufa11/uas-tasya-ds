@@ -1,9 +1,8 @@
 """Computed quality checks on the active research dataset."""
 
 import pandas as pd
-import streamlit as st
 from common import analysis_data, empty_state, metric_cards, section_header, setup
-from ui_components import render_callout
+from components import render_alert, render_data_table
 
 CORE_COLUMNS = [
     "date",
@@ -92,14 +91,12 @@ def render() -> None:
         "Pemeriksaan otomatis pada observasi sesuai filter aktif.",
         icon=":material/fact_check:",
     )
-    st.dataframe(
+    render_data_table(
         checks,
-        hide_index=True,
-        width="stretch",
         alt="Hasil pemeriksaan kualitas data penelitian aktif",
     )
     section_header("Kamus data kanonik", icon=":material/dictionary:")
-    st.dataframe(
+    render_data_table(
         {
             "Kolom": CORE_COLUMNS,
             "Definisi": [
@@ -111,11 +108,9 @@ def render() -> None:
                 "Waktu aktif harian (menit, konversi empiris — keterbatasan verifikasi sumber)",
             ],
         },
-        hide_index=True,
-        width="stretch",
         alt="Definisi kolom inti dataset penelitian",
     )
-    render_callout(
+    render_alert(
         "Berkas ekspor mentah Samsung Health tidak dipublikasikan demi menjaga "
         "privasi data personal; analisis menggunakan dataset terproses kanonik. Satuan "
         "`active_time_minutes` merupakan hasil konversi empiris, dan hari tanpa catatan tidur "

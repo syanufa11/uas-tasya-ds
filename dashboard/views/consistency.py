@@ -14,7 +14,7 @@ from common import (
     section_header,
     setup,
 )
-from ui_components import KPIItem, render_callout
+from ui_components import KPIItem, render_callout, render_toggle, render_toolbar
 
 from src.samsung_health.metrics import (
     compute_consistency_metrics,
@@ -71,11 +71,12 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
         ]
     )
 
-    smooth_7d = st.toggle(
-        "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
-        value=False,
-        key="sleep_consistency_smooth",
-    )
+    with render_toolbar(key="chart_sleep_consistency"):
+        smooth_7d = render_toggle(
+            "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
+            value=False,
+            key="sleep_consistency_smooth",
+        )
 
     with st.container(border=True):
         section_header(

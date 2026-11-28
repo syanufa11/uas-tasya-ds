@@ -20,9 +20,13 @@ from ui_components import (
     KPIItem,
     TrendItem,
     render_data_explorer,
+    render_data_table,
+    render_filter_control,
     render_info_card,
     render_insight_panel,
     render_summary_card,
+    render_toolbar,
+    render_toolbar_columns,
     render_trend_cards,
 )
 
@@ -189,30 +193,23 @@ def render() -> None:
         ]
     )
 
-    # 4. Main Interactive Trend Chart (8:4 Asymmetric Composition)
-    ctrl_l, ctrl_r = st.columns([3, 2], vertical_alignment="bottom")
-    with ctrl_l:
-        selected_metric = (
-            st.segmented_control(
+    # 4. Main Interactive Trend Chart (Unified Global Toolbar + 8:4 Composition)
+    with render_toolbar(key="chart_overview"):
+        ctrl_l, ctrl_r = render_toolbar_columns([3, 2])
+        with ctrl_l:
+            selected_metric = render_filter_control(
                 "Metrik tren utama",
                 options=["Durasi Tidur", "Langkah Harian", "Active Time*"],
                 default="Durasi Tidur",
                 key="overview_trend_metric",
-                width="stretch",
             )
-            or "Durasi Tidur"
-        )
-    with ctrl_r:
-        granularity = (
-            st.segmented_control(
+        with ctrl_r:
+            granularity = render_filter_control(
                 "Agregasi periode",
                 options=["Harian", "Mingguan", "Bulanan"],
                 default="Harian",
                 key="overview_granularity",
-                width="stretch",
             )
-            or "Harian"
-        )
 
     metric_meta = {
         "Durasi Tidur": (
@@ -437,10 +434,8 @@ def render() -> None:
                         }
                     )
         if desc_rows:
-            st.dataframe(
+            render_data_table(
                 pd.DataFrame(desc_rows),
-                hide_index=True,
-                width="stretch",
                 alt="Tabel statistik deskriptif lengkap variabel tidur dan aktivitas",
             )
 

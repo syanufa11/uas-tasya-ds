@@ -90,8 +90,9 @@ def test_public_model_page_has_no_private_imports_or_fake_metrics():
     at = AppTest.from_string("from views.model_evaluation import render\nrender()")
     at.run(timeout=30)
     assert not at.exception
-    assert len(at.table) == 1
-    assert "Ditangguhkan" in at.table[0].value.to_string()
+    tables = at.table or at.dataframe
+    assert len(tables) == 1
+    assert "Ditangguhkan" in tables[0].value.to_string()
     assert not at.get("plotly_chart")
 
 

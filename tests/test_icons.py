@@ -65,9 +65,14 @@ def test_native_navigation_keeps_text_and_disables_emoji_icons():
     assert not at.exception
 
     source = app_path.read_text(encoding="utf-8")
-    titles = re.findall(r'(?<!page_)title="([^"]+)"', source)
-    nav_icons = re.findall(r'icon="([^"]*)"', source)
-    assert titles == list(icons.PAGE_ICONS)
+    nav_items = re.findall(
+        r'NavItem\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*"([^"]*)"',
+        source,
+    )
+    titles = [title for title, _ in nav_items if title != "UI Playground"]
+    nav_icons = [icon for _, icon in nav_items]
+    assert set(titles) == set(icons.PAGE_ICONS)
+    assert len(titles) == len(icons.PAGE_ICONS)
     assert all(
         (not icon) or (icon.startswith(":material/") and icon.endswith(":")) for icon in nav_icons
     )

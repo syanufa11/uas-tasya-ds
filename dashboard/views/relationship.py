@@ -18,7 +18,17 @@ from common import (
     section_header,
     setup,
 )
-from ui_components import KPIItem, render_callout, render_data_explorer, render_insight_panel
+from ui_components import (
+    KPIItem,
+    render_callout,
+    render_data_explorer,
+    render_data_table,
+    render_filter_control,
+    render_insight_panel,
+    render_toggle,
+    render_toolbar,
+    render_toolbar_columns,
+)
 
 
 def _correlations(
@@ -79,25 +89,24 @@ def render() -> None:
         empty_state()
         return
 
-    ctrl1, ctrl2 = st.columns([3, 2], vertical_alignment="bottom")
-    with ctrl1:
-        label = (
-            st.segmented_control(
+    with render_toolbar(key="chart_relationship"):
+        ctrl1, ctrl2 = render_toolbar_columns([3, 2])
+        with ctrl1:
+            label = render_filter_control(
                 "Variabel aktivitas",
                 options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)*"],
                 default="Langkah (step_count)",
                 key="relationship_metric",
-                width="stretch",
             )
-            or "Langkah (step_count)"
-        )
-    with ctrl2:
-        show_trend = st.toggle(
-            "Tampilkan garis tren linear (eksploratif)",
-            value=True,
-            key="relationship_trendline",
-            help="Menambahkan garis regresi linear OLS sederhana hanya sebagai panduan visual.",
-        )
+        with ctrl2:
+            show_trend = render_toggle(
+                "Tampilkan garis tren linear (eksploratif)",
+                value=True,
+                key="relationship_trendline",
+                help_text=(
+                    "Menambahkan garis regresi linear OLS sederhana hanya sebagai panduan visual."
+                ),
+            )
 
     column = "step_count" if label.startswith("Langkah") else "active_time_minutes"
     n, pearson_r, spearman_rho = _correlations(frame, column, "sleep_duration_minutes")
@@ -295,14 +304,8 @@ def render() -> None:
                     "Interpretasi": _strength_label(sub_r),
                 }
             )
-        st.dataframe(
+        render_data_table(
             pd.DataFrame(subgroup_rows),
-            hide_index=True,
-            width="stretch",
-            column_config={
-                "Pearson r": st.column_config.NumberColumn("Pearson r", format="%.4f"),
-                "Spearman ρ": st.column_config.NumberColumn("Spearman ρ", format="%.4f"),
-            },
             alt="Ringkasan korelasi aktivitas dan durasi tidur dipisahkan menurut jenis hari",
         )
         st.caption(
@@ -331,14 +334,8 @@ def render() -> None:
                         "Spearman ρ": pair_data["spearman_rho"],
                     }
                 )
-        st.dataframe(
+        render_data_table(
             pd.DataFrame(rows),
-            hide_index=True,
-            width="stretch",
-            column_config={
-                "Pearson r": st.column_config.NumberColumn("Pearson r", format="%.4f"),
-                "Spearman ρ": st.column_config.NumberColumn("Spearman ρ", format="%.4f"),
-            },
             alt="Referensi korelasi tervalidasi antara periode utama dan seluruh dataset",
         )
 

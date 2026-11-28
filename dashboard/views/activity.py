@@ -9,8 +9,11 @@ from common import PALETTE, analysis_data, empty_state, metric_cards, section_he
 from ui_components import (
     KPIItem,
     render_data_explorer,
+    render_filter_control,
     render_insight_panel,
     render_summary_card,
+    render_toolbar,
+    render_toolbar_columns,
 )
 
 
@@ -70,29 +73,22 @@ def render() -> None:
         ]
     )
 
-    ctrl1, ctrl2 = st.columns([3, 2], vertical_alignment="bottom")
-    with ctrl1:
-        metric = (
-            st.segmented_control(
+    with render_toolbar(key="chart_activity"):
+        ctrl1, ctrl2 = render_toolbar_columns([3, 2])
+        with ctrl1:
+            metric = render_filter_control(
                 "Metrik aktivitas",
                 options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)"],
                 default="Langkah (step_count)",
                 key="activity_metric",
-                width="stretch",
             )
-            or "Langkah (step_count)"
-        )
-    with ctrl2:
-        granularity = (
-            st.segmented_control(
+        with ctrl2:
+            granularity = render_filter_control(
                 "Agregasi periode",
                 options=["Harian", "Mingguan", "Bulanan"],
                 default="Harian",
                 key="activity_granularity",
-                width="stretch",
             )
-            or "Harian"
-        )
 
     column = "step_count" if metric.startswith("Langkah") else "active_time_minutes"
     unit = "langkah" if column == "step_count" else "mnt"

@@ -4471,3 +4471,119 @@ Redesign komposisi konten, visualisasi data, dan komponen interaktif pada dashbo
 #### 3. Hasil Validasi
 - Pemeriksaan gaya kode (`ruff check dashboard/`): **lulus (0 error)**.
 - Pengujian otomatis (`pytest tests/test_dashboard.py tests/test_dashboard_analytics.py -q`): seluruh pengujian halaman, filter bersama, konsistensi tema terang/gelap, dan *empty/error states* **lulus**.
+
+
+---
+
+## Global Reusable UI Component System
+
+Sistem komponen UI global terpusat dibangun untuk aplikasi **Sleep Insights — Samsung Health Analytics** dengan arsitektur Python + Streamlit native-first, terinspirasi dari pendekatan modular AdminCN / shadcn/ui. Seluruh komponen menggunakan satu sumber design tokens (`dashboard/theme/tokens.py`) agar tampilan konsisten di seluruh halaman dan mudah dipelihara.
+
+### 1. Arsitektur Direktori
+
+```text
+dashboard/
+├── theme/
+│   ├── __init__.py
+│   ├── tokens.py         # Single source of truth: ColorTokens (light/dark), Typography, Spacing, Radius, Shadows, Sizing, Motion
+│   └── styles.py         # Global CSS generator (GLOBAL_CSS, inject_global_styles)
+├── components/
+│   ├── __init__.py       # Public barrel export seluruh komponen global
+│   ├── ui/               # Basic: badge, button, icon_button, download_button, divider, tooltip, avatar, loading, skeleton, empty_state, error_state, alert
+│   ├── inputs/           # Inputs: search, text_input, select, multi_select, date_picker, date_range, checkbox, radio, toggle, slider, filter_control, clear_filter_button
+│   ├── navigation/       # Navigation: tabs, breadcrumb, pagination, nav_group, active_nav_indicator, build_sidebar_navigation
+│   ├── layout/           # Layout: page_header, page_container, section_header, content_panel, grid, two_column, expandable_panel
+│   ├── cards/            # Cards: card, kpi_card, kpi_grid, statistics_card, trend_cards, insight_card, chart_card, info_card
+│   ├── charts/           # Data Visualization: ChartConfig, apply_chart_theme, line, bar, area, histogram, box_plot, scatter_plot, heatmap, chart_header, chart_empty_state
+│   └── data_display/     # Data Display: data_table, data_explorer, metric_summary, statistical_summary, data_info_panel, insight_panel, data_period_indicator, last_updated_indicator
+├── ui_components.py      # Backward-compatible facade re-exporting from theme/ & components/
+├── charts.py             # Backward-compatible chart helper delegating to components/charts/ & theme/tokens.py
+└── views/
+    └── ui_playground.py  # Developer Component Showcase / UI Playground (toggleable via sidebar / ?dev=1)
+```
+
+### 2. Design Tokens (`dashboard/theme/tokens.py`)
+
+- **Color Palette (`LIGHT_COLORS`, `DARK_COLORS`, `BRAND_PALETTE`)**: primary, secondary, surface, muted, hover, border, semantic (`success`, `warning`, `danger`, `info`, `violet`), chart grid, dan 6-warna `chart_series`.
+- **Typography (`TYPOGRAPHY`)**: `Inter` (sans), `JetBrains Mono` (mono), skala ukuran `xs`–`3xl`, dan bobot `400`–`700`.
+- **Spacing & Radius (`SPACING`, `RADIUS`)**: skala spacing `4px`–`32px` dan radius `sm`/`md`/`lg`/`full`.
+- **Shadows, Sizing & Motion (`SHADOWS`, `SIZING`, `MOTION`)**: elevasi halus, ukuran ikon/avatar/chart/KPI, serta durasi transisi dengan dukungan `prefers-reduced-motion: reduce`.
+
+### 3. Contoh Penggunaan API
+
+```python
+from components import (
+    KPIItem,
+    render_badge,
+    render_chart_card,
+    render_date_range,
+    render_kpi_grid,
+    render_line_chart,
+    render_search,
+    render_select,
+    render_tabs,
+)
+
+render_badge("Healthy Data", variant="success", icon=":material/check_circle:")
+q = render_search(key="records_search", placeholder="Cari tanggal...")
+period = render_select("Select Period", ["Periode Utama", "Seluruh Dataset"], key="period_select")
+date_bounds = render_date_range("Rentang tanggal", key="period_range")
+active_tab = render_tabs(["Overview", "Sleep", "Activity"], key="analytics_tabs")
+render_kpi_grid([KPIItem(label="Average Sleep", value="6.9 jam", caption="415 mnt")])
+
+with render_chart_card("Tren Durasi Tidur", "Durasi tidur harian"):
+    render_line_chart(df, x="date", y="sleep_duration_minutes", alt_text="Tren durasi tidur")
+```
+
+### 4. Halaman & Modul yang Sudah Dimigrasikan
+
+- `dashboard/app.py`: menggunakan `build_sidebar_navigation`, `NavItem`, `inject_global_styles`, dan akses terproteksi developer untuk `UI Playground` (`?dev=1` atau toggle sidebar).
+- `dashboard/common.py`: menggunakan `BRAND_PALETTE`, `render_filter_control`, `render_clear_filter_button`, `render_select`, `render_toggle`, `render_button`, `render_expandable_panel`, `render_data_period_indicator`, dan `render_error_state`.
+- `dashboard/ui_components.py` & `dashboard/charts.py`: direfaktor menjadi facade tipis yang mendelegasikan penuh ke `dashboard/theme/` dan `dashboard/components/` (menghilangkan duplikasi kode dan menjaga 100% kompatibilitas mundur).
+- `dashboard/views/sleep.py`, `dashboard/views/quality.py`, `dashboard/views/model_evaluation.py`: dimigrasikan ke `render_tabs`, `render_data_table`, `render_content_panel`, dan `render_alert` tanpa mengubah perhitungan statistik apa pun.
+- `dashboard/views/ui_playground.py`: katalog interaktif seluruh komponen global (Basic, Inputs, Cards & Layout, Charts & Data, Design Tokens).
+
+### 5. Hasil Pengujian & Catatan Kompatibilitas
+
+- Validasi otomatis ditambahkan pada `tests/test_ui_components_system.py` yang menguji seluruh token desain, kelengkapan ekspor komponen tanpa circular imports, kompatibilitas facade, serta rendering `UI Playground` dan `dashboard/app.py` melalui `streamlit.testing.v1.AppTest`.
+- Seluruh komponen memprioritaskan widget native Streamlit (`width="stretch"`, `alt=`, `title=`, `st.badge`, `st.grid`, `st.segmented_control`) sehingga kompatibel penuh dengan Streamlit Community Cloud tanpa dependensi eksternal tambahan.
+
+
+---
+
+## Global UI Polish, Layout Refinement & Visual Consistency
+
+### 1. Masalah Visual yang Ditemukan (Audit)
+
+- **Ketidakkonsistenan Toolbar (Prioritas):** Kontrol grafik pada `overview.py`, `activity.py`, `relationship.py`, `patterns.py`, dan `consistency.py` menggunakan `st.columns` / widget polos tanpa wadah toolbar, sedangkan toolbar tabel pada `render_data_explorer` memiliki tata letak dan proporsi berbeda.
+- **Inkonsistensi Tabel (Prioritas):** Beberapa tabel pada `overview.py`, `relationship.py`, `patterns.py`, dan `model_evaluation.py` masih menggunakan `st.dataframe` atau `st.table` secara langsung tanpa melalui `render_data_table`. Kolom `weekday` dan beberapa metrik korelasi belum memiliki konfigurasi label/format standar, dan `render_data_explorer` (termasuk **Tabel Data Aktivitas Harian**) belum dibungkus panel kartu dengan toolbar global.
+- **Ukuran Kontrol & Typography:** Tinggi kontrol form/filter (`stTextInput`, `stSelectbox`, `stMultiSelect`, `stDateInput`, `stButton`, `stDownloadButton`) serta warna teks axis/legend pada grafik Plotly dan Altair perlu diseragamkan dengan semantic tokens untuk light & dark mode.
+
+### 2. Pembaruan Design Tokens & Global Styling
+
+- **`dashboard/theme/tokens.py` (`SizingTokens`):** Ditambahkan token global untuk tinggi kontrol (`control_height_sm/md/lg`), padding dan gap toolbar (`toolbar_padding_x`, `toolbar_padding_y`, `toolbar_gap`), `card_padding`, `table_row_height`, dan `table_header_height`.
+- **`dashboard/theme/styles.py` (`build_global_css`):**
+  - Menyeragamkan ritme container halaman (`.stMainBlockContainer`), hierarki heading/caption, serta permukaan kartu berborder (`[data-testid="stVerticalBlockBorderWrapper"]`).
+  - Menambahkan styling **Global Toolbar** (`[class*="st-key-si_toolbar_"]`) dengan surface, border, radius, padding, dan alignment kontrol yang identik untuk toolbar grafik maupun toolbar tabel.
+  - Menyeragamkan tinggi minimum (`2.375rem` / `38px`), font size (`0.875rem`), dan border radius (`0.375rem`) pada seluruh input, select, multi-select, date picker, dan tombol.
+  - Menambahkan styling container `[data-testid="stDataFrame"]` dengan border radius dan `font-variant-numeric: tabular-nums`.
+
+### 3. Komponen Global yang Ditambahkan & Direfaktor
+
+- **Global Toolbar Component (`dashboard/components/layout/toolbar.py`):** Menambahkan `render_toolbar(key=...)` dan `render_toolbar_columns(ratios=...)` yang diekspor melalui `components` dan `ui_components`.
+- **Tabel & Data Explorer (`dashboard/components/data_display/display.py`):**
+  - Memperluas `_default_samsung_column_config` untuk format tanggal (`YYYY-MM-DD`), hari (`weekday` → `Hari`), durasi/interval tidur, langkah (`%,.0f`), waktu aktif, `n`, `Pearson r`, dan `Spearman ρ`.
+  - Membungkus `render_data_explorer` (termasuk **Tabel Data Aktivitas Harian**) dalam panel berborder dengan Global Toolbar (`search`, `multi-select` kolom, dan `Unduh CSV`) serta indikator jumlah baris & kolom aktif.
+- **Grafik (`dashboard/components/charts/charts.py`):** Memperbarui `apply_chart_theme` dan `render_altair_chart` agar warna teks, label axis, tick, dan legend mengikuti semantic tokens (`text_primary`, `text_secondary`, `text_muted`) secara konsisten di light dan dark mode.
+
+### 4. Halaman yang Diperbarui
+
+- `dashboard/views/overview.py`: Migrasi toolbar tren utama ke `render_toolbar` + `render_filter_control` dan tabel statistik deskriptif ke `render_data_table`.
+- `dashboard/views/activity.py`: Migrasi toolbar tren aktivitas ke `render_toolbar` + `render_filter_control`; **Tabel Data Aktivitas Harian** otomatis menggunakan Global Toolbar & styling tabel baru.
+- `dashboard/views/relationship.py`: Migrasi toolbar variabel aktivitas & garis tren ke `render_toolbar` + `render_filter_control` + `render_toggle`, serta kedua tabel korelasi ke `render_data_table`.
+- `dashboard/views/patterns.py` & `dashboard/views/consistency.py`: Migrasi kontrol toggle grafik ke `render_toolbar` + `render_toggle`, serta tabel ringkasan ke `render_data_table`.
+- `dashboard/views/model_evaluation.py`: Mengganti `st.table` mentah dengan `render_data_table`.
+
+### 5. Hasil Pengujian
+
+- Seluruh unit test, integration test (`AppTest`), dan pemeriksaan lint (`ruff`) dijalankan tanpa mengubah data, perhitungan, atau nilai statistik penelitian.

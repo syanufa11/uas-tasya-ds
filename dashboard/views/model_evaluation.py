@@ -2,7 +2,7 @@
 
 import streamlit as st
 from common import metric_cards, section_header, setup
-from ui_components import render_callout
+from components import render_alert, render_content_panel, render_data_table
 
 
 def render() -> None:
@@ -19,7 +19,7 @@ def render() -> None:
             ("Klasterisasi K-Means", "Tidak dijalankan", "fokus analisis deskriptif"),
         ]
     )
-    render_callout(
+    render_alert(
         "Pelatihan model regresi prediktif maupun klasterisasi K-Means tidak dijalankan pada "
         "tahap ini, sehingga metrik evaluasi (MAE, RMSE, R², dan silhouette score) serta grafik "
         "*Actual vs Predicted*, residual, dan *feature importance* belum disajikan. Keputusan ini "
@@ -29,11 +29,10 @@ def render() -> None:
         kind="info",
         icon=":material/science:",
     )
-    section_header(
+    with render_content_panel(
         "Pertimbangan metodologis penangguhan pemodelan",
         icon=":material/rule:",
-    )
-    with st.container(border=True):
+    ):
         st.markdown(
             "1. **Penyelarasan batas hari aktivitas (UTC vs Asia/Jakarta):** batas pergantian "
             "hari pada catatan aktivitas harian memerlukan konfirmasi lebih lanjut agar tidak "
@@ -51,12 +50,13 @@ def render() -> None:
         "Rancangan model kandidat (untuk pengembangan lanjutan)",
         icon=":material/model_training:",
     )
-    st.table(
+    render_data_table(
         {
             "Model": ["DummyRegressor (median)", "LinearRegression", "RandomForestRegressor"],
             "Status": ["Ditangguhkan"] * 3,
             "MAE (menit)": ["—"] * 3,
             "RMSE (menit)": ["—"] * 3,
             "R²": ["—"] * 3,
-        }
+        },
+        alt="Rancangan model kandidat untuk pengembangan lanjutan",
     )

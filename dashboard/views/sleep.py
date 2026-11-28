@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import pandas as pd
-import streamlit as st
 from common import analysis_data, empty_state, metric_cards, setup
-from ui_components import KPIItem
+from components import KPIItem, render_tabs
 
 from src.samsung_health.metrics import (
     compute_consistency_metrics,
@@ -90,15 +89,11 @@ def render() -> None:
         ]
     )
 
-    section = (
-        st.segmented_control(
-            "Analisis tidur",
-            ["Pola tidur", "Konsistensi"],
-            default="Pola tidur",
-            key="sleep_section",
-            width="stretch",
-        )
-        or "Pola tidur"
+    section = render_tabs(
+        ["Pola tidur", "Konsistensi"],
+        key="sleep_section",
+        default="Pola tidur",
+        label="Analisis tidur",
     )
     if section == "Konsistensi":
         consistency.render(df=df, embedded=True)

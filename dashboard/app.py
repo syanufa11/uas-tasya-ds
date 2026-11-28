@@ -21,7 +21,8 @@ st.set_page_config(
 )
 
 from common import sidebar_controls  # noqa: E402
-from ui_components import inject_motion_styles  # noqa: E402
+from components import NavItem, build_sidebar_navigation  # noqa: E402
+from theme import inject_global_styles  # noqa: E402
 from views import (  # noqa: E402
     activity,
     methodology,
@@ -30,6 +31,7 @@ from views import (  # noqa: E402
     quality,
     relationship,
     sleep,
+    ui_playground,
 )
 
 
@@ -41,65 +43,47 @@ def _configure_brand_logo() -> None:
         st.logo(str(full_logo), icon_image=str(LOGO_MARK_PATH), size="large")
 
 
-nav_sections = {
-    "Overview": [
-        st.Page(
-            overview.render,
-            title="Dashboard",
-            icon=":material/dashboard:",
-            url_path="overview",
-            default=True,
-        ),
-    ],
-    "Sleep Analytics": [
-        st.Page(
-            sleep.render,
-            title="Sleep Overview & Patterns",
-            icon=":material/bedtime:",
-            url_path="sleep",
-        ),
-    ],
-    "Physical Activity": [
-        st.Page(
-            activity.render,
-            title="Activity Overview",
-            icon=":material/directions_walk:",
-            url_path="activity",
-        ),
-    ],
-    "Data Insights": [
-        st.Page(
-            relationship.render,
-            title="Sleep vs Activity",
-            icon=":material/monitoring:",
-            url_path="relationship",
-        ),
-    ],
-    "System & Research": [
-        st.Page(
-            quality.render,
-            title="Data Quality",
-            icon=":material/verified_user:",
-            url_path="quality",
-        ),
-        st.Page(
-            model_evaluation.render,
-            title="Model Evaluation",
-            icon=":material/science:",
-            url_path="model-evaluation",
-        ),
-        st.Page(
-            methodology.render,
-            title="Methodology",
-            icon=":material/menu_book:",
-            url_path="methodology",
-        ),
-    ],
-}
+_dev_mode = bool(
+    st.session_state.get("dev_ui_playground", False)
+    or st.query_params.get("dev") == "1"
+)
+
+system_items = [
+    NavItem("Data Quality", "quality", ":material/verified_user:", quality.render),
+    NavItem("Model Evaluation", "model-evaluation", ":material/science:", model_evaluation.render),
+    NavItem("Methodology", "methodology", ":material/menu_book:", methodology.render),
+]
+if _dev_mode:
+    system_items.append(
+        NavItem("UI Playground", "ui-playground", ":material/widgets:", ui_playground.render)
+    )
+
+nav_sections = build_sidebar_navigation(
+    {
+        "Overview": [
+            NavItem("Dashboard", "overview", ":material/dashboard:", overview.render, default=True),
+        ],
+        "Sleep Analytics": [
+            NavItem("Sleep Overview & Patterns", "sleep", ":material/bedtime:", sleep.render),
+        ],
+        "Physical Activity": [
+            NavItem("Activity Overview", "activity", ":material/directions_walk:", activity.render),
+        ],
+        "Data Insights": [
+            NavItem(
+                "Sleep vs Activity",
+                "relationship",
+                ":material/monitoring:",
+                relationship.render,
+            ),
+        ],
+        "System & Research": system_items,
+    }
+)
 
 _configure_brand_logo()
 selected = st.navigation(nav_sections, position="sidebar")
-inject_motion_styles()
+inject_global_styles()
 sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")

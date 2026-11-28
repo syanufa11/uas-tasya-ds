@@ -10,13 +10,22 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
-from ui_components import (
+from components import (
     KPIItem,
+    render_button,
+    render_clear_filter_button,
+    render_data_period_indicator,
     render_empty_state,
+    render_error_state,
+    render_expandable_panel,
+    render_filter_control,
     render_kpi_grid,
     render_page_header,
     render_section_header,
+    render_select,
+    render_toggle,
 )
+from theme import BRAND_PALETTE
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
@@ -42,17 +51,7 @@ RESEARCH_LABEL = (
     "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · Pemodelan: BLOCKED)"
 )
 
-PALETTE = {
-    "navy": "#0B1120",
-    "navy_surface": "#131C31",
-    "indigo": "#4338CA",
-    "indigo_soft": "#818CF8",
-    "cyan": "#0891B2",
-    "cyan_bright": "#22D3EE",
-    "amber": "#D97706",
-    "emerald": "#059669",
-    "rose": "#E11D48",
-}
+PALETTE = BRAND_PALETTE
 
 
 def setup(title: str, subtitle: str = "") -> None:
@@ -182,14 +181,13 @@ def sidebar_controls() -> None:
         st.subheader(":material/tune: Filter analisis", anchor=False)
         st.caption("Sumber: `data_processed/samsung_health_merged.csv`")
 
-        st.segmented_control(
+        render_filter_control(
             "Cakupan periode",
             options=["Periode Utama", "Seluruh Dataset"],
             default="Periode Utama",
             key="period_preset",
             on_change=_sync_period_preset,
-            width="stretch",
-            help="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
+            help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
             "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
         )
 
@@ -206,54 +204,57 @@ def sidebar_controls() -> None:
             key="analysis_period",
         )
 
-        st.segmented_control(
+        render_filter_control(
             "Jenis hari",
             options=["Semua", "Hari kerja", "Akhir pekan"],
             default="Semua",
             key="day_type",
-            width="stretch",
         )
 
-        st.segmented_control(
+        render_filter_control(
             "Ketersediaan data tidur",
             options=["Semua", "Ada tidur", "Tanpa tidur"],
             default="Semua",
             key="sleep_availability",
-            width="stretch",
-            help="Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi).",
+            help_text="Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi).",
         )
 
-        st.button(
-            "Reset filter",
-            icon=":material/restart_alt:",
-            width="stretch",
-            on_click=_reset_filters,
+        render_clear_filter_button(
             key="reset_filters_btn",
+            label="Reset filter",
+            on_click=_reset_filters,
         )
 
-        with st.expander("Pipeline real-time", icon=":material/sync:", expanded=False):
-            st.toggle(
+        with render_expandable_panel("Pipeline real-time", icon=":material/sync:", expanded=False):
+            render_toggle(
                 "Pembaruan otomatis",
                 value=True,
                 key="auto_refresh_enabled",
-                help="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
+                help_text="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
             )
-            st.selectbox(
+            render_select(
                 "Interval cek (detik)",
                 [2, 5, 10, 30],
                 index=1,
                 key="auto_refresh_interval_s",
                 disabled=not st.session_state.get("auto_refresh_enabled", True),
             )
-            if st.button(
+            if render_button(
                 "Segarkan data sekarang",
                 icon=":material/refresh:",
-                width="stretch",
+                full_width=True,
                 key="manual_refresh_btn",
             ):
                 sync_realtime_data_state(force=True)
                 st.rerun(scope="app")
             render_realtime_watcher()
+
+        render_toggle(
+            "Developer: UI Playground",
+            value=bool(st.session_state.get("dev_ui_playground", False)),
+            key="dev_ui_playground",
+            help_text="Aktifkan halaman katalog komponen UI global di navigasi System & Research.",
+        )
 
         st.caption(
             ":material/dark_mode: Tampilan terang/gelap: menu **⋮ → Settings → Appearance**.\n\n"
@@ -371,14 +372,16 @@ def analysis_data() -> pd.DataFrame:
         result = frame.loc[mask].copy()
         sleep_n = int(result["sleep_duration_minutes"].notna().sum())
         act_n = int(result["step_count"].notna().sum())
-        st.caption(
-            f":material/calendar_month: Periode aktif: **{start:%d %b %Y} – {end:%d %b %Y}** · "
-            f"**{len(result)}** hari kalender · **{sleep_n}** observasi tidur · "
-            f"**{act_n}** observasi aktivitas"
+        render_data_period_indicator(
+            f"{start:%d %b %Y}",
+            f"{end:%d %b %Y}",
+            total_days=len(result),
+            sleep_n=sleep_n,
+            activity_n=act_n,
         )
         return result
     except (ValueError, KeyError, TypeError, OSError) as exc:
-        st.error(f"Dataset penelitian gagal dimuat: {exc}", icon=":material/error:")
+        render_error_state(f"Dataset penelitian gagal dimuat: {exc}")
         return pd.DataFrame()
 
 
