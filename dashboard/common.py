@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 from icons import PAGE_ICONS, icon_caption, leading_icon, metric_icon, svg
@@ -13,6 +14,8 @@ from icons import PAGE_ICONS, icon_caption, leading_icon, metric_icon, svg
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
+
+from src.samsung_health.metrics import synthetic_sleep_data  # noqa: E402
 
 DATASET_PATH = _REPO_ROOT / "data_processed" / "samsung_health_merged.csv"
 SUMMARY_JSON_PATH = _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
@@ -101,9 +104,36 @@ def sidebar_controls() -> None:
         )
 
 
+def _fallback_synthetic_dataset() -> pd.DataFrame:
+    """Deterministic synthetic fallback when private processed CSV is absent (e.g. CI)."""
+    dates = pd.date_range(FULL_PERIOD_START, FULL_PERIOD_END, freq="D")
+    synth = synthetic_sleep_data(days=len(dates), seed=42)
+    rng = np.random.default_rng(104)
+    df = pd.DataFrame(
+        {
+            "date": dates,
+            "sleep_duration_minutes": (synth["duration_h"].to_numpy() * 60.0).round(1),
+            "sleep_interval_minutes": (synth["duration_h"].to_numpy() * 60.0 + 15.0).round(1),
+            "bedtime_hour": synth["bed_hour"].to_numpy(),
+            "wake_hour": synth["wake_hour"].to_numpy(),
+            "step_count": rng.integers(500, 12000, len(dates)).astype(float),
+            "active_time_minutes": rng.integers(5, 120, len(dates)).astype(float),
+            "secondary_sleep_session_count": np.zeros(len(dates), dtype=float),
+        }
+    )
+    df["duration_h"] = df["sleep_duration_minutes"] / 60.0
+    df["bed_hour"] = df["bedtime_hour"]
+    df["active_min"] = df["active_time_minutes"]
+    df["weekday"] = df["date"].dt.day_name()
+    df["is_weekend"] = (df["date"].dt.day_of_week >= 5).astype(bool)
+    return df.sort_values("date").reset_index(drop=True)
+
+
 @st.cache_data
 def load_research_dataset() -> pd.DataFrame:
     """Load canonical Samsung Health merged dataset without destructive imputation."""
+    if not DATASET_PATH.is_file():
+        return _fallback_synthetic_dataset()
     df = pd.read_csv(DATASET_PATH)
     df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
     numeric_cols = [

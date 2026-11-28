@@ -28,6 +28,9 @@ def render() -> None:
         ),
     )
     df = analysis_data()
+    if df.empty or "sleep_duration_minutes" not in df.columns:
+        empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
+        return
     sleep_df = df.dropna(subset=["sleep_duration_minutes"]).copy()
     if sleep_df.empty:
         empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
