@@ -68,7 +68,7 @@ PowerPoint yang tidak didukung library harus diuji di aplikasi setelah editing.
 Konfigurasi sekali pada lingkungan Python authoring yang dipilih:
 
 ```powershell
-python -m pip install -r requirements-documents.txt
+python -m pip install -r requirements/documents.txt
 ```
 
 Tidak perlu instalasi ulang setiap sesi. Gunakan interpreter lingkungan tersebut

@@ -118,7 +118,7 @@ Konfigurasi sekali saja dari root proyek: hentikan Streamlit dengan `Ctrl+C`, la
 pasang dependensi Windows tanpa mengubah kebijakan keamanan:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-windows.txt
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements/windows.txt
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -c "import pandas, pyarrow; print(pandas.__version__, pyarrow.__version__)"
 ```

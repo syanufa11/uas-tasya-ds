@@ -22,7 +22,7 @@ tanggal bangun secara retrospektif; ini belum memenuhi target prospektif
 Sekali per environment lokal:
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -r requirements-modeling.txt
+.venv\Scripts\python.exe -m pip install -r requirements/modeling.txt
 ```
 
 Setiap input berubah, jalankan diagnostik dan notebook dari kernel bersih:
@@ -71,5 +71,5 @@ Tampilan browser dashboard dan Google Colab belum diverifikasi.
 
 Windows App Control menolak DLL PyZMQ 27.3.0 pada lingkungan lokal. Wheel
 26.3.0 terverifikasi dapat menjalankan kernel; pin khusus Windows disertakan
-di requirements-modeling.txt. Runner memakai direktori runtime privat di
+di requirements/modeling.txt. Runner memakai direktori runtime privat di
 artifacts/ dan tidak mengubah kebijakan keamanan Windows.
