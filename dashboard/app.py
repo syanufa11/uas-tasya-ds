@@ -17,6 +17,7 @@ st.set_page_config(
 )
 
 from common import sidebar_controls  # noqa: E402
+from ui_components import inject_motion_styles  # noqa: E402
 from views import (  # noqa: E402
     activity,
     methodology,
@@ -78,6 +79,7 @@ nav_sections = {
 }
 
 selected = st.navigation(nav_sections, position="sidebar")
+inject_motion_styles()
 sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")

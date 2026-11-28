@@ -12,6 +12,7 @@ if str(ROOT / "dashboard") not in sys.path:
     sys.path.insert(0, str(ROOT / "dashboard"))
 
 import common  # noqa: E402
+import ui_components  # noqa: E402
 
 
 def test_streamlit_configs_are_valid_toml() -> None:
@@ -85,3 +86,12 @@ def test_dashboard_app_runs_without_private_data() -> None:
     at.run(timeout=30)
     assert not at.exception, f"App raised exception: {at.exception}"
     assert len(at.title) >= 1
+
+
+def test_motion_styles_include_reduced_motion_and_tokens() -> None:
+    """Verify motion micro-interaction CSS defines timing tokens and reduced-motion override."""
+    css = ui_components.MOTION_CSS
+    assert "--motion-fast" in css
+    assert "--motion-ease" in css
+    assert "prefers-reduced-motion: reduce" in css
+    assert "scroll-behavior: smooth" in css

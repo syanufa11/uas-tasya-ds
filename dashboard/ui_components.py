@@ -21,6 +21,87 @@ PAGE_MATERIAL_ICONS: dict[str, str] = {
     "Methodology": ":material/menu_book:",
 }
 
+MOTION_CSS = """
+<style>
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Subtle micro-interactions on native Streamlit metric cards */
+[data-testid="stMetric"] {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+[data-testid="stMetric"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.28);
+}
+
+/* Smooth feedback on interactive buttons and sidebar links */
+.stButton > button,
+.stDownloadButton > button,
+[data-testid="stSidebarNavLink"] {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.stButton > button:active,
+.stDownloadButton > button:active {
+  transform: scale(0.985);
+}
+
+/* Gentle entrance for main view content */
+@keyframes shFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-testid="stMainBlockContainer"] {
+  animation: shFadeInUp var(--motion-base) var(--motion-ease) both;
+}
+
+/* Accessible reduced-motion override */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-testid="stMetric"],
+  .stButton > button,
+  .stDownloadButton > button,
+  [data-testid="stSidebarNavLink"],
+  [data-testid="stMainBlockContainer"] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+</style>
+"""
+
+
+def inject_motion_styles() -> None:
+    """Inject lightweight, reduced-motion-safe CSS micro-interactions once per run."""
+    st.html(MOTION_CSS)
+
 
 @dataclass(frozen=True)
 class KPIItem:
