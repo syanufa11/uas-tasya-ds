@@ -46,7 +46,7 @@ def render_tabs(
         default=fallback,
         key=key,
         label_visibility="collapsed",
-        width="stretch",
+        width="content",
     )
     return selected or fallback
 

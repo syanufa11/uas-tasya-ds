@@ -4,11 +4,39 @@ from __future__ import annotations
 
 import streamlit as st
 
-from theme.tokens import MOTION, RADIUS, SHADOWS, SIZING, SPACING, TYPOGRAPHY
+from theme.tokens import (
+    MOTION,
+    RADIUS,
+    SHADOWS,
+    SIZING,
+    SPACING,
+    TYPOGRAPHY,
+    ThemeMode,
+    get_active_theme_mode,
+)
 
 
-def build_global_css() -> str:
+def build_global_css(mode: ThemeMode | None = None) -> str:
     """Generate global CSS variables and micro-interaction styles from design tokens."""
+    resolved_mode = mode or "light"
+    is_dark = resolved_mode == "dark"
+    tab_track_bg = "#171717" if is_dark else "#f4f4f5"
+    tab_inactive_text = "#a1a1a1" if is_dark else "#737373"
+    tab_active_bg = "#262626" if is_dark else "#ffffff"
+    tab_active_text = "#fafafa" if is_dark else "#0a0a0a"
+    tab_active_border = "rgba(255, 255, 255, 0.18)" if is_dark else "rgba(0, 0, 0, 0.06)"
+    tab_active_shadow = (
+        "0 1px 2px rgba(0, 0, 0, 0.35)"
+        if is_dark
+        else "0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.05)"
+    )
+    toggle_on_track = "#fafafa" if is_dark else "#171717"
+    toggle_on_thumb = "#0a0a0a" if is_dark else "#ffffff"
+    toggle_off_track = "#262626" if is_dark else "#e5e5e5"
+    toggle_off_thumb = "#fafafa" if is_dark else "#ffffff"
+    tag_bg = "#262626" if is_dark else "#f4f4f5"
+    tag_text = "#fafafa" if is_dark else "#171717"
+    tag_border = "rgba(255, 255, 255, 0.14)" if is_dark else "#e5e5e5"
     return f"""
 <style>
 :root {{
@@ -53,28 +81,31 @@ html {{
   font-family: var(--si-font-sans);
 }}
 
-/* Balanced main container rhythm */
+/* Balanced AdminCN main container rhythm (max-w-360 = 1440px, px-6 py-6) */
 .stMainBlockContainer {{
-  padding-left: clamp(1rem, 2.2vw, 2rem);
-  padding-right: clamp(1rem, 2.2vw, 2rem);
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 2vw, 1.5rem);
+  padding-right: clamp(1rem, 2vw, 1.5rem);
 }}
 
-/* Consistent typography hierarchy */
+/* Consistent AdminCN typography hierarchy */
 h1, h2, h3, h4 {{
   font-family: var(--si-font-sans);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }}
 
 [data-testid="stCaptionContainer"] {{
   font-size: var(--si-font-xs);
-  line-height: 1.45;
+  line-height: 1.5;
   opacity: 0.78;
 }}
 
-/* Modern translucent top navbar with crisp hairline divider */
+/* AdminCN sticky top header with crisp hairline border */
 [data-testid="stHeader"] {{
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--si-border-subtle);
 }}
 
@@ -82,15 +113,15 @@ h1, h2, h3, h4 {{
 [data-testid="stVerticalBlockBorderWrapper"] {{
   border-radius: var(--si-radius-card);
   border-color: var(--si-border-subtle);
-  box-shadow: var(--si-shadow-xs);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
-/* Unified Global Toolbar surface (shared by Chart Toolbars & Table Toolbars) */
+/* Unified Global Toolbar surface (AdminCN calendar/analytics toolbar style) */
 [class*="st-key-si_toolbar_"] {{
   background-color: var(--si-surface-muted);
   border: 1px solid var(--si-border-subtle);
-  border-radius: var(--si-radius-pill);
+  border-radius: 0.625rem;
   padding: var(--si-toolbar-py) var(--si-toolbar-px);
   margin-bottom: var(--si-space-sm);
 }}
@@ -106,94 +137,170 @@ h1, h2, h3, h4 {{
   margin-bottom: 0.25rem;
 }}
 
-/* Unified Form, Filter & Toolbar Control Sizing */
+/* Unified Form, Filter & Toolbar Control Sizing (AdminCN h-9 = 36px) */
 [data-testid="stTextInput"] input,
 [data-testid="stDateInput"] input {{
-  min-height: var(--si-control-h-md);
+  min-height: 2.25rem;
   font-size: var(--si-font-sm);
   border-radius: var(--si-radius-sm);
 }}
 
 [data-testid="stSelectbox"] [data-baseweb="select"] > div,
 [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
-  min-height: var(--si-control-h-md);
+  min-height: 2.25rem;
   font-size: var(--si-font-sm);
   border-radius: var(--si-radius-sm);
 }}
 
 .stButton > button,
 .stDownloadButton > button {{
-  min-height: var(--si-control-h-md);
+  min-height: 2.25rem;
   font-size: var(--si-font-sm);
   font-weight: 500;
   border-radius: var(--si-radius-sm);
   padding: 0.375rem 0.875rem;
 }}
 
-/* Unified Data Table container styling */
+/* AdminCN / shadcn/ui Toggle Switch (high-contrast thumb in light & dark mode) */
+[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type {{
+  background-color: {toggle_off_track} !important;
+  transition: background-color var(--si-motion-fast) var(--si-motion-ease);
+}}
+
+[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type > div {{
+  background-color: {toggle_off_thumb} !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}}
+
+[data-testid="stToggle"] label[data-baseweb="checkbox"]:has(input:checked) > div:first-of-type {{
+  background-color: {toggle_on_track} !important;
+}}
+
+[data-testid="stToggle"]
+  label[data-baseweb="checkbox"]:has(input:checked)
+  > div:first-of-type
+  > div {{
+  background-color: {toggle_on_thumb} !important;
+}}
+
+/* AdminCN / shadcn/ui MultiSelect Tags (high-contrast chips in light & dark mode) */
+span[data-baseweb="tag"],
+[data-baseweb="tag"] {{
+  background-color: {tag_bg} !important;
+  color: {tag_text} !important;
+  border: 1px solid {tag_border} !important;
+  border-radius: 0.375rem !important;
+}}
+
+span[data-baseweb="tag"] *,
+[data-baseweb="tag"] span,
+[data-baseweb="tag"] svg {{
+  color: {tag_text} !important;
+  fill: {tag_text} !important;
+}}
+
+/* Unified Data Table container styling (keep overflow visible so hover toolbar isn't clipped) */
 [data-testid="stDataFrame"] {{
-  border-radius: var(--si-radius-pill);
-  overflow: hidden;
+  border-radius: 0.625rem;
+  overflow: visible !important;
   font-variant-numeric: tabular-nums;
 }}
 
 [data-testid="stDataFrame"] > div {{
-  border-radius: var(--si-radius-pill);
+  border-radius: 0.625rem;
 }}
 
-/* AdminCN / shadcn/ui-style Pill Badges (applies to native st.badge & render_badge) */
+/* Clean floating Plotly Modebar styled like Streamlit's DataFrame hover toolbar */
+.js-plotly-plot .plotly .modebar {{
+  background-color: {tab_active_bg} !important;
+  border: 1px solid {tab_active_border} !important;
+  border-radius: 0.5rem !important;
+  padding: 2px 4px !important;
+  box-shadow: {tab_active_shadow} !important;
+}}
+
+.js-plotly-plot .plotly .modebar-group {{
+  background: transparent !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+}}
+
+.js-plotly-plot .plotly .modebar-btn path {{
+  fill: {tab_inactive_text} !important;
+  transition: fill var(--si-motion-fast) var(--si-motion-ease);
+}}
+
+.js-plotly-plot .plotly .modebar-btn:hover path,
+.js-plotly-plot .plotly .modebar-btn.active path {{
+  fill: {tab_active_text} !important;
+}}
+
+/* AdminCN / shadcn/ui-style Soft Rounded Badges (borderless soft fill, 6px radius) */
 [data-testid="stBadge"],
 span[class*="stBadge"],
 [data-testid="stMarkdownContainer"] .is-badge {{
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  padding: 0.175rem 0.625rem;
+  border-radius: 0.375rem !important;
+  border: none !important;
+  padding: 0.2rem 0.55rem;
   font-family: var(--si-font-sans);
   font-size: var(--si-font-xs);
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   transition:
-    background-color var(--si-motion-fast) var(--si-motion-ease),
-    border-color var(--si-motion-fast) var(--si-motion-ease);
+    background-color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
-/* AdminCN / shadcn-inspired Sidebar Navigation */
+/* Larger, crisp AdminCN-style sidebar brand logo */
+[data-testid="stSidebarHeader"] {{
+  height: auto !important;
+  min-height: 4rem !important;
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.5rem !important;
+}}
+
+[data-testid="stSidebarHeader"] img,
+img[data-testid="stLogo"] {{
+  height: 3rem !important;
+  max-height: 3rem !important;
+  width: auto !important;
+  max-width: 100% !important;
+}}
+
+/* AdminCN Sidebar Navigation (neutral monochrome accent, crisp alignment) */
 [data-testid="stSidebarNav"] {{
   padding-top: 0.25rem;
   padding-bottom: 0.5rem;
 }}
 
 [data-testid="stSidebarNav"] ul {{
-  gap: 0.15rem;
+  gap: 0.125rem;
 }}
 
 [data-testid="stSidebarNav"] [data-testid="stNavSectionHeader"] {{
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  opacity: 0.65;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
   padding: 0.75rem 0.75rem 0.25rem;
   margin-top: 0.25rem;
 }}
 
 [data-testid="stSidebarNavLink"] {{
-  border-radius: var(--si-radius-pill);
-  padding: 0.45rem 0.75rem;
-  margin: 0.1rem 0.35rem;
+  border-radius: 0.375rem;
+  padding: 0.4rem 0.75rem;
+  margin: 0.08rem 0.35rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   border: 1px solid transparent;
   transition:
     background-color var(--si-motion-fast) var(--si-motion-ease),
-    border-color var(--si-motion-fast) var(--si-motion-ease),
-    color var(--si-motion-fast) var(--si-motion-ease),
-    box-shadow var(--si-motion-fast) var(--si-motion-ease);
+    color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 [data-testid="stSidebarNavLink"]:hover {{
@@ -202,28 +309,48 @@ span[class*="stBadge"],
 
 [data-testid="stSidebarNavLink"][aria-current="page"] {{
   font-weight: 600;
-  background-color: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.32);
-  box-shadow: var(--si-shadow-xs);
+  background-color: var(--si-surface-hover);
+  border-color: var(--si-border-subtle);
 }}
 
-/* Modern shadcn/ui-style Segmented Control (Tab Switcher) */
-[data-testid="stSegmentedControl"] [role="radiogroup"],
+/* AdminCN / shadcn/ui Segmented Control (Tab Switcher) — track wraps buttons ONLY, not label */
+[data-testid="stSegmentedControl"],
 [data-testid="stButtonGroup"] {{
-  background-color: var(--si-surface-muted);
-  border: 1px solid var(--si-border-subtle);
-  border-radius: 0.625rem;
-  padding: 0.2rem;
-  gap: 0.2rem;
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}}
+
+[data-testid="stSegmentedControl"] label[data-testid="stWidgetLabel"],
+[data-testid="stButtonGroup"] label[data-testid="stWidgetLabel"] {{
+  color: {tab_inactive_text} !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  margin-bottom: 0.35rem !important;
+}}
+
+[data-testid="stSegmentedControl"] [role="radiogroup"],
+[data-testid="stButtonGroup"] > div:last-child {{
+  display: inline-flex !important;
+  background-color: {tab_track_bg} !important;
+  border: 1px solid {tab_active_border} !important;
+  border-radius: 0.5rem !important;
+  padding: 0.2rem !important;
+  gap: 0.15rem !important;
+  width: fit-content !important;
 }}
 
 [data-testid="stSegmentedControl"] button,
-[data-testid="stButtonGroup"] button {{
-  border-radius: 0.45rem !important;
+[data-testid="stButtonGroup"] button,
+[data-testid="stBaseButton-segmented_control"] {{
+  background-color: transparent !important;
+  color: {tab_inactive_text} !important;
   border: 1px solid transparent !important;
-  font-size: 0.84rem !important;
+  border-radius: 0.45rem !important;
+  font-size: 0.875rem !important;
   font-weight: 500 !important;
-  padding: 0.35rem 0.8rem !important;
+  padding: 0.35rem 0.85rem !important;
+  box-shadow: none !important;
   transition:
     background-color var(--si-motion-fast) var(--si-motion-ease),
     color var(--si-motion-fast) var(--si-motion-ease),
@@ -231,26 +358,35 @@ span[class*="stBadge"],
 }}
 
 [data-testid="stSegmentedControl"] button:hover,
-[data-testid="stButtonGroup"] button:hover {{
-  background-color: var(--si-surface-hover) !important;
+[data-testid="stButtonGroup"] button:hover,
+[data-testid="stBaseButton-segmented_control"]:hover {{
+  background-color: transparent !important;
+  color: {tab_active_text} !important;
 }}
 
 [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+[data-testid="stSegmentedControl"] button[aria-checked="true"],
+[data-testid="stButtonGroup"] button[aria-pressed="true"],
+[data-testid="stButtonGroup"] button[aria-checked="true"],
+[data-testid="stSegmentedControl"] button[data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
 [data-testid="stButtonGroup"] button[kind="segmented_controlActive"] {{
-  background-color: var(--primary-color, #6366f1) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  box-shadow: var(--si-shadow-sm);
+  background-color: {tab_active_bg} !important;
+  color: {tab_active_text} !important;
+  border: 1px solid {tab_active_border} !important;
+  border-radius: 0.45rem !important;
+  font-weight: 500 !important;
+  box-shadow: {tab_active_shadow} !important;
 }}
 
-/* Modern shadcn/ui-style Native Tab Panels (st.tabs) */
+/* AdminCN / shadcn/ui Native Tab Panels (st.tabs) */
 [data-baseweb="tab-list"] {{
-  background-color: var(--si-surface-muted);
-  border: 1px solid var(--si-border-subtle);
-  border-radius: 0.625rem;
-  padding: 0.25rem;
-  gap: 0.25rem;
-  width: fit-content;
+  background-color: {tab_track_bg} !important;
+  border: none !important;
+  border-radius: 0.625rem !important;
+  padding: 0.2rem !important;
+  gap: 0.15rem !important;
+  width: fit-content !important;
 }}
 
 [data-baseweb="tab-highlight"],
@@ -259,11 +395,13 @@ span[class*="stBadge"],
 }}
 
 [data-baseweb="tab"] {{
+  background-color: transparent !important;
+  color: {tab_inactive_text} !important;
   border-radius: 0.45rem !important;
-  padding: 0.4rem 0.95rem !important;
-  font-size: 0.85rem !important;
+  padding: 0.35rem 0.85rem !important;
+  font-size: 0.875rem !important;
   font-weight: 500 !important;
-  border: none !important;
+  border: 1px solid transparent !important;
   transition:
     background-color var(--si-motion-fast) var(--si-motion-ease),
     color var(--si-motion-fast) var(--si-motion-ease),
@@ -271,56 +409,49 @@ span[class*="stBadge"],
 }}
 
 [data-baseweb="tab"]:hover {{
-  background-color: var(--si-surface-hover) !important;
+  background-color: transparent !important;
+  color: {tab_active_text} !important;
 }}
 
 [data-baseweb="tab"][aria-selected="true"] {{
-  background-color: var(--primary-color, #6366f1) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  box-shadow: var(--si-shadow-sm);
+  background-color: {tab_active_bg} !important;
+  color: {tab_active_text} !important;
+  border: 1px solid {tab_active_border} !important;
+  font-weight: 500 !important;
+  box-shadow: {tab_active_shadow} !important;
 }}
 
-/* Tabular numerals & refined micro-interactions for KPI cards */
+/* Tabular numerals & calm AdminCN KPI cards */
 [data-testid="stMetric"] {{
   border-radius: var(--si-radius-card);
-  transition:
-    transform var(--si-motion-fast) var(--si-motion-ease),
-    box-shadow var(--si-motion-fast) var(--si-motion-ease),
-    border-color var(--si-motion-fast) var(--si-motion-ease);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 [data-testid="stMetric"]:hover {{
-  transform: translateY(-2px);
-  box-shadow: var(--si-shadow-md);
+  border-color: rgba(128, 128, 128, 0.38);
 }}
 
 [data-testid="stMetricValue"] {{
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }}
 
 /* Smooth feedback on interactive controls */
 .stButton > button,
 .stDownloadButton > button {{
   transition:
-    transform var(--si-motion-fast) var(--si-motion-ease),
     background-color var(--si-motion-fast) var(--si-motion-ease),
     border-color var(--si-motion-fast) var(--si-motion-ease),
     box-shadow var(--si-motion-fast) var(--si-motion-ease);
 }}
 
-.stButton > button:active,
-.stDownloadButton > button:active {{
-  transform: scale(0.985);
-}}
-
-/* Crisp focus-visible ring matching shadcn/ui */
+/* Crisp focus-visible ring matching AdminCN / shadcn/ui */
 .stButton > button:focus-visible,
 .stDownloadButton > button:focus-visible,
 [data-testid="stSidebarNavLink"]:focus-visible,
 [data-baseweb="tab"]:focus-visible {{
-  outline: 2px solid var(--primary-color, #6366f1);
+  outline: 2px solid #a1a1a1;
   outline-offset: 2px;
 }}
 
@@ -383,5 +514,5 @@ GLOBAL_CSS = build_global_css()
 
 
 def inject_global_styles() -> None:
-    """Inject global design-token CSS once per run."""
-    st.html(GLOBAL_CSS)
+    """Inject theme-aware global design-token CSS once per run."""
+    st.html(build_global_css(get_active_theme_mode()))

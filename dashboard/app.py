@@ -14,7 +14,7 @@ LOGO_LIGHT_PATH = BRAND_DIR / "logo_full_light.svg"
 LOGO_DARK_PATH = BRAND_DIR / "logo_full_dark.svg"
 
 st.set_page_config(
-    page_title="Sleep Insights — Samsung Health Analytics",
+    page_title="Sleep Insights — Sleep & Physical Activity Analytics",
     page_icon=str(FAVICON_PATH) if FAVICON_PATH.is_file() else ":material/bedtime:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -37,8 +37,8 @@ from views import (  # noqa: E402
 
 def _configure_brand_logo() -> None:
     """Render theme-aware Sleep Insights brand logo in the sidebar header."""
-    theme_type = getattr(getattr(st.context, "theme", None), "type", "dark")
-    full_logo = LOGO_LIGHT_PATH if theme_type == "light" else LOGO_DARK_PATH
+    theme_type = getattr(getattr(st.context, "theme", None), "type", None)
+    full_logo = LOGO_DARK_PATH if theme_type == "dark" else LOGO_LIGHT_PATH
     if full_logo.is_file() and LOGO_MARK_PATH.is_file():
         st.logo(str(full_logo), icon_image=str(LOGO_MARK_PATH), size="large")
 

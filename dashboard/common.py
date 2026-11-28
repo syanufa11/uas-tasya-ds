@@ -45,7 +45,7 @@ MAIN_PERIOD_END = pd.Timestamp("2026-11-18").date()
 FULL_PERIOD_START = pd.Timestamp("2024-11-09").date()
 FULL_PERIOD_END = pd.Timestamp("2026-11-18").date()
 
-APP_NAME = "Sleep Insights — Samsung Health Analytics"
+APP_NAME = "Sleep Insights — Sleep & Physical Activity Analytics"
 RESEARCH_LABEL = (
     "PENELITIAN FINAL — Descriptive Data Science & Exploratory Relationship Analysis "
     "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · Pemodelan: BLOCKED)"
@@ -173,59 +173,57 @@ def render_realtime_watcher() -> None:
 
 
 def sidebar_controls() -> None:
-    """Entrypoint controls persist across all pages via Streamlit's common frame."""
+    """Compact AdminCN-style sidebar footer controls that persist across all pages."""
     sync_realtime_data_state(force=False)
     min_date, max_date = _dataset_date_bounds()
 
-    with st.sidebar:
-        st.subheader(":material/tune: Filter analisis", anchor=False)
-        st.caption("Sumber: `data_processed/samsung_health_merged.csv`")
-
-        render_filter_control(
-            "Cakupan periode",
-            options=["Periode Utama", "Seluruh Dataset"],
-            default="Periode Utama",
-            key="period_preset",
-            on_change=_sync_period_preset,
-            help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
-            "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
+    if "analysis_period" not in st.session_state:
+        st.session_state["analysis_period"] = (
+            MAIN_PERIOD_START,
+            max(MAIN_PERIOD_END, max_date),
         )
 
-        if "analysis_period" not in st.session_state:
-            st.session_state["analysis_period"] = (
-                MAIN_PERIOD_START,
-                max(MAIN_PERIOD_END, max_date),
+    with st.sidebar:
+        with render_expandable_panel("Filter analisis", icon=":material/tune:", expanded=False):
+            render_filter_control(
+                "Cakupan periode",
+                options=["Periode Utama", "Seluruh Dataset"],
+                default="Periode Utama",
+                key="period_preset",
+                on_change=_sync_period_preset,
+                help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
+                "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
+            )
+            st.date_input(
+                "Rentang tanggal",
+                min_value=min_date,
+                max_value=max_date,
+                key="analysis_period",
+            )
+            render_filter_control(
+                "Jenis hari",
+                options=["Semua", "Hari kerja", "Akhir pekan"],
+                default="Semua",
+                key="day_type",
+            )
+            render_filter_control(
+                "Ketersediaan data tidur",
+                options=["Semua", "Ada tidur", "Tanpa tidur"],
+                default="Semua",
+                key="sleep_availability",
+                help_text=(
+                    "Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi)."
+                ),
+            )
+            render_clear_filter_button(
+                key="reset_filters_btn",
+                label="Reset filter",
+                on_click=_reset_filters,
             )
 
-        st.date_input(
-            "Rentang tanggal",
-            min_value=min_date,
-            max_value=max_date,
-            key="analysis_period",
-        )
-
-        render_filter_control(
-            "Jenis hari",
-            options=["Semua", "Hari kerja", "Akhir pekan"],
-            default="Semua",
-            key="day_type",
-        )
-
-        render_filter_control(
-            "Ketersediaan data tidur",
-            options=["Semua", "Ada tidur", "Tanpa tidur"],
-            default="Semua",
-            key="sleep_availability",
-            help_text="Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi).",
-        )
-
-        render_clear_filter_button(
-            key="reset_filters_btn",
-            label="Reset filter",
-            on_click=_reset_filters,
-        )
-
-        with render_expandable_panel("Pipeline real-time", icon=":material/sync:", expanded=False):
+        with render_expandable_panel(
+            "Pengaturan & sync", icon=":material/settings:", expanded=False
+        ):
             render_toggle(
                 "Pembaruan otomatis",
                 value=True,
@@ -248,19 +246,16 @@ def sidebar_controls() -> None:
                 sync_realtime_data_state(force=True)
                 st.rerun(scope="app")
             render_realtime_watcher()
+            render_toggle(
+                "Developer: UI Playground",
+                value=bool(st.session_state.get("dev_ui_playground", False)),
+                key="dev_ui_playground",
+                help_text=(
+                    "Aktifkan halaman katalog komponen UI global di navigasi System & Research."
+                ),
+            )
 
-        render_toggle(
-            "Developer: UI Playground",
-            value=bool(st.session_state.get("dev_ui_playground", False)),
-            key="dev_ui_playground",
-            help_text="Aktifkan halaman katalog komponen UI global di navigasi System & Research.",
-        )
-
-        st.caption(
-            ":material/dark_mode: Tampilan terang/gelap: menu **⋮ → Settings → Appearance**.\n\n"
-            "Preprocessing non-destruktif: nilai tidur hilang tidak diimputasi "
-            "dan outlier aktivitas tidak dihapus."
-        )
+        st.caption("Sleep Insights · Non-destruktif (N = 1)")
 
 
 def _fallback_synthetic_dataset() -> pd.DataFrame:

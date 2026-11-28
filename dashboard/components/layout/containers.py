@@ -26,6 +26,22 @@ PAGE_MATERIAL_ICONS: dict[str, str] = {
 }
 
 
+PAGE_BREADCRUMB_SECTIONS: dict[str, str] = {
+    "Dashboard": "Overview",
+    "Overview": "Overview",
+    "Sleep Overview & Patterns": "Sleep Analytics",
+    "Sleep Analytics": "Sleep Analytics",
+    "Activity Overview": "Physical Activity",
+    "Physical Activity": "Physical Activity",
+    "Sleep vs Activity": "Data Insights",
+    "Sleep & Activity Relationship": "Data Insights",
+    "Data Quality": "System & Research",
+    "Model Evaluation": "System & Research",
+    "Methodology": "System & Research",
+    "UI Component Playground": "System & Research",
+}
+
+
 def render_page_header(
     title: str,
     subtitle: str = "",
@@ -34,16 +50,18 @@ def render_page_header(
     badges: Sequence[tuple[str, BadgeVariant, str | None]] = (),
     icon: str | None = None,
 ) -> None:
-    """Render a compact, high-signal global page header with inline provenance popover."""
-    resolved_icon = icon or PAGE_MATERIAL_ICONS.get(title, ":material/analytics:")
-    h_left, h_right = st.columns([3, 1], vertical_alignment="bottom")
+    """Render an AdminCN-style page header with breadcrumb trail, title, and provenance popover."""
+    section_name = PAGE_BREADCRUMB_SECTIONS.get(title, "Analytics")
+    st.caption(f"Sleep Insights  /  {section_name}  /  **{title}**")
+
+    h_left, h_right = st.columns([3.5, 1], vertical_alignment="bottom")
     with h_left:
-        st.title(f"{resolved_icon} {title}", anchor=False)
+        st.title(title, anchor=False)
         if subtitle:
             st.caption(subtitle)
     with h_right:
         if research_label:
-            with st.popover("Konteks penelitian", icon=":material/science:", width="stretch"):
+            with st.popover("Konteks penelitian", icon=":material/info:", width="stretch"):
                 st.markdown(f"**Ruang lingkup final**\n\n{research_label}")
 
     if badges:
