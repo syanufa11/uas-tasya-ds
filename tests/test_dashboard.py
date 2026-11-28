@@ -60,13 +60,15 @@ def test_research_dataset_loads_with_expected_schema_and_label() -> None:
 
 
 def test_theme_config_supports_dark_and_light_modes() -> None:
-    """Verify native Streamlit theme tokens are configured for both dark and light modes."""
+    """Verify native Streamlit AdminCN/shadcn theme tokens for both dark and light modes."""
     assert common.PALETTE["navy"] == "#0B1120"
     assert common.PALETTE["indigo"] == "#4338CA"
     assert common.PALETTE["cyan"] == "#0891B2"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
-    assert config["theme"]["light"]["backgroundColor"] == "#F8FAFC"
-    assert config["theme"]["dark"]["backgroundColor"] == "#0B1120"
+    assert config["theme"]["light"]["backgroundColor"] == "#FFFFFF"
+    assert config["theme"]["dark"]["backgroundColor"] == "#09090B"
+    assert config["theme"]["showWidgetBorder"] is True
+    assert config["theme"]["showSidebarBorder"] is True
 
 
 def test_tailwind_skill_structure_present() -> None:

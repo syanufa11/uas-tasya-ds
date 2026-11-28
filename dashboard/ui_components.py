@@ -30,6 +30,11 @@ MOTION_CSS = """
 :root {
   --si-motion-fast: 160ms;
   --si-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --si-radius-card: 0.75rem;
+  --si-radius-pill: 0.5rem;
+  --si-border-subtle: rgba(128, 128, 128, 0.18);
+  --si-surface-muted: rgba(128, 128, 128, 0.08);
+  --si-surface-hover: rgba(128, 128, 128, 0.13);
 }
 
 html {
@@ -41,8 +46,138 @@ html {
   overflow-x: clip;
 }
 
+/* Modern translucent top navbar with crisp hairline divider */
+[data-testid="stHeader"] {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--si-border-subtle);
+}
+
+/* AdminCN / shadcn-inspired Sidebar Navigation */
+[data-testid="stSidebarNav"] {
+  padding-top: 0.25rem;
+  padding-bottom: 0.5rem;
+}
+
+[data-testid="stSidebarNav"] ul {
+  gap: 0.15rem;
+}
+
+[data-testid="stSidebarNav"] [data-testid="stNavSectionHeader"] {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 0.65;
+  padding: 0.75rem 0.75rem 0.25rem;
+  margin-top: 0.25rem;
+}
+
+[data-testid="stSidebarNavLink"] {
+  border-radius: var(--si-radius-pill);
+  padding: 0.45rem 0.75rem;
+  margin: 0.1rem 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--si-motion-fast) var(--si-motion-ease),
+    border-color var(--si-motion-fast) var(--si-motion-ease),
+    color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
+}
+
+[data-testid="stSidebarNavLink"]:hover {
+  background-color: var(--si-surface-hover);
+}
+
+[data-testid="stSidebarNavLink"][aria-current="page"] {
+  font-weight: 600;
+  background-color: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.32);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Modern shadcn/ui-style Segmented Control (Tab Switcher) */
+[data-testid="stSegmentedControl"] [role="radiogroup"],
+[data-testid="stButtonGroup"] {
+  background-color: var(--si-surface-muted);
+  border: 1px solid var(--si-border-subtle);
+  border-radius: 0.625rem;
+  padding: 0.2rem;
+  gap: 0.2rem;
+}
+
+[data-testid="stSegmentedControl"] button,
+[data-testid="stButtonGroup"] button {
+  border-radius: 0.45rem !important;
+  border: 1px solid transparent !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  padding: 0.35rem 0.8rem !important;
+  transition:
+    background-color var(--si-motion-fast) var(--si-motion-ease),
+    color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
+}
+
+[data-testid="stSegmentedControl"] button:hover,
+[data-testid="stButtonGroup"] button:hover {
+  background-color: var(--si-surface-hover) !important;
+}
+
+[data-testid="stSegmentedControl"] button[aria-pressed="true"],
+[data-testid="stButtonGroup"] button[kind="segmented_controlActive"] {
+  background-color: var(--primary-color, #6366f1) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+}
+
+/* Modern shadcn/ui-style Native Tab Panels (st.tabs) */
+[data-baseweb="tab-list"] {
+  background-color: var(--si-surface-muted);
+  border: 1px solid var(--si-border-subtle);
+  border-radius: 0.625rem;
+  padding: 0.25rem;
+  gap: 0.25rem;
+  width: fit-content;
+}
+
+[data-baseweb="tab-highlight"] {
+  display: none !important;
+}
+
+[data-baseweb="tab-border"] {
+  display: none !important;
+}
+
+[data-baseweb="tab"] {
+  border-radius: 0.45rem !important;
+  padding: 0.4rem 0.95rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  border: none !important;
+  transition:
+    background-color var(--si-motion-fast) var(--si-motion-ease),
+    color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
+}
+
+[data-baseweb="tab"]:hover {
+  background-color: var(--si-surface-hover) !important;
+}
+
+[data-baseweb="tab"][aria-selected="true"] {
+  background-color: var(--primary-color, #6366f1) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+}
+
 /* Tabular numerals & refined micro-interactions for KPI cards */
 [data-testid="stMetric"] {
+  border-radius: var(--si-radius-card);
   transition:
     transform var(--si-motion-fast) var(--si-motion-ease),
     box-shadow var(--si-motion-fast) var(--si-motion-ease),
@@ -59,10 +194,9 @@ html {
   letter-spacing: -0.02em;
 }
 
-/* Smooth feedback on interactive controls and sidebar links */
+/* Smooth feedback on interactive controls */
 .stButton > button,
-.stDownloadButton > button,
-[data-testid="stSidebarNavLink"] {
+.stDownloadButton > button {
   transition:
     transform var(--si-motion-fast) var(--si-motion-ease),
     background-color var(--si-motion-fast) var(--si-motion-ease),
@@ -75,9 +209,13 @@ html {
   transform: scale(0.985);
 }
 
-/* Subtle active indicator polish for sidebar navigation */
-[data-testid="stSidebarNavLink"][aria-current="page"] {
-  font-weight: 600;
+/* Crisp focus-visible ring matching shadcn/ui */
+.stButton > button:focus-visible,
+.stDownloadButton > button:focus-visible,
+[data-testid="stSidebarNavLink"]:focus-visible,
+[data-baseweb="tab"]:focus-visible {
+  outline: 2px solid var(--primary-color, #6366f1);
+  outline-offset: 2px;
 }
 
 /* Accessible reduced-motion override */
@@ -89,7 +227,10 @@ html {
   [data-testid="stMetric"],
   .stButton > button,
   .stDownloadButton > button,
-  [data-testid="stSidebarNavLink"] {
+  [data-testid="stSidebarNavLink"],
+  [data-baseweb="tab"],
+  [data-testid="stSegmentedControl"] button,
+  [data-testid="stButtonGroup"] button {
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -173,9 +314,86 @@ def render_kpi_grid(
                 delta_color=kpi.delta_color,
                 help=kpi.help_text,
                 border=True,
+                height="stretch",
                 chart_data=list(kpi.chart_data) if kpi.chart_data is not None else None,
                 chart_type=kpi.chart_type,
             )
+
+
+@dataclass(frozen=True)
+class TrendItem:
+    """Structured trend comparison card specification (recent vs previous window)."""
+
+    label: str
+    current_value: str
+    delta_text: str
+    direction: Literal["up", "down", "flat"] = "flat"
+    context: str = ""
+    icon: str = ":material/trending_flat:"
+
+
+def render_trend_cards(items: Sequence[TrendItem], *, max_columns: int = 3) -> None:
+    """Render a responsive row of Trend Cards comparing recent vs prior periods."""
+    if not items:
+        return
+    badge_map: dict[str, tuple[BadgeColor, str]] = {
+        "up": ("green", ":material/trending_up:"),
+        "down": ("orange", ":material/trending_down:"),
+        "flat": ("gray", ":material/trending_flat:"),
+    }
+    cols = min(len(items), max_columns)
+    with st.grid(cols, min_column_width=220, gap="medium"):
+        for item in items:
+            color, trend_icon = badge_map.get(item.direction, ("gray", ":material/trending_flat:"))
+            with st.container(border=True, height="stretch"):
+                st.caption(f"{item.icon} {item.label}")
+                st.markdown(f"### {item.current_value}")
+                st.badge(item.delta_text, icon=trend_icon, color=color)
+                if item.context:
+                    st.caption(item.context)
+
+
+def render_summary_card(
+    title: str,
+    rows: Sequence[tuple[str, str]],
+    *,
+    icon: str = ":material/summarize:",
+    footnote: str = "",
+) -> None:
+    """Render a clean key-value statistical Summary Card with tabular alignment."""
+    with st.container(border=True):
+        st.markdown(f"**{icon} {title}**")
+        if rows:
+            summary_df = pd.DataFrame(rows, columns=["Metrik", "Nilai"])
+            st.dataframe(
+                summary_df,
+                hide_index=True,
+                width="stretch",
+                alt=f"Ringkasan statistik {title}",
+            )
+        if footnote:
+            st.caption(footnote)
+
+
+def render_info_card(
+    title: str,
+    items: Sequence[tuple[str, str]],
+    *,
+    status_badge: tuple[str, BadgeColor, str | None] | None = None,
+    icon: str = ":material/info:",
+) -> None:
+    """Render a compact Information Card for dataset metadata, period, and sync status."""
+    with st.container(border=True):
+        top_l, top_r = st.columns([3, 1], vertical_alignment="center")
+        with top_l:
+            st.markdown(f"**{icon} {title}**")
+        with top_r:
+            if status_badge:
+                st.badge(status_badge[0], color=status_badge[1], icon=status_badge[2])
+        if items:
+            with st.container(horizontal=True, gap="medium"):
+                for label, val in items:
+                    st.markdown(f"**{label}:** {val}")
 
 
 def render_section_header(title: str, description: str = "", *, icon: str | None = None) -> None:

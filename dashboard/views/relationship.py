@@ -18,7 +18,7 @@ from common import (
     section_header,
     setup,
 )
-from ui_components import KPIItem, render_callout, render_data_explorer
+from ui_components import KPIItem, render_callout, render_data_explorer, render_insight_panel
 
 
 def _correlations(
@@ -162,7 +162,9 @@ def render() -> None:
     if pearson_r is None:
         empty_state("Minimal 3 pasangan lengkap dengan variasi kedua variabel diperlukan.")
 
-    with st.container(border=True):
+    scatter_col, rel_insight_col = st.columns([8, 4], gap="medium")
+
+    with scatter_col, st.container(border=True):
         section_header(
             "Sebaran aktivitas dan durasi tidur",
             (
@@ -203,6 +205,37 @@ def render() -> None:
             figure,
             "Sebaran aktivitas fisik dan durasi tidur; tanpa interpretasi kausal",
             height=370,
+        )
+
+    with rel_insight_col:
+        rel_bullets = [
+            f"**Pasangan valid:** {n} hari memiliki catatan {label.lower()} dan durasi tidur.",
+            "**Korelasi linear (Pearson r):** "
+            + (
+                f"{pearson_r:.4f} ({_strength_label(pearson_r)})."
+                if pearson_r is not None
+                else "data tidak cukup."
+            ),
+            "**Korelasi peringkat (Spearman ρ):** "
+            + (
+                f"{spearman_rho:.4f} ({_strength_label(spearman_rho)})."
+                if spearman_rho is not None
+                else "data tidak cukup."
+            ),
+        ]
+        if len(quartiles) >= 2:
+            rel_bullets.append(
+                f"**Perbandingan kuartil:** selisih rata-rata tidur Q4 vs Q1 sebesar "
+                f"{q_diff_str}."
+            )
+        render_insight_panel(
+            "Interpretasi asosiasi eksploratif",
+            rel_bullets,
+            icon=":material/insights:",
+            footnote=(
+                "Asosiasi dihitung pada tanggal bangun yang sama dan tidak membuktikan "
+                "pengaruh sebab-akibat."
+            ),
         )
 
     c1, c2 = st.columns(2)

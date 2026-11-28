@@ -4439,3 +4439,35 @@ An audit of the previous Streamlit dashboard (`dashboard/app.py`, `dashboard/com
 ### 5. Data Integrity Preservation
 
 All analytical formulas, dataset filtering (`analysis_data()`), non-destructive preprocessing (missing sleep not imputed, 1.5×IQR outliers preserved), `N = 1` personal data scope, non-causal correlation framing, and `Modeling: BLOCKED` status remain 100% unchanged.
+
+
+---
+
+## Modern Dashboard UI Components & Analytics Redesign (AdminCN Reference)
+
+### Ringkasan Pembaruan Komponen
+
+Redesign komposisi konten, visualisasi data, dan komponen interaktif pada dashboard **Sleep Insights** dilakukan secara terstruktur dengan tetap mempertahankan seluruh pipeline data kanonik (`data_processed/samsung_health_merged.csv`), rumus statistik, preprocessing non-destruktif, serta batasan penelitian (*Descriptive Data Science & Exploratory Relationship Analysis*, `N = 1`, *Modeling: BLOCKED*).
+
+#### 1. Reusable Dashboard Cards (`dashboard/ui_components.py`)
+- **KPI Cards (`render_kpi_grid`, `KPIItem`):** Grid responsif berbasis `st.grid` + `st.metric(..., border=True, height="stretch")` dengan sparkline terintegrasi untuk durasi tidur, langkah harian, *active time*, dan cakupan observasi.
+- **Trend Cards (`render_trend_cards`, `TrendItem`):** Ringkasan perubahan metrik antar-jendela waktu (30 observasi terakhir vs 30 observasi sebelumnya pada filter aktif) dilengkapi indikator arah (`up`, `down`, `flat`) dan persentase perubahan aktual.
+- **Summary Cards (`render_summary_card`):** Kartu ringkasan statistik deskriptif (Mean, Median, SD, Q1–Q3, Min–Maks) berformat tabular rapi di samping grafik utama.
+- **Information Cards (`render_info_card`):** Kartu metadata dataset yang menampilkan periode aktif, jumlah hari tercatat, sumber data, waktu sinkronisasi terakhir, dan *status badge* pembaruan real-time.
+- **Insight Cards (`render_insight_panel`):** Panel temuan deskriptif yang dihasilkan langsung dari data terfilter aktual tanpa klaim sebab-akibat.
+
+#### 2. Peningkatan Visualisasi & Komposisi Halaman
+- **Dashboard Overview (`dashboard/views/overview.py`):**
+  - Komposisi berjenjang: 4 KPI Cards → Information Card → 3 Trend Cards → Grafik Tren Utama (asimetris 8:4 bersama Insight Card & Summary Card) → Grafik Pelengkap 2 kolom (Donut Chart komposisi kategori durasi tidur `< 6 jam`, `6–7 jam`, `7–8 jam`, `> 8 jam` + Bar Chart rata-rata langkah per hari Senin–Minggu) → *Expandable* tabel statistik deskriptif lengkap → *Data Explorer* dengan pencarian, pemilih kolom, dan unduh CSV.
+  - Kontrol interaktif baru: pemilih metrik tren (`Durasi Tidur`, `Langkah Harian`, `Active Time*`) dan agregasi periode (`Harian`, `Mingguan`, `Bulanan`).
+- **Activity Overview (`dashboard/views/activity.py`):**
+  - Penambahan agregasi periode (`Harian`, `Mingguan`, `Bulanan`) untuk grafik tren aktivitas (Bar Chart harian / Area Chart mingguan–bulanan).
+  - Penambahan Summary Card statistik sebaran dan dua grafik distribusi pelengkap: **Histogram** frekuensi aktivitas (dengan garis acuan Mean & Median) serta **Box Plot** variasi hari kerja vs akhir pekan.
+- **Sleep Overview & Patterns (`dashboard/views/patterns.py`):**
+  - Penempatan ringkasan statistik hari kerja vs akhir pekan dalam *expandable section* yang rapi, melengkapi Histogram, Bar Chart per hari, Scatter jadwal tidur–bangun, Box Plot, Line Chart variasi jadwal, Area Chart tren mingguan, dan Calendar Heatmap.
+- **Sleep vs Activity (`dashboard/views/relationship.py`):**
+  - Komposisi asimetris 8:4 yang menempatkan Scatter Plot eksploratif berdampingan dengan Insight Card interpretasi Pearson `r`, Spearman `ρ`, dan selisih kuartil Q4 vs Q1 secara non-kausal.
+
+#### 3. Hasil Validasi
+- Pemeriksaan gaya kode (`ruff check dashboard/`): **lulus (0 error)**.
+- Pengujian otomatis (`pytest tests/test_dashboard.py tests/test_dashboard_analytics.py -q`): seluruh pengujian halaman, filter bersama, konsistensi tema terang/gelap, dan *empty/error states* **lulus**.

@@ -225,13 +225,17 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
             height=280,
         )
 
-    section_header("Ringkasan statistik hari kerja vs akhir pekan", icon=":material/analytics:")
-    st.dataframe(
-        summarize_weekday_vs_weekend(sleep_df),
-        width="stretch",
-        hide_index=True,
-        alt="Tabel ringkasan statistik tidur hari kerja dibandingkan akhir pekan",
-    )
+    with st.expander(
+        "Ringkasan statistik hari kerja vs akhir pekan",
+        icon=":material/analytics:",
+        expanded=True,
+    ):
+        st.dataframe(
+            summarize_weekday_vs_weekend(sleep_df),
+            width="stretch",
+            hide_index=True,
+            alt="Tabel ringkasan statistik tidur hari kerja dibandingkan akhir pekan",
+        )
 
     render_callout(
         "Observasi dengan nilai tidur hilang **tidak diimputasi menjadi nol**. "

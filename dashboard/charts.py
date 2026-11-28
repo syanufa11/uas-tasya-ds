@@ -5,8 +5,8 @@ from __future__ import annotations
 import altair as alt
 import streamlit as st
 
-CHART_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
-GRID_COLOR = "rgba(148, 163, 184, 0.16)"
+CHART_FONT = "Inter, system-ui, -apple-system, sans-serif"
+GRID_COLOR = "rgba(113, 113, 122, 0.16)"
 
 
 def show_chart(figure, label: str, *, height: int = 350) -> None:

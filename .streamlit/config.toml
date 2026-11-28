@@ -1,46 +1,82 @@
+# AdminCN / shadcn/ui-inspired dual light/dark theme for Sleep Insights
+
 [theme]
-font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-headingFont = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-codeFont = "Fira Code:https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap"
-baseRadius = "0.75rem"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+headingFontSizes = ["30px", "24px", "20px", "16px", "14px", "13px"]
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 700
+baseRadius = "0.5rem"
+buttonRadius = "0.375rem"
 showWidgetBorder = true
 showSidebarBorder = true
-paddingTop = "1.75rem"
+paddingTop = "1.5rem"
 paddingBottom = "2.5rem"
+linkUnderline = false
 
 [theme.light]
-primaryColor = "#4338CA"
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
-linkColor = "#4338CA"
-chartCategoricalColors = ["#4338CA", "#0891B2", "#059669", "#D97706", "#E11D48", "#7C3AED"]
+primaryColor = "#18181B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FAFAFA"
+codeBackgroundColor = "#F4F4F5"
+textColor = "#09090B"
+borderColor = "#E4E4E7"
+linkColor = "#18181B"
+codeTextColor = "#18181B"
+grayColor = "#71717A"
+blueColor = "#2563EB"
+greenColor = "#16A34A"
+redColor = "#DC2626"
+yellowColor = "#CA8A04"
+orangeColor = "#EA580C"
+violetColor = "#7C3AED"
+chartCategoricalColors = ["#4F46E5", "#0891B2", "#16A34A", "#D97706", "#E11D48", "#7C3AED"]
+dataframeBorderColor = "#E4E4E7"
+dataframeHeaderBackgroundColor = "#FAFAFA"
+dataframeHeaderTextColor = "#52525B"
 
 [theme.light.sidebar]
-backgroundColor = "#F1F5F9"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
-primaryColor = "#4338CA"
-linkColor = "#4338CA"
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F4F4F5"
+codeBackgroundColor = "#E4E4E7"
+textColor = "#09090B"
+borderColor = "#E4E4E7"
+primaryColor = "#18181B"
+linkColor = "#18181B"
 
 [theme.dark]
-primaryColor = "#818CF8"
-backgroundColor = "#0B1120"
-secondaryBackgroundColor = "#131C31"
-textColor = "#F8FAFC"
-borderColor = "#1E293B"
-linkColor = "#A5B4FC"
+primaryColor = "#6366F1"
+backgroundColor = "#09090B"
+secondaryBackgroundColor = "#18181B"
+codeBackgroundColor = "#27272A"
+textColor = "#FAFAFA"
+borderColor = "#27272A"
+linkColor = "#E4E4E7"
+codeTextColor = "#E4E4E7"
+grayColor = "#A1A1AA"
+blueColor = "#60A5FA"
+greenColor = "#4ADE80"
+redColor = "#F87171"
+yellowColor = "#FACC15"
+orangeColor = "#FB923C"
+violetColor = "#A78BFA"
 chartCategoricalColors = ["#818CF8", "#22D3EE", "#34D399", "#FBBF24", "#FB7185", "#A78BFA"]
+dataframeBorderColor = "#27272A"
+dataframeHeaderBackgroundColor = "#18181B"
+dataframeHeaderTextColor = "#A1A1AA"
 
 [theme.dark.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#192338"
-textColor = "#F8FAFC"
-borderColor = "#1E293B"
-primaryColor = "#818CF8"
-linkColor = "#A5B4FC"
+backgroundColor = "#09090B"
+secondaryBackgroundColor = "#18181B"
+codeBackgroundColor = "#27272A"
+textColor = "#FAFAFA"
+borderColor = "#27272A"
+primaryColor = "#6366F1"
+linkColor = "#E4E4E7"
 
 [browser]
 gatherUsageStats = false
