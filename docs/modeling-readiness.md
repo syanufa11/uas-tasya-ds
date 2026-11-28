@@ -160,7 +160,7 @@ evaluasi kronologis benar-benar dijalankan.
 
 ## Artefak
 
-- `notebooks/16_samsung_health_modeling.ipynb`: notebook diagnostik lokal/Colab.
+- `notebooks/samsung_health_modeling.ipynb`: notebook diagnostik lokal/Colab.
 - `src/modeling/`: audit, EDA privat, pengunci pelatihan, spesifikasi Pipeline
   Dummy median, Linear Regression dan Random Forest yang belum fit.
 - `reports/model_evaluation.md`: laporan aktual privat, diabaikan Git.

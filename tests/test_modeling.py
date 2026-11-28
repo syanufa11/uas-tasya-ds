@@ -97,7 +97,7 @@ def test_public_notebook_has_unique_cells_and_no_outputs():
     import nbformat
 
     root = Path(__file__).resolve().parents[1]
-    notebook = nbformat.read(root / "notebooks/16_samsung_health_modeling.ipynb", as_version=4)
+    notebook = nbformat.read(root / "notebooks/samsung_health_modeling.ipynb", as_version=4)
     nbformat.validate(notebook)
     assert len({cell.id for cell in notebook.cells}) == len(notebook.cells)
     for cell in notebook.cells:

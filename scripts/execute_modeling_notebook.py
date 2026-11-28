@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     """Validate a public notebook and save executed outputs only under artifacts/."""
-    path = ROOT / "notebooks/16_samsung_health_modeling.ipynb"
+    path = ROOT / "notebooks/samsung_health_modeling.ipynb"
     notebook = nbformat.read(path, as_version=4)
     nbformat.validate(notebook)
     for cell in notebook.cells:
@@ -40,7 +40,7 @@ def main() -> None:
     client.create_kernel_manager()
     client.km.kernel_spec_manager = KernelSpecManager(kernel_dirs=[str(kernel.parent)])
     client.execute()
-    nbformat.write(notebook, output / "16_samsung_health_modeling.executed.ipynb")
+    nbformat.write(notebook, output / "samsung_health_modeling.executed.ipynb")
     print("Notebook executed locally; private output saved under ignored artifacts/.")
 
 
