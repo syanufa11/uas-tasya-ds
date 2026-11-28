@@ -172,10 +172,71 @@ def render_realtime_watcher() -> None:
     _poll_sources()
 
 
+def _active_filter_count() -> int:
+    """Count how many non-default analysis filters are currently active."""
+    count = 0
+    if (st.session_state.get("period_preset") or "Periode Utama") != "Periode Utama":
+        count += 1
+    if (st.session_state.get("day_type") or "Semua") != "Semua":
+        count += 1
+    if (st.session_state.get("sleep_availability") or "Semua") != "Semua":
+        count += 1
+    return count
+
+
+def render_analysis_filter_popover() -> None:
+    """Render the analysis filter controls inside a compact page-toolbar popover."""
+    min_date, max_date = _dataset_date_bounds()
+    if "analysis_period" not in st.session_state:
+        st.session_state["analysis_period"] = (
+            MAIN_PERIOD_START,
+            max(MAIN_PERIOD_END, max_date),
+        )
+
+    active_count = _active_filter_count()
+    label = f"Filter analisis ({active_count})" if active_count > 0 else "Filter analisis"
+    with st.popover(label, icon=":material/tune:", use_container_width=True):
+        render_filter_control(
+            "Cakupan periode",
+            options=["Periode Utama", "Seluruh Dataset"],
+            default="Periode Utama",
+            key="period_preset",
+            on_change=_sync_period_preset,
+            help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
+            "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
+        )
+        st.date_input(
+            "Rentang tanggal",
+            min_value=min_date,
+            max_value=max_date,
+            key="analysis_period",
+        )
+        render_filter_control(
+            "Jenis hari",
+            options=["Semua", "Hari kerja", "Akhir pekan"],
+            default="Semua",
+            key="day_type",
+        )
+        render_filter_control(
+            "Ketersediaan data tidur",
+            options=["Semua", "Ada tidur", "Tanpa tidur"],
+            default="Semua",
+            key="sleep_availability",
+            help_text=(
+                "Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi)."
+            ),
+        )
+        render_clear_filter_button(
+            key="reset_filters_btn",
+            label="Reset filter",
+            on_click=_reset_filters,
+        )
+
+
 def sidebar_controls() -> None:
     """Compact AdminCN-style sidebar footer controls that persist across all pages."""
     sync_realtime_data_state(force=False)
-    min_date, max_date = _dataset_date_bounds()
+    _, max_date = _dataset_date_bounds()
 
     if "analysis_period" not in st.session_state:
         st.session_state["analysis_period"] = (
@@ -184,43 +245,6 @@ def sidebar_controls() -> None:
         )
 
     with st.sidebar:
-        with render_expandable_panel("Filter analisis", icon=":material/tune:", expanded=False):
-            render_filter_control(
-                "Cakupan periode",
-                options=["Periode Utama", "Seluruh Dataset"],
-                default="Periode Utama",
-                key="period_preset",
-                on_change=_sync_period_preset,
-                help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
-                "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
-            )
-            st.date_input(
-                "Rentang tanggal",
-                min_value=min_date,
-                max_value=max_date,
-                key="analysis_period",
-            )
-            render_filter_control(
-                "Jenis hari",
-                options=["Semua", "Hari kerja", "Akhir pekan"],
-                default="Semua",
-                key="day_type",
-            )
-            render_filter_control(
-                "Ketersediaan data tidur",
-                options=["Semua", "Ada tidur", "Tanpa tidur"],
-                default="Semua",
-                key="sleep_availability",
-                help_text=(
-                    "Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi)."
-                ),
-            )
-            render_clear_filter_button(
-                key="reset_filters_btn",
-                label="Reset filter",
-                on_click=_reset_filters,
-            )
-
         with render_expandable_panel(
             "Pengaturan & sync", icon=":material/settings:", expanded=False
         ):
@@ -342,6 +366,10 @@ def analysis_data() -> pd.DataFrame:
     """Load and filter the canonical research dataset for every analytic page."""
     try:
         frame = load_research_dataset()
+        col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
+        with col_filter:
+            render_analysis_filter_popover()
+
         period = st.session_state.get("analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END))
         if not isinstance(period, (tuple, list)) or len(period) != 2:
             st.info("Lengkapi tanggal awal dan akhir periode.", icon=":material/calendar_today:")
@@ -367,13 +395,14 @@ def analysis_data() -> pd.DataFrame:
         result = frame.loc[mask].copy()
         sleep_n = int(result["sleep_duration_minutes"].notna().sum())
         act_n = int(result["step_count"].notna().sum())
-        render_data_period_indicator(
-            f"{start:%d %b %Y}",
-            f"{end:%d %b %Y}",
-            total_days=len(result),
-            sleep_n=sleep_n,
-            activity_n=act_n,
-        )
+        with col_info:
+            render_data_period_indicator(
+                f"{start:%d %b %Y}",
+                f"{end:%d %b %Y}",
+                total_days=len(result),
+                sleep_n=sleep_n,
+                activity_n=act_n,
+            )
         return result
     except (ValueError, KeyError, TypeError, OSError) as exc:
         render_error_state(f"Dataset penelitian gagal dimuat: {exc}")

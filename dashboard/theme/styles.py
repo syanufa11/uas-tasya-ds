@@ -235,7 +235,7 @@ span[data-baseweb="tag"] *,
   fill: {tab_active_text} !important;
 }}
 
-/* AdminCN / shadcn/ui-style Soft Rounded Badges (borderless soft fill, 6px radius) */
+/* AdminCN / shadcn/ui-style Soft Rounded Badges (tinted fill + subtle matching ring, 6px radius) */
 [data-testid="stBadge"],
 span[class*="stBadge"],
 [data-testid="stMarkdownContainer"] .is-badge {{
@@ -244,6 +244,7 @@ span[class*="stBadge"],
   gap: 0.3rem;
   border-radius: 0.375rem !important;
   border: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
   padding: 0.2rem 0.55rem;
   font-family: var(--si-font-sans);
   font-size: var(--si-font-xs);
@@ -252,15 +253,17 @@ span[class*="stBadge"],
   letter-spacing: 0.005em;
   white-space: nowrap;
   transition:
-    background-color var(--si-motion-fast) var(--si-motion-ease);
+    background-color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 /* Larger, crisp AdminCN-style sidebar brand logo */
 [data-testid="stSidebarHeader"] {{
   height: auto !important;
-  min-height: 4rem !important;
+  min-height: 3.5rem !important;
   padding-top: 0.75rem !important;
-  padding-bottom: 0.5rem !important;
+  padding-bottom: 0.25rem !important;
+  margin-bottom: 0 !important;
 }}
 
 [data-testid="stSidebarHeader"] img,
@@ -273,8 +276,12 @@ img[data-testid="stLogo"] {{
 
 /* AdminCN Sidebar Navigation (neutral monochrome accent, crisp alignment) */
 [data-testid="stSidebarNav"] {{
-  padding-top: 0.25rem;
+  padding-top: 0 !important;
   padding-bottom: 0.5rem;
+}}
+
+[data-testid="stSidebarNavItems"] {{
+  padding-top: 0.25rem !important;
 }}
 
 [data-testid="stSidebarNav"] ul {{
@@ -289,6 +296,12 @@ img[data-testid="stLogo"] {{
   opacity: 0.6;
   padding: 0.75rem 0.75rem 0.25rem;
   margin-top: 0.25rem;
+}}
+
+[data-testid="stSidebarNav"] ul > header:first-child [data-testid="stNavSectionHeader"],
+[data-testid="stSidebarNav"] [data-testid="stNavSectionHeader"]:first-of-type {{
+  padding-top: 0.25rem !important;
+  margin-top: 0 !important;
 }}
 
 [data-testid="stSidebarNavLink"] {{

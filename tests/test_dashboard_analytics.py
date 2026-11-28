@@ -54,9 +54,10 @@ def test_all_pages_and_shared_filters(page):
     )
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
-    at.segmented_control(key="period_preset").set_value("Seluruh Dataset").run()
-    at.segmented_control(key="day_type").set_value("Akhir pekan").run()
-    assert not at.exception
+    if page != "methodology":
+        at.segmented_control(key="period_preset").set_value("Seluruh Dataset").run()
+        at.segmented_control(key="day_type").set_value("Akhir pekan").run()
+        assert not at.exception
     if page == "sleep":
         at.segmented_control(key="sleep_section").set_value("Konsistensi").run()
         assert not at.exception
