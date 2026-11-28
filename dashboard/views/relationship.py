@@ -15,7 +15,7 @@ def _correlations(
     if len(paired) < 3 or (paired.nunique() < 2).any():
         return len(paired), None, None
     pearson_r = float(paired[x_col].corr(paired[y_col], method="pearson"))
-    spearman_rho = float(paired[x_col].corr(paired[y_col], method="spearman"))
+    spearman_rho = float(paired[x_col].rank().corr(paired[y_col].rank(), method="pearson"))
     return len(paired), pearson_r, spearman_rho
 
 

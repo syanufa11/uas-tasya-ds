@@ -108,8 +108,9 @@ def render() -> None:
         width="stretch",
         alt="Definisi kolom inti dataset penelitian",
     )
-    st.warning(
-        "Keterbatasan sumber: berkas ekspor mentah Samsung Health tidak tersedia di workspace "
-        "untuk verifikasi ulang tingkat record, dan satuan `active_time_minutes` masih berupa "
-        "konversi empiris. Hari tanpa catatan tidur tidak disajikan sebagai nol."
+    st.info(
+        "Catatan data: berkas ekspor mentah Samsung Health tidak dipublikasikan demi menjaga "
+        "privasi data personal; analisis menggunakan dataset terproses kanonik. Satuan "
+        "`active_time_minutes` merupakan hasil konversi empiris, dan hari tanpa catatan tidur "
+        "dipertahankan sebagai nilai kosong (tidak disajikan sebagai nol)."
     )

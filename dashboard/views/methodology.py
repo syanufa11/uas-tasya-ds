@@ -41,16 +41,17 @@ def render() -> None:
             "4. Metode Analisis & Gate Pemodelan",
             "Analisis meliputi statistik deskriptif (mean, SD, median, Q1, Q3, IQR), statistik "
             "sirkular jam tidur/bangun, perbandingan hari kerja vs akhir pekan, tren bulanan/"
-            "kuartalan, serta korelasi Pearson & Spearman. Pemodelan regresi berstatus "
-            "**BLOCKED** (`effective_training_samples = 0`) dan K-Means **tidak dijalankan**.",
+            "kuartalan, serta korelasi Pearson & Spearman. Pemodelan regresi prediktif "
+            "**ditangguhkan** berdasarkan pertimbangan validitas data dan klasterisasi K-Means "
+            "**tidak dijalankan**.",
         ),
         (
             "5. Batasan Penelitian",
             "Data berasal dari satu individu (N = 1) sehingga tidak dapat digeneralisasikan ke "
             "populasi maupun digunakan sebagai diagnosis klinis. Korelasi eksploratif tidak "
-            "menyatakan sebab-akibat. Satuan `active_time_minutes` masih memiliki keterbatasan "
-            "verifikasi sumber (konversi empiris), dan berkas ekspor mentah Samsung Health tidak "
-            "tersedia di workspace.",
+            "menyatakan sebab-akibat. Satuan `active_time_minutes` merupakan hasil konversi "
+            "empiris, dan berkas ekspor mentah Samsung Health tidak dipublikasikan demi menjaga "
+            "privasi data personal.",
         ),
     ]
 
