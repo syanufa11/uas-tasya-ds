@@ -7,11 +7,15 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from icons import data_uri  # noqa: E402
+BRAND_DIR = Path(__file__).parent / "assets" / "brand"
+FAVICON_PATH = BRAND_DIR / "favicon.svg"
+LOGO_MARK_PATH = BRAND_DIR / "logo_mark.svg"
+LOGO_LIGHT_PATH = BRAND_DIR / "logo_full_light.svg"
+LOGO_DARK_PATH = BRAND_DIR / "logo_full_dark.svg"
 
 st.set_page_config(
-    page_title="Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health",
-    page_icon=data_uri("moon", favicon=True),
+    page_title="Sleep Insights — Samsung Health Analytics",
+    page_icon=str(FAVICON_PATH) if FAVICON_PATH.is_file() else ":material/bedtime:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -28,35 +32,50 @@ from views import (  # noqa: E402
     sleep,
 )
 
+
+def _configure_brand_logo() -> None:
+    """Render theme-aware Sleep Insights brand logo in the sidebar header."""
+    theme_type = getattr(getattr(st.context, "theme", None), "type", "dark")
+    full_logo = LOGO_LIGHT_PATH if theme_type == "light" else LOGO_DARK_PATH
+    if full_logo.is_file() and LOGO_MARK_PATH.is_file():
+        st.logo(str(full_logo), icon_image=str(LOGO_MARK_PATH), size="large")
+
+
 nav_sections = {
-    "Analisis utama": [
+    "Overview": [
         st.Page(
             overview.render,
-            title="Overview",
+            title="Dashboard",
             icon=":material/dashboard:",
             url_path="overview",
             default=True,
         ),
+    ],
+    "Sleep Analytics": [
         st.Page(
             sleep.render,
-            title="Sleep Analytics",
+            title="Sleep Overview & Patterns",
             icon=":material/bedtime:",
             url_path="sleep",
         ),
+    ],
+    "Physical Activity": [
         st.Page(
             activity.render,
-            title="Physical Activity",
+            title="Activity Overview",
             icon=":material/directions_walk:",
             url_path="activity",
         ),
+    ],
+    "Data Insights": [
         st.Page(
             relationship.render,
-            title="Sleep & Activity Relationship",
+            title="Sleep vs Activity",
             icon=":material/monitoring:",
             url_path="relationship",
         ),
     ],
-    "Kualitas & metodologi": [
+    "System & Research": [
         st.Page(
             quality.render,
             title="Data Quality",
@@ -78,6 +97,7 @@ nav_sections = {
     ],
 }
 
+_configure_brand_logo()
 selected = st.navigation(nav_sections, position="sidebar")
 inject_motion_styles()
 sidebar_controls()

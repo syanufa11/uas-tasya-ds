@@ -1,6 +1,5 @@
-"""Overview page: KPI summary with sparklines, sleep duration trend, and data explorer."""
+"""Overview page: KPI summary with sparklines, asymmetric trend + insight layout, and explorer."""
 
-import pandas as pd
 import plotly.express as px
 import streamlit as st
 from charts import show_chart
@@ -12,15 +11,15 @@ from common import (
     section_header,
     setup,
 )
-from ui_components import KPIItem, render_data_explorer
+from ui_components import KPIItem, render_data_explorer, render_insight_panel
 
 from src.samsung_health.metrics import compute_sleep_overview_kpis
 
 
 def render() -> None:
-    """Render the Overview page with validated research KPIs and trends."""
+    """Render the Overview page with validated research KPIs, trends, and grounded insights."""
     setup(
-        "Overview",
+        "Dashboard",
         "Ringkasan KPI tidur & aktivitas, tren durasi harian, dan cakupan periode data penelitian.",
     )
     df = analysis_data()
@@ -36,6 +35,7 @@ def render() -> None:
     median_min = float(sleep_df["sleep_duration_minutes"].median()) if not sleep_df.empty else 0.0
     mean_steps = float(df["step_count"].mean())
     mean_active = float(df["active_time_minutes"].mean())
+    coverage_pct = (len(sleep_df) / len(df) * 100.0) if len(df) else 0.0
 
     sleep_spark = (
         sleep_df["sleep_duration_minutes"].tail(30).tolist() if not sleep_df.empty else None
@@ -47,50 +47,49 @@ def render() -> None:
         [
             KPIItem(
                 label="Rata-rata durasi tidur",
-                value=f"{mean_min:.2f} mnt" if not sleep_df.empty else "—",
-                caption=f"{kpis['avg_duration_h']:.2f} jam (n={len(sleep_df)})",
+                value=f"{mean_min:.1f} mnt" if not sleep_df.empty else "—",
+                caption=f"{kpis['avg_duration_h']:.2f} jam · median {median_min:.0f} mnt",
                 chart_data=sleep_spark,
                 chart_type="area",
                 help_text="Rata-rata durasi tidur utama pada hari dengan catatan tidur valid.",
             ),
             KPIItem(
-                label="Median durasi tidur",
-                value=f"{median_min:.1f} mnt" if not sleep_df.empty else "—",
-                caption=f"{kpis['median_duration_h']:.2f} jam",
-                help_text="Nilai tengah durasi tidur yang lebih tahan terhadap nilai ekstrem.",
-            ),
-            KPIItem(
                 label="Rata-rata langkah",
-                value=f"{mean_steps:,.2f}",
+                value=f"{mean_steps:,.0f}",
                 caption=f"langkah/hari (n={int(df['step_count'].notna().sum())})",
                 chart_data=steps_spark or None,
                 chart_type="bar",
+                help_text="Rata-rata jumlah langkah harian pada periode filter aktif.",
             ),
             KPIItem(
                 label="Rata-rata active time",
-                value=f"{mean_active:.2f} mnt",
+                value=f"{mean_active:.1f} mnt",
                 caption="konversi empiris*",
                 chart_data=active_spark or None,
                 chart_type="line",
+                help_text="Rata-rata waktu aktif harian (hasil konversi empiris).",
             ),
             KPIItem(
-                label="Cakupan observasi",
-                value=f"{len(sleep_df)} / {len(df)}",
-                caption=f"tidur valid / hari kalender ({missing_sleep} hilang)",
+                label="Cakupan observasi tidur",
+                value=f"{coverage_pct:.1f}%",
+                caption=f"{len(sleep_df)} / {len(df)} hari ({missing_sleep} hilang)",
+                help_text="Proporsi hari kalender dengan catatan tidur valid (tanpa imputasi).",
             ),
         ]
     )
 
-    section_header(
-        "Tren durasi tidur harian",
-        "Durasi tidur harian (menit) dan rata-rata bergerak 7 hari. "
-        "Hari tanpa catatan tidur ditampilkan sebagai celah (tidak diimputasi menjadi nol).",
-        icon=":material/show_chart:",
-    )
-    trend_df = df[["date", "sleep_duration_minutes"]].copy()
-    trend_df["rolling_7d"] = trend_df["sleep_duration_minutes"].rolling(7, min_periods=1).mean()
+    main_col, side_col = st.columns([8, 4], gap="medium")
 
-    with st.container(border=True):
+    with main_col, st.container(border=True):
+        section_header(
+            "Tren durasi tidur harian",
+            "Durasi tidur harian (menit) dan rata-rata bergerak 7 hari. "
+            "Hari tanpa catatan tidur ditampilkan sebagai celah (tidak diimputasi).",
+            icon=":material/show_chart:",
+        )
+        trend_df = df[["date", "sleep_duration_minutes"]].copy()
+        trend_df["rolling_7d"] = trend_df["sleep_duration_minutes"].rolling(7, min_periods=1).mean()
+
         figure = px.line(
             trend_df,
             x="date",
@@ -108,46 +107,44 @@ def render() -> None:
                     "sleep_duration_minutes": "Durasi harian (menit)",
                     "rolling_7d": "Rata-rata bergerak 7 hari",
                 }[trace.name],
-                line=dict(width=2.4 if trace.name == "rolling_7d" else 1.4),
+                line=dict(width=2.5 if trace.name == "rolling_7d" else 1.4),
             )
         )
-        show_chart(figure, "Tren durasi tidur harian dan rata-rata bergerak 7 hari")
+        show_chart(figure, "Tren durasi tidur harian dan rata-rata bergerak 7 hari", height=360)
 
-    section_header(
-        "Ringkasan periode data",
-        "Metadata periode dan komposisi observasi aktual pada filter aktif.",
-        icon=":material/fact_check:",
-    )
-    weekday_days = int((~df["is_weekend"]).sum())
-    weekend_days = int(df["is_weekend"].sum())
-    period_table = pd.DataFrame(
-        [
-            {"Parameter": "Periode Mulai", "Nilai": df["date"].min().strftime("%Y-%m-%d")},
-            {"Parameter": "Periode Selesai", "Nilai": df["date"].max().strftime("%Y-%m-%d")},
-            {"Parameter": "Total Hari Kalender", "Nilai": f"{len(df)} hari"},
-            {"Parameter": "Observasi Durasi Tidur Valid", "Nilai": f"{len(sleep_df)} malam"},
-            {
-                "Parameter": "Nilai Tidur Hilang (Tidak Diimputasi)",
-                "Nilai": f"{missing_sleep} hari",
-            },
-            {
-                "Parameter": "Observasi Aktivitas Valid",
-                "Nilai": f"{int(df['step_count'].notna().sum())} hari",
-            },
-            {"Parameter": "Hari Kerja (Sen–Jum)", "Nilai": f"{weekday_days} hari"},
-            {"Parameter": "Akhir Pekan (Sab–Min)", "Nilai": f"{weekend_days} hari"},
-            {
-                "Parameter": "Sumber Data Kanonik",
-                "Nilai": "data_processed/samsung_health_merged.csv",
-            },
+    with side_col:
+        weekday_days = int((~df["is_weekend"]).sum())
+        weekend_days = int(df["is_weekend"].sum())
+        wk_sleep = sleep_df.loc[~sleep_df["is_weekend"], "sleep_duration_minutes"]
+        we_sleep = sleep_df.loc[sleep_df["is_weekend"], "sleep_duration_minutes"]
+
+        insights = [
+            f"**Cakupan periode:** {df['date'].min():%d %b %Y} – {df['date'].max():%d %b %Y} "
+            f"({len(df)} hari: {weekday_days} kerja, {weekend_days} akhir pekan).",
+            f"**Kelengkapan tidur:** {len(sleep_df)} malam valid ({coverage_pct:.1f}%); "
+            f"{missing_sleep} hari hilang dipertahankan apa adanya.",
         ]
-    )
-    st.dataframe(
-        period_table,
-        width="stretch",
-        hide_index=True,
-        alt="Ringkasan metadata periode dan komposisi observasi aktif",
-    )
+        if not wk_sleep.empty and not we_sleep.empty:
+            diff_we = float(we_sleep.mean() - wk_sleep.mean())
+            insights.append(
+                f"**Pola akhir pekan vs kerja:** rata-rata tidur akhir pekan "
+                f"{we_sleep.mean():.1f} mnt vs hari kerja {wk_sleep.mean():.1f} mnt "
+                f"({diff_we:+.1f} mnt)."
+            )
+        insights.append(
+            f"**Aktivitas harian:** rata-rata {mean_steps:,.0f} langkah dan "
+            f"{mean_active:.1f} mnt waktu aktif*."
+        )
+
+        render_insight_panel(
+            "Ringkasan & pola teramati",
+            insights,
+            icon=":material/insights:",
+            footnote=(
+                "Temuan bersifat deskriptif pada data personal N = 1 dan tidak "
+                "mengimplikasikan hubungan sebab-akibat."
+            ),
+        )
 
     render_data_explorer(
         df,

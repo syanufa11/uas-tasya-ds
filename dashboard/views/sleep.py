@@ -30,7 +30,7 @@ def _format_decimal_hour(hour: float) -> str:
 def render() -> None:
     """Render unified Sleep Analytics page with hero KPIs and section switcher."""
     setup(
-        "Sleep Analytics",
+        "Sleep Overview & Patterns",
         "Analisis komprehensif pola durasi tidur, jadwal tidur–bangun, "
         "dan konsistensi ritme tidur harian.",
     )

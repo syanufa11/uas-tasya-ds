@@ -1,4 +1,4 @@
-"""Reusable UI components and design-system primitives for the Samsung Health dashboard."""
+"""Reusable UI components and design-system primitives for Sleep Insights."""
 
 from __future__ import annotations
 
@@ -12,9 +12,13 @@ import streamlit as st
 BadgeColor = Literal["blue", "green", "orange", "red", "violet", "gray", "primary"]
 
 PAGE_MATERIAL_ICONS: dict[str, str] = {
+    "Dashboard": ":material/dashboard:",
     "Overview": ":material/dashboard:",
+    "Sleep Overview & Patterns": ":material/bedtime:",
     "Sleep Analytics": ":material/bedtime:",
+    "Activity Overview": ":material/directions_walk:",
     "Physical Activity": ":material/directions_walk:",
+    "Sleep vs Activity": ":material/monitoring:",
     "Sleep & Activity Relationship": ":material/monitoring:",
     "Data Quality": ":material/verified_user:",
     "Model Evaluation": ":material/science:",
@@ -24,37 +28,46 @@ PAGE_MATERIAL_ICONS: dict[str, str] = {
 MOTION_CSS = """
 <style>
 :root {
-  --motion-fast: 150ms;
-  --motion-base: 220ms;
-  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --si-motion-fast: 160ms;
+  --si-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Subtle micro-interactions on native Streamlit metric cards */
+/* Prevent accidental horizontal overflow across responsive viewports */
+.stApp {
+  overflow-x: clip;
+}
+
+/* Tabular numerals & refined micro-interactions for KPI cards */
 [data-testid="stMetric"] {
   transition:
-    transform var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease);
+    transform var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease),
+    border-color var(--si-motion-fast) var(--si-motion-ease);
 }
 
 [data-testid="stMetric"]:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.25);
 }
 
-/* Smooth feedback on interactive buttons and sidebar links */
+[data-testid="stMetricValue"] {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Smooth feedback on interactive controls and sidebar links */
 .stButton > button,
 .stDownloadButton > button,
 [data-testid="stSidebarNavLink"] {
   transition:
-    transform var(--motion-fast) var(--motion-ease),
-    background-color var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast) var(--motion-ease);
+    transform var(--si-motion-fast) var(--si-motion-ease),
+    background-color var(--si-motion-fast) var(--si-motion-ease),
+    border-color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
 }
 
 .stButton > button:active,
@@ -62,20 +75,9 @@ html {
   transform: scale(0.985);
 }
 
-/* Gentle entrance for main view content */
-@keyframes shFadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-[data-testid="stMainBlockContainer"] {
-  animation: shFadeInUp var(--motion-base) var(--motion-ease) both;
+/* Subtle active indicator polish for sidebar navigation */
+[data-testid="stSidebarNavLink"][aria-current="page"] {
+  font-weight: 600;
 }
 
 /* Accessible reduced-motion override */
@@ -87,8 +89,7 @@ html {
   [data-testid="stMetric"],
   .stButton > button,
   .stDownloadButton > button,
-  [data-testid="stSidebarNavLink"],
-  [data-testid="stMainBlockContainer"] {
+  [data-testid="stSidebarNavLink"] {
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -124,32 +125,31 @@ def render_page_header(
     research_label: str = "",
     badges: Sequence[tuple[str, BadgeColor, str | None]] = (),
 ) -> None:
-    """Render a consistent, accessible page header with status badges."""
-    st.caption("SAMSUNG HEALTH · UAS DATA SCIENCE RESEARCH DASHBOARD")
+    """Render a compact, high-signal page header with inline provenance popover."""
     icon = PAGE_MATERIAL_ICONS.get(title, ":material/analytics:")
-    st.title(f"{icon} {title}", anchor=False)
-    if subtitle:
-        st.caption(subtitle)
+    h_left, h_right = st.columns([3, 1], vertical_alignment="bottom")
+    with h_left:
+        st.title(f"{icon} {title}", anchor=False)
+        if subtitle:
+            st.caption(subtitle)
+    with h_right:
+        if research_label:
+            with st.popover("Konteks penelitian", icon=":material/science:", width="stretch"):
+                st.markdown(f"**Ruang lingkup final**\n\n{research_label}")
 
     if badges:
         with st.container(horizontal=True, gap="small"):
             for text, color, badge_icon in badges:
                 st.badge(text, icon=badge_icon, color=color)
 
-    if research_label:
-        st.info(
-            research_label,
-            title="Konteks penelitian final",
-            icon=":material/science:",
-        )
-
 
 def render_kpi_grid(
     items: Sequence[KPIItem | tuple[str, str] | tuple[str, str, str]],
     *,
-    min_column_width: int = 210,
+    min_column_width: int = 215,
+    max_columns: int = 4,
 ) -> None:
-    """Render a responsive KPI card grid using native st.grid and st.metric."""
+    """Render a balanced responsive KPI card grid using native st.grid and st.metric."""
     normalized: list[KPIItem] = []
     for item in items:
         if isinstance(item, KPIItem):
@@ -162,7 +162,7 @@ def render_kpi_grid(
     if not normalized:
         return
 
-    cols = min(len(normalized), 5)
+    cols = min(len(normalized), max_columns)
     with st.grid(cols, min_column_width=min_column_width, gap="medium"):
         for kpi in normalized:
             delta_val = kpi.delta if kpi.delta is not None else (kpi.caption or None)
@@ -184,6 +184,22 @@ def render_section_header(title: str, description: str = "", *, icon: str | None
     st.subheader(heading, anchor=False)
     if description:
         st.caption(description)
+
+
+def render_insight_panel(
+    title: str,
+    bullets: Sequence[str],
+    *,
+    icon: str = ":material/lightbulb:",
+    footnote: str = "",
+) -> None:
+    """Render a structured data-storytelling card grounded in validated observations."""
+    with st.container(border=True):
+        st.markdown(f"**{icon} {title}**")
+        for bullet in bullets:
+            st.markdown(f"- {bullet}")
+        if footnote:
+            st.caption(footnote)
 
 
 def render_empty_state(

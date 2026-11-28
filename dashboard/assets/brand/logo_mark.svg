@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none" role="img" aria-label="Sleep Insights logo mark">
+  <defs>
+    <linearGradient id="si-bg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="si-wave" x1="8" y1="28" x2="33" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#si-bg)"/>
+  <!-- Crescent moon representing sleep -->
+  <path d="M23.5 10.5C18.8 11.2 15.2 15.2 15.2 20.1C15.2 21.8 15.6 23.4 16.4 24.8C12.8 23.6 10.2 20.2 10.2 16.2C10.2 11.2 14.3 7.2 19.3 7.2C21.0 7.2 22.5 7.7 23.8 8.5C23.6 9.1 23.5 9.8 23.5 10.5Z" fill="#F8FAFC" opacity="0.95"/>
+  <!-- Rising activity & analytics waveform -->
+  <path d="M8.5 28.5L14.5 28.5L18.0 22.5L22.2 27.0L26.5 18.5L31.5 18.5" stroke="url(#si-wave)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Data point node -->
+  <circle cx="31.5" cy="18.5" r="2.2" fill="#FBBF24"/>
+</svg>

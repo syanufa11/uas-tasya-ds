@@ -62,8 +62,8 @@ def test_research_dataset_loads_with_expected_schema_and_label() -> None:
 def test_theme_config_supports_dark_and_light_modes() -> None:
     """Verify native Streamlit theme tokens are configured for both dark and light modes."""
     assert common.PALETTE["navy"] == "#0B1120"
-    assert common.PALETTE["indigo"] == "#4F46E5"
-    assert common.PALETTE["cyan"] == "#06B6D4"
+    assert common.PALETTE["indigo"] == "#4338CA"
+    assert common.PALETTE["cyan"] == "#0891B2"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert config["theme"]["light"]["backgroundColor"] == "#F8FAFC"
     assert config["theme"]["dark"]["backgroundColor"] == "#0B1120"
@@ -91,7 +91,7 @@ def test_dashboard_app_runs_without_private_data() -> None:
 def test_motion_styles_include_reduced_motion_and_tokens() -> None:
     """Verify motion micro-interaction CSS defines timing tokens and reduced-motion override."""
     css = ui_components.MOTION_CSS
-    assert "--motion-fast" in css
-    assert "--motion-ease" in css
+    assert "--si-motion-fast" in css
+    assert "--si-motion-ease" in css
     assert "prefers-reduced-motion: reduce" in css
     assert "scroll-behavior: smooth" in css

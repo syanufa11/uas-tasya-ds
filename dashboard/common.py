@@ -36,7 +36,7 @@ MAIN_PERIOD_END = pd.Timestamp("2026-11-18").date()
 FULL_PERIOD_START = pd.Timestamp("2024-11-09").date()
 FULL_PERIOD_END = pd.Timestamp("2026-11-18").date()
 
-APP_NAME = "Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health"
+APP_NAME = "Sleep Insights — Samsung Health Analytics"
 RESEARCH_LABEL = (
     "PENELITIAN FINAL — Descriptive Data Science & Exploratory Relationship Analysis "
     "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · Pemodelan: BLOCKED)"
@@ -45,13 +45,13 @@ RESEARCH_LABEL = (
 PALETTE = {
     "navy": "#0B1120",
     "navy_surface": "#131C31",
-    "indigo": "#4F46E5",
+    "indigo": "#4338CA",
     "indigo_soft": "#818CF8",
-    "cyan": "#06B6D4",
+    "cyan": "#0891B2",
     "cyan_bright": "#22D3EE",
-    "amber": "#F59E0B",
-    "emerald": "#10B981",
-    "rose": "#F43F5E",
+    "amber": "#D97706",
+    "emerald": "#059669",
+    "rose": "#E11D48",
 }
 
 

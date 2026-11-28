@@ -31,10 +31,10 @@ ICONS = frozenset(
     }
 )
 PAGE_ICONS = {
-    "Overview": "layout-dashboard",
-    "Sleep Analytics": "moon",
-    "Physical Activity": "footprints",
-    "Sleep & Activity Relationship": "chart-no-axes-combined",
+    "Dashboard": "layout-dashboard",
+    "Sleep Overview & Patterns": "moon",
+    "Activity Overview": "footprints",
+    "Sleep vs Activity": "chart-no-axes-combined",
     "Data Quality": "shield-check",
     "Model Evaluation": "flask-conical",
     "Methodology": "book-open",

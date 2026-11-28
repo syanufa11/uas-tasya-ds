@@ -70,7 +70,7 @@ def _quartile_summary(paired: pd.DataFrame, x_col: str) -> pd.DataFrame:
 def render() -> None:
     """Render redesigned exploratory Sleep & Activity Relationship view."""
     setup(
-        "Sleep & Activity Relationship",
+        "Sleep vs Activity",
         "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur "
         "pada tanggal bangun yang sama (bukan sebab-akibat).",
     )
