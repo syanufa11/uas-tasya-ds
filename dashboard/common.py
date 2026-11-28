@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
-from icons import PAGE_ICONS, icon_caption, leading_icon, metric_icon, svg
+from ui_components import (
+    KPIItem,
+    render_empty_state,
+    render_kpi_grid,
+    render_page_header,
+    render_section_header,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
@@ -50,15 +57,16 @@ PALETTE = {
 
 def setup(title: str, subtitle: str = "") -> None:
     """Render shared page heading and explicit research provenance."""
-    st.caption("SAMSUNG HEALTH / UAS DATA SCIENCE RESEARCH DASHBOARD")
-    leading_icon("page_title", "h1", PAGE_ICONS.get(title, "moon"), 24)
-    with st.container(key="page_title"):
-        st.title(title)
-    if subtitle:
-        st.caption(subtitle)
-    leading_icon("research_notice", "p", "flask-conical", 20)
-    with st.container(key="research_notice"):
-        st.info(RESEARCH_LABEL)
+    render_page_header(
+        title,
+        subtitle,
+        research_label=RESEARCH_LABEL,
+        badges=[
+            ("N = 1 Personal Data", "blue", ":material/person:"),
+            ("Descriptive & Exploratory", "violet", ":material/insights:"),
+            ("Modeling: BLOCKED", "orange", ":material/block:"),
+        ],
+    )
 
 
 def _dataset_date_bounds() -> tuple:
@@ -75,12 +83,20 @@ def _dataset_date_bounds() -> tuple:
 
 
 def _sync_period_preset() -> None:
-    preset = st.session_state.get("period_preset", "Periode Utama")
+    preset = st.session_state.get("period_preset") or "Periode Utama"
     min_d, max_d = _dataset_date_bounds()
     if preset == "Seluruh Dataset":
         st.session_state["analysis_period"] = (min_d, max_d)
     else:
         st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
+
+
+def _reset_filters() -> None:
+    _, max_d = _dataset_date_bounds()
+    st.session_state["period_preset"] = "Periode Utama"
+    st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
+    st.session_state["day_type"] = "Semua"
+    st.session_state["sleep_availability"] = "Semua"
 
 
 def get_refresh_manager() -> DataRefreshManager:
@@ -159,61 +175,88 @@ def render_realtime_watcher() -> None:
 
 def sidebar_controls() -> None:
     """Entrypoint controls persist across all pages via Streamlit's common frame."""
-    # Ensure baseline fingerprint is initialized before loading data
     sync_realtime_data_state(force=False)
     min_date, max_date = _dataset_date_bounds()
 
     with st.sidebar:
-        st.caption("RESEARCH WORKSPACE · UAS DATA SCIENCE")
-        st.subheader("Filter Analisis", anchor=False)
-        st.caption("Sumber: data_processed/samsung_health_merged.csv")
-        icon_caption("Preset periode", "sliders-horizontal", "analysis_filter_heading")
-        st.radio(
+        st.subheader(":material/tune: Filter analisis", anchor=False)
+        st.caption("Sumber: `data_processed/samsung_health_merged.csv`")
+
+        st.segmented_control(
             "Cakupan periode",
-            ["Periode Utama", "Seluruh Dataset"],
-            captions=[
-                "1 Okt 2025 – 18 Nov 2026 (414 hari)",
-                "9 Nov 2024 – 18 Nov 2026 (740 hari)",
-            ],
+            options=["Periode Utama", "Seluruh Dataset"],
+            default="Periode Utama",
             key="period_preset",
             on_change=_sync_period_preset,
+            width="stretch",
+            help="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
+            "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
         )
-        icon_caption("Kalender pengamatan", "calendar-days", "analysis_calendar_heading")
+
         if "analysis_period" not in st.session_state:
-            st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_date))
+            st.session_state["analysis_period"] = (
+                MAIN_PERIOD_START,
+                max(MAIN_PERIOD_END, max_date),
+            )
+
         st.date_input(
             "Rentang tanggal",
             min_value=min_date,
             max_value=max_date,
             key="analysis_period",
         )
-        st.selectbox("Jenis hari", ["Semua", "Hari kerja", "Akhir pekan"], key="day_type")
-        st.divider()
-        st.subheader("Real-Time Data Pipeline", anchor=False)
-        st.toggle(
-            "Pembaruan Otomatis (Real-Time)",
-            value=True,
-            key="auto_refresh_enabled",
-            help="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
+
+        st.segmented_control(
+            "Jenis hari",
+            options=["Semua", "Hari kerja", "Akhir pekan"],
+            default="Semua",
+            key="day_type",
+            width="stretch",
         )
-        st.selectbox(
-            "Interval cek (detik)",
-            [2, 5, 10, 30],
-            index=1,
-            key="auto_refresh_interval_s",
-            disabled=not st.session_state.get("auto_refresh_enabled", True),
+
+        st.segmented_control(
+            "Ketersediaan data tidur",
+            options=["Semua", "Ada tidur", "Tanpa tidur"],
+            default="Semua",
+            key="sleep_availability",
+            width="stretch",
+            help="Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi).",
         )
-        if st.button("Segarkan Data Sekarang", width="stretch", key="manual_refresh_btn"):
-            sync_realtime_data_state(force=True)
-            st.rerun(scope="app")
-        render_realtime_watcher()
-        st.divider()
-        icon_caption(
-            "Tampilan terang/gelap: menu ⋮ → Settings → Appearance.",
-            "settings",
-            "appearance_help",
+
+        st.button(
+            "Reset filter",
+            icon=":material/restart_alt:",
+            width="stretch",
+            on_click=_reset_filters,
+            key="reset_filters_btn",
         )
+
+        with st.expander("Pipeline real-time", icon=":material/sync:", expanded=False):
+            st.toggle(
+                "Pembaruan otomatis",
+                value=True,
+                key="auto_refresh_enabled",
+                help="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
+            )
+            st.selectbox(
+                "Interval cek (detik)",
+                [2, 5, 10, 30],
+                index=1,
+                key="auto_refresh_interval_s",
+                disabled=not st.session_state.get("auto_refresh_enabled", True),
+            )
+            if st.button(
+                "Segarkan data sekarang",
+                icon=":material/refresh:",
+                width="stretch",
+                key="manual_refresh_btn",
+            ):
+                sync_realtime_data_state(force=True)
+                st.rerun(scope="app")
+            render_realtime_watcher()
+
         st.caption(
+            ":material/dark_mode: Tampilan terang/gelap: menu **⋮ → Settings → Appearance**.\n\n"
             "Preprocessing non-destruktif: nilai tidur hilang tidak diimputasi "
             "dan outlier aktivitas tidak dihapus."
         )
@@ -305,52 +348,50 @@ def analysis_data() -> pd.DataFrame:
         frame = load_research_dataset()
         period = st.session_state.get("analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END))
         if not isinstance(period, (tuple, list)) or len(period) != 2:
-            st.info("Lengkapi tanggal awal dan akhir periode.")
+            st.info("Lengkapi tanggal awal dan akhir periode.", icon=":material/calendar_today:")
             return frame.iloc[:0]
         start, end = map(pd.Timestamp, period)
         if start > end:
-            st.error("Tanggal awal harus mendahului tanggal akhir.")
+            st.error("Tanggal awal harus mendahului tanggal akhir.", icon=":material/error:")
             return frame.iloc[:0]
+
         mask = frame["date"].between(start, end)
-        day_type = st.session_state.get("day_type", "Semua")
+        day_type = st.session_state.get("day_type") or "Semua"
         if day_type == "Hari kerja":
             mask &= ~frame["is_weekend"]
         elif day_type == "Akhir pekan":
             mask &= frame["is_weekend"]
+
+        sleep_avail = st.session_state.get("sleep_availability") or "Semua"
+        if sleep_avail == "Ada tidur":
+            mask &= frame["sleep_duration_minutes"].notna()
+        elif sleep_avail == "Tanpa tidur":
+            mask &= frame["sleep_duration_minutes"].isna()
+
         result = frame.loc[mask].copy()
         sleep_n = int(result["sleep_duration_minutes"].notna().sum())
         act_n = int(result["step_count"].notna().sum())
         st.caption(
-            f"Periode aktif: {start:%d %b %Y} – {end:%d %b %Y} · "
-            f"{len(result)} hari kalender · {sleep_n} observasi tidur · "
-            f"{act_n} observasi aktivitas"
+            f":material/calendar_month: Periode aktif: **{start:%d %b %Y} – {end:%d %b %Y}** · "
+            f"**{len(result)}** hari kalender · **{sleep_n}** observasi tidur · "
+            f"**{act_n}** observasi aktivitas"
         )
         return result
     except (ValueError, KeyError, TypeError, OSError) as exc:
-        st.error(f"Dataset penelitian gagal dimuat: {exc}")
+        st.error(f"Dataset penelitian gagal dimuat: {exc}", icon=":material/error:")
         return pd.DataFrame()
 
 
-def metric_cards(items: list[tuple[str, str] | tuple[str, str, str]]) -> None:
-    """Responsive native cards follow the selected theme."""
-    with st.container(horizontal=True):
-        for item in items:
-            with st.container(width=220, border=True):
-                st.html(svg(metric_icon(str(item[0])), 24), width="content")
-                st.metric(str(item[0]), str(item[1]))
-                if len(item) > 2:
-                    st.caption(str(item[2]))
+def metric_cards(items: Sequence[KPIItem | tuple[str, str] | tuple[str, str, str]]) -> None:
+    """Responsive native KPI cards that follow the selected theme."""
+    render_kpi_grid(items)
 
 
-def section_header(title: str, description: str = "") -> None:
+def section_header(title: str, description: str = "", *, icon: str | None = None) -> None:
     """Render a consistent section header with optional muted description."""
-    st.subheader(title, anchor=False)
-    if description:
-        st.caption(description)
+    render_section_header(title, description, icon=icon)
 
 
 def empty_state(message: str = "Data tidak tersedia untuk filter yang dipilih.") -> None:
     """Render a consistent empty-state notice."""
-    leading_icon("empty_notice", "p", "info", 20)
-    with st.container(key="empty_notice"):
-        st.info(message)
+    render_empty_state(message)

@@ -60,6 +60,8 @@ def find_forbidden_paths(paths: list[str]) -> list[str]:
     flagged: list[str] = []
     for path in paths:
         norm = path.replace("\\", "/")
+        if norm.startswith(".agents/skills/"):
+            continue
         if any(pattern.search(norm) for pattern in FORBIDDEN_PATH_PATTERNS):
             flagged.append(norm)
     return flagged

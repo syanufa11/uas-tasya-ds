@@ -2,6 +2,7 @@
 
 import altair as alt
 import streamlit as st
+from charts import show_altair_chart
 from common import (
     PALETTE,
     analysis_data,
@@ -34,59 +35,63 @@ def render() -> None:
     metrics = compute_consistency_metrics(sleep_df)
     metric_cards(
         [
-            ("Simpangan Jam Tidur", f"{metrics['bedtime_sd_min']:.1f} mnt", "SD jadwal tidur"),
-            ("Simpangan Jam Bangun", f"{metrics['waketime_sd_min']:.1f} mnt", "SD jadwal bangun"),
+            ("Simpangan jam tidur", f"{metrics['bedtime_sd_min']:.1f} mnt", "SD jadwal tidur"),
+            ("Simpangan jam bangun", f"{metrics['waketime_sd_min']:.1f} mnt", "SD jadwal bangun"),
             (
-                "Simpangan Midpoint",
+                "Simpangan midpoint",
                 f"{metrics['midpoint_sd_min']:.1f} mnt",
                 "SD titik tengah tidur",
             ),
             (
-                "Social Jetlag",
+                "Social jetlag",
                 f"{metrics['social_jetlag_min']:.1f} mnt",
                 "selisih akhir pekan vs kerja",
             ),
         ]
     )
 
-    section_header(
-        "Variasi Jam Tidur & Jam Bangun Harian",
-        "Fluktuasi waktu mulai tidur (indigo) dan waktu bangun (cyan) sepanjang periode.",
-    )
-    long = prepare_consistency_series(sleep_df)
-    long["event_label"] = long["event"].map({"bed_hour": "Jam Tidur", "wake_hour": "Jam Bangun"})
-    st.altair_chart(
-        alt.Chart(long)
-        .mark_line(point=False, strokeWidth=1.8)
-        .encode(
-            x=alt.X("date:T", title="Tanggal"),
-            y=alt.Y("hour:Q", title="Jam (0–24)"),
-            color=alt.Color(
-                "event_label:N",
-                title="Peristiwa",
-                scale=alt.Scale(
-                    domain=["Jam Tidur", "Jam Bangun"],
-                    range=[PALETTE["indigo_soft"], PALETTE["cyan_bright"]],
-                ),
-            ),
-            tooltip=[
-                alt.Tooltip("date:T", title="Tanggal"),
-                alt.Tooltip("event_label:N", title="Peristiwa"),
-                alt.Tooltip("hour:Q", title="Jam", format=".2f"),
-            ],
+    with st.container(border=True):
+        section_header(
+            "Variasi jam tidur & jam bangun harian",
+            "Fluktuasi waktu mulai tidur (indigo) dan waktu bangun (cyan) sepanjang periode.",
+            icon=":material/schedule:",
         )
-        .properties(height=280),
-        width="stretch",
-    )
+        long = prepare_consistency_series(sleep_df)
+        long["event_label"] = long["event"].map(
+            {"bed_hour": "Jam Tidur", "wake_hour": "Jam Bangun"}
+        )
+        show_altair_chart(
+            alt.Chart(long)
+            .mark_line(point=False, strokeWidth=1.8)
+            .encode(
+                x=alt.X("date:T", title="Tanggal"),
+                y=alt.Y("hour:Q", title="Jam (0–24)"),
+                color=alt.Color(
+                    "event_label:N",
+                    title="Peristiwa",
+                    scale=alt.Scale(
+                        domain=["Jam Tidur", "Jam Bangun"],
+                        range=[PALETTE["indigo_soft"], PALETTE["cyan_bright"]],
+                    ),
+                ),
+                tooltip=[
+                    alt.Tooltip("date:T", title="Tanggal"),
+                    alt.Tooltip("event_label:N", title="Peristiwa"),
+                    alt.Tooltip("hour:Q", title="Jam", format=".2f"),
+                ],
+            ),
+            "Fluktuasi harian jam mulai tidur dan jam bangun",
+            height=280,
+        )
 
     c1, c2 = st.columns(2)
-    with c1:
+    with c1, st.container(border=True):
         section_header(
-            "Tren Mingguan Durasi Tidur",
+            "Tren mingguan durasi tidur",
             "Rata-rata durasi tidur per minggu kalender.",
         )
         weekly = prepare_weekly_trends(sleep_df)
-        st.altair_chart(
+        show_altair_chart(
             alt.Chart(weekly)
             .mark_line(
                 point=alt.OverlayMarkDef(color=PALETTE["cyan_bright"], size=45),
@@ -105,18 +110,18 @@ def render() -> None:
                     alt.Tooltip("avg_duration_h:Q", title="Rata-rata (jam)", format=".2f"),
                     alt.Tooltip("nights:Q", title="Jumlah Malam"),
                 ],
-            )
-            .properties(height=260),
-            width="stretch",
+            ),
+            "Tren rata-rata durasi tidur per minggu kalender",
+            height=260,
         )
 
-    with c2:
+    with c2, st.container(border=True):
         section_header(
-            "Kalender Aktivitas Tidur",
+            "Kalender aktivitas tidur",
             "Peta panas durasi tidur berdasarkan minggu dan hari dalam seminggu.",
         )
         cal = prepare_calendar_heatmap(sleep_df)
-        st.altair_chart(
+        show_altair_chart(
             alt.Chart(cal)
             .mark_rect(cornerRadius=3)
             .encode(
@@ -138,7 +143,7 @@ def render() -> None:
                     alt.Tooltip("weekday_short:N", title="Hari"),
                     alt.Tooltip("duration_h:Q", title="Durasi (jam)", format=".2f"),
                 ],
-            )
-            .properties(height=260),
-            width="stretch",
+            ),
+            "Peta panas kalender durasi tidur berdasarkan minggu dan hari",
+            height=260,
         )

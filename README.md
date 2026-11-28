@@ -156,6 +156,25 @@ Jalankan pemeriksaan berikut dari root proyek (tidak memerlukan data Samsung Hea
 - **Free Hosting:** Target deployment menggunakan **Streamlit Community Cloud** (`https://share.streamlit.io/`) dengan branch `main` dan entrypoint `dashboard/app.py` (mode demo sintetis, tanpa dataset pribadi).
 - Panduan lengkap arsitektur CI/CD, langkah deployment, pembaruan dashboard, dan troubleshooting tersedia di [docs/deployment.md](docs/deployment.md).
 
+### Checklist Command Sebelum Push / Deploy
+
+Jalankan perintah berikut dari root proyek sebelum `git push` agar seluruh step di `.github/workflows/ci.yml` dipastikan lulus dan bebas error saat deploy:
+
+**Windows (PowerShell):**
+```powershell
+python -m compileall -q src dashboard scripts tests; ruff check .; pytest -v; python scripts/check_privacy.py
+```
+
+**Linux / macOS (Bash):**
+```bash
+python -m compileall -q src dashboard scripts tests && ruff check . && pytest -v && python scripts/check_privacy.py
+```
+
+Jika ingin auto-fix error lint/format Ruff sebelum dicek ulang:
+```bash
+ruff check --fix . && ruff format .
+```
+
 ---
 
 ## 9. Kebijakan Privasi

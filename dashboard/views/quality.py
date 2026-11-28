@@ -2,7 +2,8 @@
 
 import pandas as pd
 import streamlit as st
-from common import analysis_data, empty_state, metric_cards, setup
+from common import analysis_data, empty_state, metric_cards, section_header, setup
+from ui_components import render_callout
 
 CORE_COLUMNS = [
     "date",
@@ -76,14 +77,20 @@ def render() -> None:
 
     metric_cards(
         [
-            ("Hari Kalender", str(len(frame)), "sesuai filter aktif"),
+            ("Hari kalender", str(len(frame)), "sesuai filter aktif"),
             (
-                "Observasi Tidur",
+                "Observasi tidur",
                 str(int(frame["sleep_duration_minutes"].notna().sum())),
                 f"{missing_sleep} hilang",
             ),
-            ("Duplikasi Tanggal", str(dup_dates), "terverifikasi"),
+            ("Duplikasi tanggal", str(dup_dates), "terverifikasi"),
+            ("Outlier langkah", str(step_outliers), "aturan 1,5×IQR"),
         ]
+    )
+    section_header(
+        "Hasil audit kualitas data",
+        "Pemeriksaan otomatis pada observasi sesuai filter aktif.",
+        icon=":material/fact_check:",
     )
     st.dataframe(
         checks,
@@ -91,7 +98,7 @@ def render() -> None:
         width="stretch",
         alt="Hasil pemeriksaan kualitas data penelitian aktif",
     )
-    st.subheader("Kamus data kanonik", anchor=False)
+    section_header("Kamus data kanonik", icon=":material/dictionary:")
     st.dataframe(
         {
             "Kolom": CORE_COLUMNS,
@@ -108,9 +115,11 @@ def render() -> None:
         width="stretch",
         alt="Definisi kolom inti dataset penelitian",
     )
-    st.info(
-        "Catatan data: berkas ekspor mentah Samsung Health tidak dipublikasikan demi menjaga "
+    render_callout(
+        "Berkas ekspor mentah Samsung Health tidak dipublikasikan demi menjaga "
         "privasi data personal; analisis menggunakan dataset terproses kanonik. Satuan "
         "`active_time_minutes` merupakan hasil konversi empiris, dan hari tanpa catatan tidur "
-        "dipertahankan sebagai nilai kosong (tidak disajikan sebagai nol)."
+        "dipertahankan sebagai nilai kosong (tidak disajikan sebagai nol).",
+        title="Catatan privasi & integritas data",
+        kind="info",
     )

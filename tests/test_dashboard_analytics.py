@@ -54,17 +54,21 @@ def test_all_pages_and_shared_filters(page):
     )
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
-    at.radio(key="period_preset").set_value("Seluruh Dataset").run()
-    at.selectbox(key="day_type").select("Akhir pekan").run()
+    at.segmented_control(key="period_preset").set_value("Seluruh Dataset").run()
+    at.segmented_control(key="day_type").set_value("Akhir pekan").run()
     assert not at.exception
     if page == "sleep":
-        at.segmented_control[0].set_value("Konsistensi").run()
+        at.segmented_control(key="sleep_section").set_value("Konsistensi").run()
         assert not at.exception
     if page == "activity":
-        at.selectbox(key="activity_metric").select("Waktu aktif (active_time_minutes)").run()
+        at.segmented_control(key="activity_metric").set_value(
+            "Waktu aktif (active_time_minutes)"
+        ).run()
         assert not at.exception
     if page == "relationship":
-        at.selectbox(key="relationship_metric").select("Waktu aktif (active_time_minutes)*").run()
+        at.segmented_control(key="relationship_metric").set_value(
+            "Waktu aktif (active_time_minutes)*"
+        ).run()
         assert not at.exception
 
 
@@ -78,7 +82,7 @@ def test_empty_incomplete_and_error_states():
     assert not at.exception
     assert any("Lengkapi" in item.value for item in at.info)
     at.date_input[0].set_value((weekday_date, weekday_date))
-    at.selectbox(key="day_type").select("Akhir pekan").run()
+    at.segmented_control(key="day_type").set_value("Akhir pekan").run()
     assert not at.exception
     assert any("tidak tersedia" in item.value for item in at.info)
     broken = AppTest.from_string(

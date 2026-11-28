@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -97,7 +97,7 @@ class DataRefreshManager:
         return PipelineSnapshot(
             version_token=combined.hexdigest()[:16],
             sources=fingerprints,
-            checked_at=datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S"),
+            checked_at=datetime.now(UTC).astimezone().strftime("%Y-%m-%d %H:%M:%S"),
             primary_exists=bool(primary_fp and primary_fp.exists),
         )
 

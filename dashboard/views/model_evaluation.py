@@ -1,7 +1,8 @@
 """Model Evaluation page: academic rationale for deferring predictive modeling."""
 
 import streamlit as st
-from common import metric_cards, setup
+from common import metric_cards, section_header, setup
+from ui_components import render_callout
 
 
 def render() -> None:
@@ -13,34 +14,43 @@ def render() -> None:
     )
     metric_cards(
         [
-            ("Pemodelan Regresi", "Ditangguhkan", "menunggu validasi kontrak data"),
-            ("Sampel Pelatihan", "0", "belum memenuhi syarat inferensi"),
-            ("Klasterisasi K-Means", "Tidak Dijalankan", "fokus analisis deskriptif"),
+            ("Pemodelan regresi", "Ditangguhkan", "menunggu validasi kontrak data"),
+            ("Sampel pelatihan", "0", "belum memenuhi syarat inferensi"),
+            ("Klasterisasi K-Means", "Tidak dijalankan", "fokus analisis deskriptif"),
         ]
     )
-    st.info(
-        "**Ruang Lingkup Penelitian Final:** Pelatihan model regresi prediktif maupun "
-        "klasterisasi K-Means tidak dijalankan pada tahap ini, sehingga metrik evaluasi "
-        "(MAE, RMSE, R², dan silhouette score) serta grafik *Actual vs Predicted*, residual, "
-        "dan *feature importance* belum disajikan. Keputusan ini diambil secara metodologis "
-        "agar hasil penelitian tetap sahih secara ilmiah dan berfokus pada **Descriptive Data "
-        "Science** serta **Exploratory Relationship Analysis**."
+    render_callout(
+        "Pelatihan model regresi prediktif maupun klasterisasi K-Means tidak dijalankan pada "
+        "tahap ini, sehingga metrik evaluasi (MAE, RMSE, R², dan silhouette score) serta grafik "
+        "*Actual vs Predicted*, residual, dan *feature importance* belum disajikan. Keputusan ini "
+        "diambil secara metodologis agar hasil penelitian tetap sahih secara ilmiah dan berfokus "
+        "pada **Descriptive Data Science** serta **Exploratory Relationship Analysis**.",
+        title="Ruang lingkup penelitian final",
+        kind="info",
+        icon=":material/science:",
     )
-    st.subheader("Pertimbangan Metodologis Penangguhan Pemodelan", anchor=False)
-    st.markdown(
-        "\n1. **Penyelarasan batas hari aktivitas (UTC vs Asia/Jakarta):** batas pergantian "
-        "hari pada catatan aktivitas harian memerlukan konfirmasi lebih lanjut agar tidak "
-        "menimbulkan kebocoran waktu (*temporal leakage*) terhadap sesi tidur.\n"
-        "2. **Verifikasi satuan waktu aktif (`active_time_minutes`):** nilai yang digunakan "
-        "masih merupakan konversi empiris sehingga belum layak dijadikan fitur utama model "
-        "prediktif.\n"
-        "3. **Konfirmasi zona waktu tidur:** konversi cap waktu tidur dari UTC ke waktu lokal "
-        "perlu dipastikan konsistensinya di seluruh rentang historis.\n"
-        "4. **Definisi target sesi tidur prospektif:** agregasi harian saat ini memilih sesi "
-        "tidur terpanjang per tanggal bangun secara retrospektif, belum merepresentasikan "
-        "target sesi tidur berikutnya secara prospektif.\n"
+    section_header(
+        "Pertimbangan metodologis penangguhan pemodelan",
+        icon=":material/rule:",
     )
-    st.subheader("Rancangan Model Kandidat (Untuk Pengembangan Lanjutan)", anchor=False)
+    with st.container(border=True):
+        st.markdown(
+            "1. **Penyelarasan batas hari aktivitas (UTC vs Asia/Jakarta):** batas pergantian "
+            "hari pada catatan aktivitas harian memerlukan konfirmasi lebih lanjut agar tidak "
+            "menimbulkan kebocoran waktu (*temporal leakage*) terhadap sesi tidur.\n"
+            "2. **Verifikasi satuan waktu aktif (`active_time_minutes`):** nilai yang digunakan "
+            "masih merupakan konversi empiris sehingga belum layak dijadikan fitur utama model "
+            "prediktif.\n"
+            "3. **Konfirmasi zona waktu tidur:** konversi cap waktu tidur dari UTC ke waktu lokal "
+            "perlu dipastikan konsistensinya di seluruh rentang historis.\n"
+            "4. **Definisi target sesi tidur prospektif:** agregasi harian saat ini memilih sesi "
+            "tidur terpanjang per tanggal bangun secara retrospektif, belum merepresentasikan "
+            "target sesi tidur berikutnya secara prospektif."
+        )
+    section_header(
+        "Rancangan model kandidat (untuk pengembangan lanjutan)",
+        icon=":material/model_training:",
+    )
     st.table(
         {
             "Model": ["DummyRegressor (median)", "LinearRegression", "RandomForestRegressor"],

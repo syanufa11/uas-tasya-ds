@@ -60,8 +60,14 @@ def test_no_decorative_emoji_or_external_icon_dependencies():
 def test_native_navigation_keeps_text_and_disables_emoji_icons():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(ROOT / "dashboard" / "app.py")).run(timeout=30)
+    app_path = ROOT / "dashboard" / "app.py"
+    at = AppTest.from_file(str(app_path)).run(timeout=30)
     assert not at.exception
-    links = at.get("page_link")
-    assert [link.proto.label for link in links] == list(icons.PAGE_ICONS)
-    assert all(not link.proto.icon for link in links)
+
+    source = app_path.read_text(encoding="utf-8")
+    titles = re.findall(r'(?<!page_)title="([^"]+)"', source)
+    nav_icons = re.findall(r'icon="([^"]*)"', source)
+    assert titles == list(icons.PAGE_ICONS)
+    assert all(
+        (not icon) or (icon.startswith(":material/") and icon.endswith(":")) for icon in nav_icons
+    )

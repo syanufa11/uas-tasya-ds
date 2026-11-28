@@ -7,7 +7,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from icons import PAGE_ICONS, data_uri, leading_icon  # noqa: E402
+from icons import data_uri  # noqa: E402
 
 st.set_page_config(
     page_title="Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health",
@@ -27,29 +27,58 @@ from views import (  # noqa: E402
     sleep,
 )
 
-pages = [
-    st.Page(overview.render, title="Overview", url_path="overview", default=True),
-    st.Page(sleep.render, title="Sleep Analytics", url_path="sleep"),
-    st.Page(activity.render, title="Physical Activity", url_path="activity"),
-    st.Page(
-        relationship.render,
-        title="Sleep & Activity Relationship",
-        url_path="relationship",
-    ),
-    st.Page(quality.render, title="Data Quality", url_path="quality"),
-    st.Page(model_evaluation.render, title="Model Evaluation", url_path="model-evaluation"),
-    st.Page(methodology.render, title="Methodology", url_path="methodology"),
-]
-selected = st.navigation(pages, position="hidden")
-with st.sidebar:
-    st.caption("NAVIGATION")
-    for page in pages:
-        key = "nav_" + PAGE_ICONS[page.title].replace("-", "_")
-        leading_icon(key, "a", PAGE_ICONS[page.title], 21)
-        with st.container(key=key):
-            st.page_link(page, label=page.title, icon="", width="stretch")
-    st.divider()
+nav_sections = {
+    "Analisis utama": [
+        st.Page(
+            overview.render,
+            title="Overview",
+            icon=":material/dashboard:",
+            url_path="overview",
+            default=True,
+        ),
+        st.Page(
+            sleep.render,
+            title="Sleep Analytics",
+            icon=":material/bedtime:",
+            url_path="sleep",
+        ),
+        st.Page(
+            activity.render,
+            title="Physical Activity",
+            icon=":material/directions_walk:",
+            url_path="activity",
+        ),
+        st.Page(
+            relationship.render,
+            title="Sleep & Activity Relationship",
+            icon=":material/monitoring:",
+            url_path="relationship",
+        ),
+    ],
+    "Kualitas & metodologi": [
+        st.Page(
+            quality.render,
+            title="Data Quality",
+            icon=":material/verified_user:",
+            url_path="quality",
+        ),
+        st.Page(
+            model_evaluation.render,
+            title="Model Evaluation",
+            icon=":material/science:",
+            url_path="model-evaluation",
+        ),
+        st.Page(
+            methodology.render,
+            title="Methodology",
+            icon=":material/menu_book:",
+            url_path="methodology",
+        ),
+    ],
+}
+
+selected = st.navigation(nav_sections, position="sidebar")
 sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
-    st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.")
+    st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")
 selected.run()
