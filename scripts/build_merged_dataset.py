@@ -136,7 +136,8 @@ def write_report(evidence: dict) -> None:
         "menangani preamble, BOM UTF-8, header kedua, dan field terminal kosong; struktur "
         "malformed ditolak. Tidak ada imputasi, penggabungan seri langkah, atau perubahan raw.",
         "", "Sumber langkah alternatif step_daily_trend dan pedometer_day_summary mempunyai "
-        "beberapa sumber per hari (lihat laporan audit); keduanya tidak ditambahkan atau dijumlahkan. "
+        "beberapa sumber per hari (lihat laporan audit); keduanya tidak ditambahkan "
+        "atau dijumlahkan. "
         "activity.day_summary menjadi satu-satunya sumber aktivitas dan langkah.",
         "", "## Aturan waktu, agregasi, dan join", "",
         "Zona keluaran Asia/Jakarta. Teks waktu tidur diasumsikan UTC lalu dikonversi sekali "
@@ -204,7 +205,8 @@ def write_report(evidence: dict) -> None:
         "python -m pytest -q", "python -m ruff check src/samsung_health/merged.py "
         "scripts/build_merged_dataset.py tests/test_merged_dataset.py", "```", "",
         "CSV UTF-8 tanpa BOM, separator koma; hanya satu CSV utama di data_processed/. "
-        "JSON diagnostik tersimpan di data_audit/task13_validation.json. Laporan ini juga diabaikan Git "
+        "JSON diagnostik tersimpan di data_audit/task13_validation.json. Laporan ini "
+        "juga diabaikan Git "
         "karena berisi statistik kesehatan. Dokumentasi publik hanya memuat metode. "
         "Dashboard demo tetap sintetis; tidak dihubungkan ke CSV privat. Tidak ada push "
         "selama masalah validasi kritis belum selesai.",
