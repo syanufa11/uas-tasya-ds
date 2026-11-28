@@ -1,4 +1,4 @@
-# uas-tasya-ds — Analisis Data Tidur Samsung Health
+﻿# uas-tasya-ds â€” Analisis Data Tidur Samsung Health
 
 Pipeline dataset lokal: lihat [panduan integrasi](docs/dataset_integration.md).
 CSV asli dan laporan hasil integrasi tetap privat; validasi waktu/satuan yang belum
@@ -37,43 +37,32 @@ luaran yang diharapkan tersedia di
 
 ```text
 uas-tasya-ds/
-├── .github/
-│   ├── copilot-instructions.md     # Pedoman proyek (CRISP-DM, privasi, reproduktibilitas)
-│   ├── instructions/               # Aturan spesifik Python, notebook, Streamlit, laporan
-│   ├── skills/                     # AI Skills modular per tahap CRISP-DM
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI (lint, pytest, validasi Streamlit, privasi)
-├── .streamlit/
-│   └── config.toml                 # Konfigurasi tema & browser Streamlit (root)
-├── dashboard/
-│   ├── .streamlit/config.toml      # Konfigurasi tema Streamlit (lokal dashboard)
-│   ├── views/
-│   │   ├── overview.py             # Halaman ringkasan metrik utama
-│   │   ├── patterns.py             # Halaman pola tidur
-│   │   ├── consistency.py          # Halaman konsistensi tidur
-│   │   ├── quality.py              # Halaman kualitas data
-│   │   └── methodology.py          # Halaman metodologi & keterbatasan
-│   ├── app.py                      # Entrypoint aplikasi Streamlit
-│   ├── common.py                   # Helper UI & generator data demo sintetis
-│   └── requirements.txt            # Dependensi Python untuk dashboard
-├── docs/
-│   └── deployment.md               # Panduan CI/CD, testing, & Streamlit Community Cloud
-├── scripts/
-│   ├── audit_samsung_health.py     # Skrip audit lokal read-only (output ke data_audit/)
-│   └── check_privacy.py            # Pemeriksaan file sensitif & kredensial pada Git
-├── tests/
-│   ├── test_dashboard.py           # Pengujian unit & smoke test dashboard
-│   └── test_privacy.py             # Pengujian guard privasi repositori
-├── .gitignore                      # Aturan pengecualian data privat & artefak lokal
-├── pyproject.toml                  # Konfigurasi Ruff dan pytest
-├── README.md                       # Dokumentasi utama project
-├── requirements.txt                # Dependensi utama (kompatibel Streamlit Cloud)
-└── skills-lock.json                # Metadata kunci skills
+├── .github/                 # Instruksi, skills, dan workflow CI
+├── .agents/                 # Sumber skill dan integrasi agent lokal
+│   ├── skills/              # Sumber skill bersama
+│   └── integrations/        # Konfigurasi skill untuk berbagai agent (lokal)
+├── .streamlit/              # Konfigurasi Streamlit tingkat project
+├── dashboard/               # Aplikasi Streamlit, halaman, aset, dan dependensinya
+├── docs/                    # Dokumentasi metode, dataset, dashboard, dan deployment
+├── notebooks/               # Notebook eksplorasi dan pemodelan
+├── presentations/           # Bahan presentasi (lokal/diabaikan Git)
+├── reports/                 # Laporan analisis (laporan data privat diabaikan Git)
+├── requirements/            # Daftar dependensi per kebutuhan
+├── scripts/                 # Audit, validasi, dan pipeline yang dapat dijalankan
+├── src/                     # Kode Python: samsung_health dan modeling
+├── tests/                   # Pengujian pipeline, model, privasi, dan dashboard
+├── data_audit/              # Hasil audit privat (lokal/diabaikan Git)
+├── data_processed/          # Dataset olahan privat (lokal/diabaikan Git)
+├── pyproject.toml            # Konfigurasi Ruff dan pytest
+├── requirements.txt          # Dependensi utama
+└── README.md                 # Panduan project
 ```
 
-> **Catatan direktori lokal (diabaikan oleh Git):**
-> `samsunghealth_*/` (ekspor mentah), `data_audit/` (hasil audit privat), serta direktori `data/`, `data_raw/`, `data_clean/`, `data_processed/`, `outputs/`, dan `artifacts/` hanya ada secara lokal dan tidak dilacak oleh Git.
-
+> Skill terkelola project berada di `.github/skills/`. Sumber bersama tersimpan di
+> `.agents/skills/`, sedangkan integrasi berbagai agent telah dikelompokkan di
+> `.agents/integrations/` dan diabaikan Git. `data/skills/` masih menjadi junction
+> ke sumber skill bersama. Data Samsung Health, hasil audit, dan dataset olahan
+> tetap lokal dan dikecualikan dari Git.
 ---
 
 ## 4. Teknologi
@@ -203,3 +192,5 @@ Pelatihan masih tertahan verifikasi kontrak waktu, satuan aktivitas dan target
 sesi berikutnya. Dashboard memiliki halaman **Model Evaluation** dengan status
 metrik belum tersedia; belum ada model terbaik. Laporan dan grafik kesehatan
 aktual hanya disimpan lokal pada direktori yang diabaikan Git.
+
+
