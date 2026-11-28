@@ -8,7 +8,8 @@ def render() -> None:
     """Present methodological status of predictive modeling and clustering."""
     setup(
         "Model Evaluation",
-        "Evaluasi kelayakan pemodelan prediktif dan klasterisasi sesuai ruang lingkup penelitian final.",
+        "Evaluasi kelayakan pemodelan prediktif dan klasterisasi sesuai "
+        "ruang lingkup penelitian final.",
     )
     metric_cards(
         [
@@ -31,7 +32,8 @@ def render() -> None:
         "hari pada catatan aktivitas harian memerlukan konfirmasi lebih lanjut agar tidak "
         "menimbulkan kebocoran waktu (*temporal leakage*) terhadap sesi tidur.\n"
         "2. **Verifikasi satuan waktu aktif (`active_time_minutes`):** nilai yang digunakan "
-        "masih merupakan konversi empiris sehingga belum layak dijadikan fitur utama model prediktif.\n"
+        "masih merupakan konversi empiris sehingga belum layak dijadikan fitur utama model "
+        "prediktif.\n"
         "3. **Konfirmasi zona waktu tidur:** konversi cap waktu tidur dari UTC ke waktu lokal "
         "perlu dipastikan konsistensinya di seluruh rentang historis.\n"
         "4. **Definisi target sesi tidur prospektif:** agregasi harian saat ini memilih sesi "
