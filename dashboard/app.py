@@ -50,4 +50,6 @@ with st.sidebar:
             st.page_link(page, label=page.title, icon="", width="stretch")
     st.divider()
 sidebar_controls()
+if st.session_state.pop("data_just_refreshed", False):
+    st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.")
 selected.run()

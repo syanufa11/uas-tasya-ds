@@ -16,6 +16,10 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.samsung_health.metrics import synthetic_sleep_data  # noqa: E402
+from src.samsung_health.realtime_pipeline import (  # noqa: E402
+    DataRefreshManager,
+    PipelineSnapshot,
+)
 
 DATASET_PATH = _REPO_ROOT / "data_processed" / "samsung_health_merged.csv"
 SUMMARY_JSON_PATH = _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
@@ -57,16 +61,108 @@ def setup(title: str, subtitle: str = "") -> None:
         st.info(RESEARCH_LABEL)
 
 
+def _dataset_date_bounds() -> tuple:
+    """Return dynamic (min_date, max_date) from active dataset with safe fallbacks."""
+    try:
+        frame = load_research_dataset()
+        if not frame.empty and "date" in frame.columns:
+            min_d = min(FULL_PERIOD_START, frame["date"].min().date())
+            max_d = max(FULL_PERIOD_END, frame["date"].max().date())
+            return min_d, max_d
+    except Exception:
+        pass
+    return FULL_PERIOD_START, FULL_PERIOD_END
+
+
 def _sync_period_preset() -> None:
     preset = st.session_state.get("period_preset", "Periode Utama")
+    min_d, max_d = _dataset_date_bounds()
     if preset == "Seluruh Dataset":
-        st.session_state["analysis_period"] = (FULL_PERIOD_START, FULL_PERIOD_END)
+        st.session_state["analysis_period"] = (min_d, max_d)
     else:
-        st.session_state["analysis_period"] = (MAIN_PERIOD_START, MAIN_PERIOD_END)
+        st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
+
+
+def get_refresh_manager() -> DataRefreshManager:
+    """Return the centralized DataRefreshManager for all monitored dashboard sources."""
+    return DataRefreshManager(
+        sources={
+            "dataset": DATASET_PATH,
+            "summary": SUMMARY_JSON_PATH,
+        },
+        primary_source="dataset",
+    )
+
+
+def get_data_snapshot() -> PipelineSnapshot:
+    """Capture the latest combined fingerprint of monitored data sources."""
+    return get_refresh_manager().snapshot()
+
+
+def invalidate_data_caches() -> None:
+    """Explicitly clear all Streamlit data caches to guarantee consistency."""
+    _load_research_dataset_cached.clear()
+    _load_focused_summary_cached.clear()
+
+
+def sync_realtime_data_state(force: bool = False) -> tuple[bool, PipelineSnapshot]:
+    """Check for dataset changes, invalidate caches on drift, and update session state."""
+    manager = get_refresh_manager()
+    previous_token = st.session_state.get("active_data_fingerprint")
+    changed, snap = manager.detect_change(previous_token)
+
+    if previous_token is None:
+        st.session_state["active_data_fingerprint"] = snap.version_token
+        st.session_state["last_data_refresh_at"] = snap.checked_at
+        st.session_state["last_data_checked_at"] = snap.checked_at
+        st.session_state["data_refresh_count"] = 0
+        return False, snap
+
+    if changed or force:
+        invalidate_data_caches()
+        st.session_state["active_data_fingerprint"] = snap.version_token
+        st.session_state["last_data_refresh_at"] = snap.checked_at
+        st.session_state["last_data_checked_at"] = snap.checked_at
+        st.session_state["data_refresh_count"] = (
+            int(st.session_state.get("data_refresh_count", 0)) + 1
+        )
+        st.session_state["data_just_refreshed"] = True
+        return True, snap
+
+    st.session_state["last_data_checked_at"] = snap.checked_at
+    return False, snap
+
+
+def render_realtime_watcher() -> None:
+    """Poll monitored data sources on an interval and trigger full app rerun on change."""
+    enabled = bool(st.session_state.get("auto_refresh_enabled", True))
+    interval = int(st.session_state.get("auto_refresh_interval_s", 5))
+    run_every = interval if enabled else None
+
+    @st.fragment(run_every=run_every)
+    def _poll_sources() -> None:
+        changed, snap = sync_realtime_data_state(force=False)
+        if changed:
+            st.rerun(scope="app")
+        source_label = "CSV Kanonik" if snap.primary_exists else "Synthetic Fallback"
+        refresh_count = int(st.session_state.get("data_refresh_count", 0))
+        last_refresh = st.session_state.get("last_data_refresh_at", snap.checked_at)
+        status_mode = f"Aktif ({interval}d)" if enabled else "Nonaktif"
+        st.caption(
+            f"Status: **{status_mode}** · Sumber: {source_label}\n\n"
+            f"Versi: `{snap.version_token[:8]}` · Pembaruan: {refresh_count}×\n\n"
+            f"Terakhir sinkron: {last_refresh}"
+        )
+
+    _poll_sources()
 
 
 def sidebar_controls() -> None:
     """Entrypoint controls persist across all pages via Streamlit's common frame."""
+    # Ensure baseline fingerprint is initialized before loading data
+    sync_realtime_data_state(force=False)
+    min_date, max_date = _dataset_date_bounds()
+
     with st.sidebar:
         st.caption("RESEARCH WORKSPACE · UAS DATA SCIENCE")
         st.subheader("Filter Analisis", anchor=False)
@@ -84,14 +180,33 @@ def sidebar_controls() -> None:
         )
         icon_caption("Kalender pengamatan", "calendar-days", "analysis_calendar_heading")
         if "analysis_period" not in st.session_state:
-            st.session_state["analysis_period"] = (MAIN_PERIOD_START, MAIN_PERIOD_END)
+            st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_date))
         st.date_input(
             "Rentang tanggal",
-            min_value=FULL_PERIOD_START,
-            max_value=FULL_PERIOD_END,
+            min_value=min_date,
+            max_value=max_date,
             key="analysis_period",
         )
         st.selectbox("Jenis hari", ["Semua", "Hari kerja", "Akhir pekan"], key="day_type")
+        st.divider()
+        st.subheader("Real-Time Data Pipeline", anchor=False)
+        st.toggle(
+            "Pembaruan Otomatis (Real-Time)",
+            value=True,
+            key="auto_refresh_enabled",
+            help="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
+        )
+        st.selectbox(
+            "Interval cek (detik)",
+            [2, 5, 10, 30],
+            index=1,
+            key="auto_refresh_interval_s",
+            disabled=not st.session_state.get("auto_refresh_enabled", True),
+        )
+        if st.button("Segarkan Data Sekarang", width="stretch", key="manual_refresh_btn"):
+            sync_realtime_data_state(force=True)
+            st.rerun(scope="app")
+        render_realtime_watcher()
         st.divider()
         icon_caption(
             "Tampilan terang/gelap: menu ⋮ → Settings → Appearance.",
@@ -130,12 +245,17 @@ def _fallback_synthetic_dataset() -> pd.DataFrame:
 
 
 @st.cache_data
-def load_research_dataset() -> pd.DataFrame:
-    """Load canonical Samsung Health merged dataset without destructive imputation."""
-    if not DATASET_PATH.is_file():
+def _load_research_dataset_cached(version_token: str, dataset_path_str: str) -> pd.DataFrame:
+    """Cached canonical loader keyed by version_token for automatic cache invalidation."""
+    _ = version_token  # Explicitly part of Streamlit cache key
+    dataset_path = Path(dataset_path_str)
+    if not dataset_path.is_file():
         return _fallback_synthetic_dataset()
-    df = pd.read_csv(DATASET_PATH)
-    df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+    df = pd.read_csv(dataset_path)
+    try:
+        df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+    except ValueError:
+        df["date"] = pd.to_datetime(df["date"], dayfirst=True, format="mixed")
     numeric_cols = [
         "sleep_duration_minutes",
         "sleep_interval_minutes",
@@ -157,12 +277,26 @@ def load_research_dataset() -> pd.DataFrame:
     return df.sort_values("date").reset_index(drop=True)
 
 
+def load_research_dataset(version_token: str | None = None) -> pd.DataFrame:
+    """Load canonical Samsung Health merged dataset with automatic cache invalidation."""
+    token = version_token or get_data_snapshot().version_token
+    return _load_research_dataset_cached(token, str(DATASET_PATH))
+
+
 @st.cache_data
-def load_focused_summary() -> dict:
-    """Load validated focused analysis summary JSON."""
-    if not SUMMARY_JSON_PATH.exists():
+def _load_focused_summary_cached(version_token: str, summary_path_str: str) -> dict:
+    """Cached focused summary JSON loader keyed by version_token."""
+    _ = version_token  # Explicitly part of Streamlit cache key
+    summary_path = Path(summary_path_str)
+    if not summary_path.exists():
         return {}
-    return json.loads(SUMMARY_JSON_PATH.read_text(encoding="utf-8"))
+    return json.loads(summary_path.read_text(encoding="utf-8"))
+
+
+def load_focused_summary(version_token: str | None = None) -> dict:
+    """Load validated focused analysis summary JSON with automatic cache invalidation."""
+    token = version_token or get_data_snapshot().version_token
+    return _load_focused_summary_cached(token, str(SUMMARY_JSON_PATH))
 
 
 def analysis_data() -> pd.DataFrame:

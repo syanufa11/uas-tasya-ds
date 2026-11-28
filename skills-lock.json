@@ -1,6 +1,41 @@
 {
   "version": 2,
   "skills": {
+    "banner-design": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/banner-design/SKILL.md",
+      "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d"
+    },
+    "brand": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/brand/SKILL.md",
+      "computedHash": "b721d41906980d52b9563fe81ecc0fb39785ac12151b936a8080e11c4d4c7b8f"
+    },
+    "design": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/design/SKILL.md",
+      "computedHash": "9ae95b3297d9fb2ab5149e46d4819183072f9c977fa9db3df1d87686c57850c3"
+    },
+    "design-system": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "computedHash": "9d5c24edd9030632a5fbe859c2b74758433e8788111bd77a25539ee018062c65"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
     "gsap-core": {
       "source": "greensock/gsap-skills",
       "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
@@ -113,12 +148,117 @@
       "skillPath": "lenis-vue/SKILL.md",
       "computedHash": "ac721f70595ad1c0b497707c84d95787a5239ab3727f0b6a5c1e885e2b82d520"
     },
+    "mui": {
+      "source": "softaworks/agent-toolkit",
+      "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "sourceType": "github",
+      "skillPath": "skills/mui/SKILL.md",
+      "computedHash": "a9632281547ca520c3e633145bdaf6ac40e4717d7fe7bf2e29b788c4d7767465"
+    },
+    "playwright-ci": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "ci/SKILL.md",
+      "computedHash": "1f597f020b342cdecb66a1da3363bd9252903e8c07746b58c09b256ac5fb2ee3"
+    },
+    "playwright-cli": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "playwright-cli/SKILL.md",
+      "computedHash": "00ce6a10c3d9a5ba1e71ad07bd6c91764c8d68e0b5f7ed0a47cac0af9d3d7576"
+    },
+    "playwright-core": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "core/SKILL.md",
+      "computedHash": "17c4007a74bda7ff832bdfc267039091b46b3d0b0cdde79c4dc9fcacb94f6504"
+    },
+    "playwright-frontend": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "frontend/SKILL.md",
+      "computedHash": "39e5648201b6a01a7aed10ae81c7db9a6e9f155a317b09c4e2707a16252f6c61"
+    },
+    "playwright-migration": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "migration/SKILL.md",
+      "computedHash": "e920d81d2fdcd546e130551d5a402d5fc669839dd27ef5853be6284fbf675a8d"
+    },
+    "playwright-pom": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "pom/SKILL.md",
+      "computedHash": "b3596ff5b92f575700ed1e5747d9690b3ebf2422e6e53d69ea80f84a9692d43f"
+    },
+    "playwright-qa": {
+      "source": "testdino-hq/playwright-skill",
+      "commit": "301af1e4f068147251832e9c8c85935c1a23d46a",
+      "sourceType": "github",
+      "skillPath": "qa/SKILL.md",
+      "computedHash": "580fe7b066962479648fa40984b878b373d05a5190b5cc24fb7014a5b7bd5c59"
+    },
     "skill-creator": {
       "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "sourceType": "github",
       "skillPath": "skills/skill-creator/SKILL.md",
       "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc"
+    },
+    "slides": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/slides/SKILL.md",
+      "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287"
+    },
+    "ui-styling": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-styling/SKILL.md",
+      "computedHash": "3f83a2e04d71198be3095a47555d35822e43b6e2015e95b5a4cd2bd8177ae2e0"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "e960cc1c18fed7c3a88e4c2129157e35939e5e039b44b1e8d6b333fafa7653bb"
+    },
+    "vercel-composition-patterns": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
     }
   }
 }

@@ -91,7 +91,7 @@ def test_public_model_page_has_no_private_imports_or_fake_metrics():
     at.run(timeout=30)
     assert not at.exception
     assert len(at.table) == 1
-    assert "BLOCKED (Belum dilatih)" in at.table[0].value.to_string()
+    assert "Ditangguhkan" in at.table[0].value.to_string()
     assert not at.get("plotly_chart")
 
 

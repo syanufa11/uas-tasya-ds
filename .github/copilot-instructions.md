@@ -19,5 +19,5 @@
 - Cocokkan isi PPTX dan DOCX dengan artefak analisis yang sama. Jangan membuat hasil, angka, atau sitasi fiktif; tandai data sintetis dan bagian yang belum tersedia. Laporkan validasi struktur, pembukaan aplikasi, dan QA visual secara terpisah.
 - Prioritaskan kode sederhana, modular, dan mudah diuji; hindari *overengineering* dan jangan melakukan refactoring besar tanpa kebutuhan yang jelas.
 - Pertahankan kompatibilitas dengan Google Colab dan Streamlit; pisahkan logika pemrosesan/analisis (`src/`) dari tampilan UI (`dashboard/`).
-- Jangan mengarang hasil pengujian; jalankan `ruff` dan `pytest` berbasis fixture sintetis sesuai perubahan lalu laporkan hasil aktualnya.
+- Setelah mengedit file kode, jalankan pengujian Python (`pytest`) terlebih dahulu hanya pada file test yang terkait dengan perubahan (jangan menjalankan seluruh test suite sekaligus kecuali memang diperlukan), serta jalankan `ruff` jika relevan; jangan mengarang hasil pengujian dan selalu laporkan hasil aktualnya.
 - Untuk pekerjaan animasi web, gunakan skill motion yang relevan seperti `gsap-*`, `lenis-*`, dan `motion-dna`; baca hanya skill yang sesuai dengan tugas. Motion DNA tersedia di `.agents/skills/motion-dna/SKILL.md`.
