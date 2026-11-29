@@ -1254,18 +1254,6 @@ img[data-testid="stLogo"] {{
   text-underline-offset: 2px;
 }}
 
-.si-topbar-brand {{
-  position: fixed;
-  top: 0;
-  right: 3.5rem;
-  height: 3.75rem;
-  z-index: 999991;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  pointer-events: auto;
-}}
-
 .si-sidebar-footer {{
   position: sticky;
   bottom: 0;
@@ -1292,36 +1280,6 @@ img[data-testid="stLogo"] {{
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}}
-
-.si-sidebar-meta {{
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}}
-
-.si-sidebar-meta-title {{
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: {colors.text_primary};
-  line-height: 1.3;
-}}
-
-.si-sidebar-meta-ver {{
-  font-size: 0.65rem;
-  font-family: var(--si-font-mono);
-  color: {colors.success};
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}}
-
-.si-pulse-dot {{
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: {colors.success};
-  display: inline-block;
 }}
 
 .si-pagination-info {{

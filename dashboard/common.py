@@ -486,23 +486,6 @@ def sidebar_controls() -> None:
                 st.rerun(scope="app")
             render_realtime_watcher()
 
-    from version import get_version_info
-
-    ver = get_version_info().get("version", "1.2-alpha")
-    st.html(
-        f"""
-        <div class="si-topbar-brand">
-          <div class="si-sidebar-meta">
-            <span class="si-sidebar-meta-title">Samsung Health Pipeline</span>
-            <span class="si-sidebar-meta-ver">
-              <span class="si-pulse-dot"></span>v{ver}
-            </span>
-          </div>
-        </div>
-        """
-    )
-
-
 def _empty_research_dataset() -> pd.DataFrame:
     """Empty canonical DataFrame returned when neither local CSV nor uploaded CSV is available."""
     return pd.DataFrame(
