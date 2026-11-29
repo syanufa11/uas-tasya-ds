@@ -304,7 +304,10 @@ def _compute_fallback_model_results() -> tuple[dict[str, Any], pd.DataFrame | No
 
     models = {
         "DummyRegressor (Baseline Median)": Pipeline(
-            [("imputer", SimpleImputer(strategy="median")), ("model", DummyRegressor(strategy="median"))]
+            [
+                ("imputer", SimpleImputer(strategy="median")),
+                ("model", DummyRegressor(strategy="median")),
+            ]
         ),
         "LinearRegression": Pipeline(
             [
@@ -366,10 +369,12 @@ def _compute_fallback_model_results() -> tuple[dict[str, Any], pd.DataFrame | No
         ],
         "metrics": metrics,
         "rf_feature_importance": {
-            feat: round(float(val), 4) for feat, val in zip(features, rf_model.feature_importances_)
+            feat: round(float(val), 4)
+            for feat, val in zip(features, rf_model.feature_importances_, strict=True)
         },
         "lr_standardized_coef": {
-            feat: round(float(val), 4) for feat, val in zip(features, lr_model.coef_)
+            feat: round(float(val), 4)
+            for feat, val in zip(features, lr_model.coef_, strict=True)
         },
     }
     pred_df = pd.DataFrame(
