@@ -1,4 +1,4 @@
-"""Sleep Patterns view: duration distribution, sleep/wake timing, weekday vs weekend."""
+"""Sleep Patterns helper view: duration distribution, sleep/wake timing, weekday vs weekend."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from common import (
     analysis_data,
     empty_state,
     section_header,
-    setup,
 )
 from ui_components import (
     render_callout,
@@ -30,16 +29,9 @@ RECOMMENDED_SLEEP_MIN = 420.0
 RECOMMENDED_SLEEP_H = 7.0
 
 
-def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
-    """Render sleep patterns section using validated research dataset."""
-    if not embedded:
-        setup(
-            "Sleep Analytics",
-            (
-                "Distribusi durasi tidur, pola jam tidur–bangun, "
-                "serta perbandingan hari kerja dan akhir pekan."
-            ),
-        )
+def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+    """Render sleep patterns section embedded within Stage 3."""
+    _ = embedded
     frame = analysis_data() if df is None else df
     if frame.empty or "sleep_duration_minutes" not in frame.columns:
         empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
@@ -248,7 +240,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
         "Observasi dengan nilai tidur hilang **tidak diimputasi menjadi nol**. "
         "Tahapan tidur (REM/Deep), Sleep Score, dan Sleep Efficiency tidak tersedia "
         "pada ekspor dataset Samsung Health ini. Untuk eksplorasi records harian, "
-        "lihat **Eksplorasi Dataset Terfilter** pada halaman *Ringkasan & Peta 10 Tahap*.",
+        "lihat **Eksplorasi Dataset Terfilter** pada halaman *Ringkasan & Temuan Utama*.",
         title="Batasan data tidur",
         kind="info",
     )

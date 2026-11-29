@@ -115,7 +115,8 @@ def render_kpi_grid(
         return
 
     cols = min(len(normalized), max_columns)
-    with st.grid(cols, min_column_width=min_column_width, gap="medium"):
+    effective_min_w = min(min_column_width, 155) if cols >= 4 else min_column_width
+    with st.grid(cols, min_column_width=effective_min_w, gap="medium"):
         for kpi in normalized:
             render_kpi_card(
                 title=kpi.label,

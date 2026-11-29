@@ -27,12 +27,14 @@ def render_search(
         label,
         placeholder=placeholder,
         key=key,
+        type="search",
         icon=":material/search:",
         help=help_text,
         disabled=disabled,
         label_visibility=label_visibility,
+        live=True,
     )
-    return val.strip()
+    return (val or "").strip()
 
 
 def render_text_input(

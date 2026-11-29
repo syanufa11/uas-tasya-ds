@@ -39,24 +39,49 @@ def test_app_and_all_10_stages_render_without_exception() -> None:
         stage_at = AppTest.from_string(src).run(timeout=30)
         assert not stage_at.exception, f"Stage {i} raised: {stage_at.exception}"
 
-    for view_name in (
-        "overview",
-        "sleep",
-        "activity",
-        "relationship",
-        "quality",
-        "methodology",
-        "model_evaluation",
-    ):
+    active_views = (
+        ("overview", "from views import overview", "overview.render()"),
+        (
+            "sleep",
+            "from views import research_pages",
+            "research_pages.render_sleep_page()",
+        ),
+        (
+            "activity",
+            "from views import research_pages",
+            "research_pages.render_activity_page()",
+        ),
+        (
+            "relationship",
+            "from views import research_pages",
+            "research_pages.render_relationship_page()",
+        ),
+        (
+            "data_quality",
+            "from views import research_pages",
+            "research_pages.render_data_quality_page()",
+        ),
+        (
+            "modeling_conclusions",
+            "from views import research_pages",
+            "research_pages.render_modeling_conclusions_page()",
+        ),
+        (
+            "ten_stages",
+            "from views import research_pages",
+            "research_pages.render_ten_stages_page()",
+        ),
+    )
+    for view_name, import_stmt, call_stmt in active_views:
         src = (
             f"import sys; sys.path.insert(0, {str(DASHBOARD_DIR)!r})\n"
             "from common import sidebar_controls\n"
-            f"from views import {view_name}\n"
+            f"{import_stmt}\n"
             "sidebar_controls()\n"
-            f"{view_name}.render()\n"
+            f"{call_stmt}\n"
         )
         view_at = AppTest.from_string(src).run(timeout=30)
-        assert not view_at.exception, f"Legacy view {view_name} raised: {view_at.exception}"
+        assert not view_at.exception, f"View {view_name} raised: {view_at.exception}"
 
 
 if __name__ == "__main__":

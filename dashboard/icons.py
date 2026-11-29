@@ -31,17 +31,13 @@ ICONS = frozenset(
     }
 )
 PAGE_ICONS = {
-    "Ringkasan & Peta 10 Tahap": "layout-dashboard",
-    "1. Business Understanding": "book-open",
-    "2. Mengumpulkan Data": "download",
-    "3. Menelaah Data": "chart-no-axes-combined",
-    "4. Memvalidasi Data": "shield-check",
-    "5. Menentukan Objek Data": "sliders-horizontal",
-    "6. Membersihkan Data": "settings",
-    "7. Mengkonstruksi Data": "calendar-days",
-    "8. Menentukan Label Data": "moon",
-    "9. Membangun Model": "footprints",
-    "10. Mengevaluasi Hasil Pemodelan": "flask-conical",
+    "Ringkasan & Temuan Utama": "layout-dashboard",
+    "Pola & Konsistensi Tidur": "moon",
+    "Pola Aktivitas Fisik": "footprints",
+    "Hubungan Aktivitas & Tidur": "chart-no-axes-combined",
+    "Data & Kualitas Dataset": "shield-check",
+    "Benchmark Model & Kesimpulan": "flask-conical",
+    "10 Tahap Data Science": "book-open",
 }
 _TAGS = {"svg", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
 _ATTRS = {

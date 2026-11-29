@@ -1,4 +1,4 @@
-"""Sleep Consistency view: schedule variability, weekly trends, and activity calendar."""
+"""Sleep Consistency helper view: schedule variability, weekly trends, and activity calendar."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from common import (
     empty_state,
     metric_cards,
     section_header,
-    setup,
 )
 from ui_components import KPIItem, render_callout, render_toggle, render_toolbar
 
@@ -24,13 +23,9 @@ from src.samsung_health.metrics import (
 )
 
 
-def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
-    """Render sleep consistency section using validated research dataset."""
-    if not embedded:
-        setup(
-            "Sleep Analytics",
-            "Variasi jadwal tidur, tren mingguan, dan kalender durasi tidur.",
-        )
+def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+    """Render sleep consistency section embedded within Stage 3."""
+    _ = embedded
     frame = analysis_data() if df is None else df
     sleep_df = frame.dropna(subset=["sleep_duration_minutes"]).copy()
     if sleep_df.empty:

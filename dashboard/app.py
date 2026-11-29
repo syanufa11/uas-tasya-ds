@@ -27,7 +27,7 @@ from local_storage import (  # noqa: E402
     persist_preferences_to_local_storage,
 )
 from theme import inject_global_styles  # noqa: E402
-from views import overview, stages, ui_playground  # noqa: E402
+from views import overview, research_pages  # noqa: E402
 
 
 def _configure_brand_logo() -> None:
@@ -40,86 +40,59 @@ def _configure_brand_logo() -> None:
 
 hydrate_preferences_from_local_storage()
 
-_dev_mode = bool(
-    st.session_state.get("dev_ui_playground", False)
-    or st.query_params.get("dev") == "1"
-)
-
-eval_items = [
-    NavItem("8. Menentukan Label Data", "stage-8", ":material/label:", stages.render_stage_8),
-    NavItem("9. Membangun Model", "stage-9", ":material/model_training:", stages.render_stage_9),
+data_model_items = [
     NavItem(
-        "10. Mengevaluasi Hasil Pemodelan",
-        "stage-10",
+        "Data & Kualitas Dataset",
+        "data-quality",
+        ":material/database:",
+        research_pages.render_data_quality_page,
+    ),
+    NavItem(
+        "Benchmark Model & Kesimpulan",
+        "modeling-conclusions",
         ":material/science:",
-        stages.render_stage_10,
+        research_pages.render_modeling_conclusions_page,
+    ),
+    NavItem(
+        "10 Tahap Data Science",
+        "ten-stages",
+        ":material/map:",
+        research_pages.render_ten_stages_page,
     ),
 ]
-if _dev_mode:
-    eval_items.append(
-        NavItem("UI Playground", "ui-playground", ":material/widgets:", ui_playground.render)
-    )
 
 nav_sections = build_sidebar_navigation(
     {
-        "Ringkasan Eksekutif": [
+        "Ringkasan Penelitian": [
             NavItem(
-                "Ringkasan & Peta 10 Tahap",
+                "Ringkasan & Temuan Utama",
                 "overview",
                 ":material/dashboard:",
                 overview.render,
                 default=True,
             ),
         ],
-        "Tahap 1–2: Bisnis & Data": [
+        "Hasil Analisis Pola": [
             NavItem(
-                "1. Business Understanding",
-                "stage-1",
-                ":material/business_center:",
-                stages.render_stage_1,
+                "Pola & Konsistensi Tidur",
+                "sleep-patterns",
+                ":material/bedtime:",
+                research_pages.render_sleep_page,
             ),
             NavItem(
-                "2. Mengumpulkan Data",
-                "stage-2",
-                ":material/cloud_download:",
-                stages.render_stage_2,
-            ),
-        ],
-        "Tahap 3–4: Telaah & Validasi": [
-            NavItem(
-                "3. Menelaah Data",
-                "stage-3",
-                ":material/analytics:",
-                stages.render_stage_3,
+                "Pola Aktivitas Fisik",
+                "physical-activity",
+                ":material/directions_walk:",
+                research_pages.render_activity_page,
             ),
             NavItem(
-                "4. Memvalidasi Data",
-                "stage-4",
-                ":material/verified_user:",
-                stages.render_stage_4,
+                "Hubungan Aktivitas & Tidur",
+                "relationship",
+                ":material/scatter_plot:",
+                research_pages.render_relationship_page,
             ),
         ],
-        "Tahap 5–7: Persiapan & Konstruksi": [
-            NavItem(
-                "5. Menentukan Objek Data",
-                "stage-5",
-                ":material/filter_alt:",
-                stages.render_stage_5,
-            ),
-            NavItem(
-                "6. Membersihkan Data",
-                "stage-6",
-                ":material/cleaning_services:",
-                stages.render_stage_6,
-            ),
-            NavItem(
-                "7. Mengkonstruksi Data",
-                "stage-7",
-                ":material/build:",
-                stages.render_stage_7,
-            ),
-        ],
-        "Tahap 8–10: Label, Model & Evaluasi": eval_items,
+        "Data, Model & Kesimpulan": data_model_items,
     }
 )
 

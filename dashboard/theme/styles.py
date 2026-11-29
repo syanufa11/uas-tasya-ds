@@ -119,6 +119,25 @@ html {{
   background: {scrollbar_thumb_hover};
 }}
 
+/* Compact KPI metric delta caption so date ranges fit cleanly on 4-column grids */
+[data-testid="stMetricDelta"],
+[data-testid="stMetricDelta"] > div {{
+  font-size: 0.72rem !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}}
+
+/* Allow long sub-stage labels in segmented control tabs to wrap cleanly */
+[data-testid="stSegmentedControl"] button,
+[data-testid="stSegmentedControl"] button p {{
+  white-space: normal !important;
+  height: auto !important;
+  text-align: left !important;
+  line-height: 1.3 !important;
+}}
+
 /* Prevent accidental horizontal overflow across responsive viewports */
 .stApp {{
   overflow-x: clip;

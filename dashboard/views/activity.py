@@ -1,4 +1,4 @@
-"""Physical Activity page: daily steps and active time analysis."""
+"""Physical Activity helper view: daily steps and active time analysis (embedded in Stage 3)."""
 
 from __future__ import annotations
 
@@ -6,10 +6,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 from charts import show_altair_chart
-from common import PALETTE, analysis_data, empty_state, metric_cards, section_header, setup
+from common import PALETTE, analysis_data, empty_state, section_header
 from sot import iqr_outlier_count
 from ui_components import (
-    KPIItem,
     render_filter_control,
     render_insight_panel,
     render_summary_card,
@@ -18,54 +17,15 @@ from ui_components import (
 )
 
 
-def render(df=None, *, embedded: bool = False) -> None:
-    if not embedded:
-        setup(
-            "Activity Overview",
-            "Distribusi dan tren harian langkah (`step_count`) "
-            "serta waktu aktif (`active_time_minutes`).",
-        )
+def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+    """Render physical activity visualizations embedded within Stage 3."""
+    _ = embedded
     frame = analysis_data() if df is None else df
     if frame.empty:
         empty_state()
         return
 
     step_outliers = iqr_outlier_count(frame["step_count"])
-    if not embedded:
-        metric_cards(
-            [
-                KPIItem(
-                    label="Rata-rata langkah",
-                    value=f"{frame['step_count'].mean():,.0f}",
-                    caption="langkah / hari",
-                    chart_data=frame["step_count"].dropna().tail(30).tolist() or None,
-                    chart_type="bar",
-                    help_text="Rata-rata jumlah langkah harian pada periode aktif.",
-                ),
-                KPIItem(
-                    label="Median langkah",
-                    value=f"{frame['step_count'].median():,.0f}",
-                    caption="langkah / hari",
-                    help_text="Nilai tengah langkah harian (lebih tahan terhadap hari ekstrem).",
-                ),
-                KPIItem(
-                    label="Rata-rata active time",
-                    value=f"{frame['active_time_minutes'].mean():.1f} mnt",
-                    caption="konversi empiris*",
-                    chart_data=frame["active_time_minutes"].dropna().tail(30).tolist() or None,
-                    chart_type="line",
-                    help_text="Rata-rata waktu aktif harian (konversi empiris).",
-                ),
-                KPIItem(
-                    label="Outlier 1,5×IQR",
-                    value=str(step_outliers),
-                    caption="tidak dihapus (non-destruktif)",
-                    help_text=(
-                        "Jumlah observasi langkah di luar batas 1,5×IQR yang tetap dipertahankan."
-                    ),
-                ),
-            ]
-        )
 
     with render_toolbar(key="chart_activity"):
         ctrl1, ctrl2 = render_toolbar_columns([3, 2])
@@ -271,5 +231,5 @@ def render(df=None, *, embedded: bool = False) -> None:
     st.caption(
         "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris; "
         "outlier 1,5×IQR dipertahankan (non-destruktif). Untuk eksplorasi records harian, "
-        "lihat halaman *Ringkasan & Peta 10 Tahap*."
+        "lihat halaman *Ringkasan & Temuan Utama*."
     )

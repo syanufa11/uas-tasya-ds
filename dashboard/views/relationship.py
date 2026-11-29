@@ -1,4 +1,4 @@
-"""Exploratory same-day associations between physical activity and sleep, never causal."""
+"""Exploratory same-day associations between physical activity and sleep (embedded in Stage 3)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from common import (
     load_focused_summary,
     metric_cards,
     section_header,
-    setup,
 )
 from sot import (
     compute_correlations as _correlations,
@@ -37,14 +36,9 @@ from ui_components import (
 )
 
 
-def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
-    """Render redesigned exploratory Sleep & Activity Relationship view."""
-    if not embedded:
-        setup(
-            "Sleep vs Activity",
-            "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur "
-            "pada tanggal bangun yang sama (bukan sebab-akibat).",
-        )
+def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+    """Render exploratory Sleep & Activity Relationship section embedded within Stage 3."""
+    _ = embedded
     frame = analysis_data() if df is None else df
     if frame.empty:
         empty_state()
@@ -313,5 +307,5 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
         "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris. "
         "Pada dataset kanonik periode utama, `step_count` dan `active_time_minutes` "
         "sangat berkorelasi (r = 0,9968). Untuk eksplorasi records pasangan harian, "
-        "lihat halaman *Ringkasan & Peta 10 Tahap*."
+        "lihat halaman *Ringkasan & Temuan Utama*."
     )

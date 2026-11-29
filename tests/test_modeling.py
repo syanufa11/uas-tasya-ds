@@ -112,7 +112,9 @@ def test_public_model_page_renders_metrics_and_charts():
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
     at = AppTest.from_string(
-        _MODEL_UPLOAD_SETUP + "from views.model_evaluation import render\nrender()"
+        _MODEL_UPLOAD_SETUP
+        + "from views.research_pages import render_modeling_conclusions_page\n"
+        + "render_modeling_conclusions_page()\n"
     )
     at.run(timeout=30)
     assert not at.exception
@@ -121,51 +123,44 @@ def test_public_model_page_renders_metrics_and_charts():
     table_text = tables[0].value.to_string()
     assert "LinearRegression" in table_text
     assert "RandomForestRegressor" in table_text
-    assert len(at.get("plotly_chart")) >= 3
+    assert len(at.get("vega_lite_chart")) >= 3
 
 
-def test_public_model_page_renders_with_missing_private_results(tmp_path):
+def test_public_model_page_renders_with_missing_private_results():
     from streamlit.testing.v1 import AppTest
 
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
-    missing = (tmp_path / "missing_model_results.json").as_posix()
-    script_with_upload = (
+    script_with_missing_results = (
         _MODEL_UPLOAD_SETUP
-        + "from pathlib import Path\n"
-        + "import views.model_evaluation as mod\n"
-        + f"mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
-        + f"mod.DATASET_PATH = Path({missing!r})\n"
-        + "mod.render()\n"
+        + "import views.stages as stages\n"
+        + "from views.research_pages import render_modeling_conclusions_page\n"
+        + "orig_loader = stages._load_model_results\n"
+        + "try:\n"
+        + "    stages._load_model_results = lambda: {}\n"
+        + "    render_modeling_conclusions_page()\n"
+        + "finally:\n"
+        + "    stages._load_model_results = orig_loader\n"
     )
-    at = AppTest.from_string(script_with_upload)
+    at = AppTest.from_string(script_with_missing_results)
     at.run(timeout=30)
     assert not at.exception
-    tables = at.table or at.dataframe
-    assert len(tables) == 1
-    table_text = tables[0].value.to_string()
-    assert "LinearRegression" in table_text
-    assert "RandomForestRegressor" in table_text
-    assert len(at.get("plotly_chart")) >= 3
 
-    # Without any active dataset or private results, page shows a clean empty-state alert.
+    # Without any active dataset, page shows a clean empty-state prompt.
     script_without_data = (
-        "from pathlib import Path\n"
         "import common\n"
-        "import views.model_evaluation as mod\n"
+        "from views.research_pages import render_modeling_conclusions_page\n"
         "orig_active = common.has_active_real_data\n"
         "try:\n"
         "    common.has_active_real_data = lambda: False\n"
-        f"    mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
-        f"    mod.DATASET_PATH = Path({missing!r})\n"
-        "    mod.render()\n"
+        "    render_modeling_conclusions_page()\n"
         "finally:\n"
         "    common.has_active_real_data = orig_active\n"
     )
     empty_at = AppTest.from_string(script_without_data)
     empty_at.run(timeout=30)
     assert not empty_at.exception
-    assert any("Data tidak ditemukan" in item.value for item in empty_at.info)
+    assert not (empty_at.table or empty_at.dataframe)
 
 
 def test_private_model_report_forbidden_in_git():

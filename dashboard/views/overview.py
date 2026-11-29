@@ -1,8 +1,7 @@
-"""Executive Overview & 10-Stage Data Science Roadmap (Single Source of Truth landing page)."""
+"""Executive Overview & Key Research Findings (landing page aligned with final presentation)."""
 
 from __future__ import annotations
 
-import pandas as pd
 import streamlit as st
 from common import (
     active_data_source_label,
@@ -11,28 +10,31 @@ from common import (
     format_date_id,
     format_datetime_id,
     get_data_snapshot,
+    load_focused_summary,
     metric_cards,
     require_active_dataset,
     section_header,
     setup,
 )
-from sot import RESEARCH_TITLE, STAGE_REGISTRY
+from sot import CANONICAL_AUDIT_FACTS, RESEARCH_TITLE
 from ui_components import (
     KPIItem,
+    render_callout,
+    render_content_panel,
     render_data_explorer,
-    render_data_table,
     render_info_card,
+    render_insight_panel,
 )
 
 from src.samsung_health.metrics import compute_sleep_overview_kpis
 
 
 def render() -> None:
-    """Render the deduplicated Executive Overview, 10-Stage Roadmap, and unified Data Explorer."""
+    """Render the research overview: problem, objectives, KPIs, key findings, and data explorer."""
     setup(
         RESEARCH_TITLE,
-        "Ringkasan eksekutif, peta 10 tahapan Data Science, metadata dataset kanonik, "
-        "dan satu-satunya eksplorasi data terfilter.",
+        "Dashboard hasil penelitian UAS Data Science — menyajikan pola tidur, aktivitas fisik, "
+        "hubungan keduanya, kualitas data, serta benchmark regresi kronologis secara ringkas.",
     )
 
     source_label = active_data_source_label()
@@ -54,7 +56,7 @@ def render() -> None:
     mean_active = float(df["active_time_minutes"].mean())
     coverage_pct = (len(sleep_df) / len(df) * 100.0) if len(df) else 0.0
 
-    # 1. Hero KPI Row (Single Source of Truth summary — not duplicated verbatim on stage pages)
+    # 1. Hero KPI Row (Single Source of Truth summary)
     metric_cards(
         [
             KPIItem(
@@ -66,7 +68,7 @@ def render() -> None:
                 help_text="Rata-rata durasi tidur utama pada hari dengan catatan tidur valid.",
             ),
             KPIItem(
-                label="Rata-rata langkah",
+                label="Rata-rata langkah harian",
                 value=f"{mean_steps:,.0f}",
                 caption=f"langkah/hari (n={int(df['step_count'].notna().sum())})",
                 chart_data=df["step_count"].dropna().tail(30).tolist() or None,
@@ -74,12 +76,14 @@ def render() -> None:
                 help_text="Rata-rata jumlah langkah harian pada periode filter aktif.",
             ),
             KPIItem(
-                label="Rata-rata active time",
+                label="Rata-rata waktu aktif",
                 value=f"{mean_active:.1f} mnt",
                 caption="konversi empiris*",
                 chart_data=df["active_time_minutes"].dropna().tail(30).tolist() or None,
                 chart_type="line",
-                help_text="Rata-rata waktu aktif harian (hasil konversi empiris).",
+                help_text=(
+                    "Rata-rata waktu aktif harian (hasil konversi empiris active_time / 60000)."
+                ),
             ),
             KPIItem(
                 label="Cakupan observasi tidur",
@@ -90,11 +94,94 @@ def render() -> None:
         ]
     )
 
-    # 2. Single Source of Truth Dataset & Sync Metadata Panel
+    # 2. Latar Belakang, Permasalahan & Tujuan Penelitian (Aligned with PPT Slides 3–4)
+    col_bg, col_obj = st.columns(2, gap="medium")
+    with col_bg:
+        with render_content_panel(
+            "Latar Belakang & Permasalahan", icon=":material/help_outline:"
+        ):
+            st.markdown(
+                "**Masalah Utama:** Catatan harian Samsung Health menyimpan banyak detail "
+                "aktivitas fisik dan tidur, tetapi belum langsung memudahkan pengguna melihat "
+                "pola aktivitas dan kebiasaan tidur dari waktu ke waktu dalam satu tampilan.\n\n"
+                "**Pendekatan Penelitian:** Proyek ini menyusun dataset terstruktur dari ekspor "
+                "Samsung Health (satu pengguna, N = 1), melakukan analisis pola secara "
+                "**deskriptif dan eksploratif** (bukan kausal), serta menguji benchmark "
+                "regresi terawasi untuk memprediksi durasi tidur secara kronologis."
+            )
+    with col_obj:
+        with render_content_panel("Tujuan Penelitian", icon=":material/flag:"):
+            st.markdown(
+                "1. **Dataset Terstruktur:** Membersihkan dan mengintegrasikan catatan tidur "
+                f"dan aktivitas menjadi tabel harian ({CANONICAL_AUDIT_FACTS['full_rows']} hari × "
+                f"{CANONICAL_AUDIT_FACTS['full_cols']} kolom).\n"
+                "2. **Analisis Pola Tidur & Aktivitas:** Mengidentifikasi distribusi, ritme "
+                "jadwal tidur/bangun, perbedaan hari kerja vs akhir pekan, serta tren waktu.\n"
+                "3. **Evaluasi Hubungan & Benchmark Model:** Menguji asosiasi aktivitas–tidur "
+                "serta membandingkan *Dummy*, *Linear Regression*, dan *Random Forest*.\n"
+                "4. **Dashboard Interaktif:** Menyajikan temuan secara komunikatif dan mudah "
+                "dieksplorasi tanpa harus membaca kode notebook."
+            )
+
+    # 3. Ringkasan Temuan Utama (Verified from focused_analysis_summary.json & model_results.json)
+    summary = load_focused_summary()
+    corr_main = summary.get("correlations_main_period", {}).get(
+        "step_count__sleep_duration_minutes", {}
+    )
+    r_val = corr_main.get("pearson_r", -0.1353)
+    rho_val = corr_main.get("spearman_rho", -0.1806)
+
+    section_header(
+        "Temuan Utama Penelitian (Periode Utama: 1 Okt 2025 – 18 Nov 2026)",
+        "Ringkasan hasil aktual yang diverifikasi dari dataset kanonik. Gunakan menu di "
+        "sidebar untuk melihat grafik detail pada setiap topik.",
+        icon=":material/insights:",
+    )
+    f1, f2 = st.columns(2, gap="medium")
+    with f1:
+        render_insight_panel(
+            "Pola Tidur & Aktivitas Fisik",
+            [
+                "**Durasi Tidur:** Rata-rata **407,1 menit** (~6,79 jam; median 420 menit / 7 jam) "
+                "pada 413 malam valid. Tidur akhir pekan lebih panjang (**427,8 mnt**) dibanding "
+                "hari kerja (**398,9 mnt**), dengan jam bangun bergeser dari ~05:56 ke ~07:07.",
+                "**Aktivitas Fisik:** Rata-rata **1.874 langkah/hari** (median 1.694; waktu aktif "
+                "20,0 menit*) dengan sebaran condong kanan (*right-skewed*). Aktivitas hari kerja "
+                "(**2.058 langkah**) lebih tinggi dibanding akhir pekan (**1.415 langkah**).",
+            ],
+            icon=":material/bedtime:",
+        )
+    with f2:
+        render_insight_panel(
+            "Hubungan & Benchmark Prediksi Tidur",
+            [
+                f"**Asosiasi Non-Kausal:** Korelasi langkah dengan durasi tidur pada hari yang "
+                f"sama bersifat **lemah negatif** (Pearson r = **{r_val:.4f}**, Spearman ρ = "
+                f"**{rho_val:.4f}**). Pola ini tidak membuktikan hubungan sebab-akibat dan "
+                "berpotensi dipengaruhi perbedaan jadwal hari kerja vs akhir pekan.",
+                "**Benchmark Regresi Kronologis:** Pada 419 observasi valid (335 latih / 84 uji), "
+                "`LinearRegression` meraih hasil terbaik (**Test MAE 72,28 mnt, R² = 0,0859**) "
+                "dibanding `RandomForestRegressor` (R² = 0,0108) dan `DummyRegressor` "
+                "(R² = -0,0355). Daya prediksi yang rendah menegaskan bahwa fokus utama proyek "
+                "tetap pada **analisis pola**.",
+            ],
+            icon=":material/query_stats:",
+        )
+
+    render_callout(
+        "Penelitian ini menggunakan data personal satu pengguna (**N = 1**) dan seluruh "
+        "temuan asosiasi bersifat **deskriptif/eksploratif, bukan kausal**. Tahapan teknis "
+        "pengerjaan lengkap terdokumentasi pada notebook "
+        "(`notebooks/samsung_health_modeling.ipynb`).",
+        title="Ruang Lingkup & Prinsip Interpretasi",
+        kind="info",
+    )
+
+    # 4. Single Source of Truth Dataset & Sync Metadata Panel
     snap = get_data_snapshot()
     last_sync = st.session_state.get("last_data_refresh_at", snap.checked_at)
     render_info_card(
-        "Informasi dataset & status pembaruan (Single Source of Truth)",
+        "Informasi dataset aktif & status sinkronisasi",
         items=[
             (
                 "Periode aktif",
@@ -110,35 +197,14 @@ def render() -> None:
         icon=":material/database:",
     )
 
-    # 3. 10-Stage Academic Roadmap Table
-    section_header(
-        "Peta 10 Tahapan Data Science (Sesuai Struktur Dosen)",
-        "Gunakan navigasi sidebar untuk membuka detail setiap tahap (1.1 – 10.2). "
-        "Statistik deskriptif dan visualisasi lengkap berada pada Tahap 3 (Menelaah Data).",
-        icon=":material/map:",
-    )
-    roadmap_rows = [
-        {
-            "Tahap": s.title,
-            "Sub-tahapan": " · ".join(s.substages),
-            "Status": s.status,
-            "Ringkasan": s.summary,
-        }
-        for s in STAGE_REGISTRY
-    ]
-    render_data_table(
-        pd.DataFrame(roadmap_rows),
-        alt="Peta status 10 tahapan Data Science Sleep Insights",
-    )
-
-    # 4. Unified Data Explorer (ONLY explorer in the entire app — removes 3 duplicate explorers)
+    # 5. Unified Data Explorer (ONLY explorer in the entire app)
     render_data_explorer(
         df,
         key_prefix="overview",
-        title="Eksplorasi dataset terfilter (Terpusat)",
+        title="Eksplorasi dataset terfilter",
         description=(
-            "Satu-satunya tabel eksplorasi records harian untuk menghindari duplikasi "
-            "antarhalaman. Cari tanggal/hari tertentu, pilih kolom, atau unduh CSV."
+            "Cari tanggal atau hari tertentu, pilih kolom yang ingin dilihat, atau unduh "
+            "subset data dalam format CSV sesuai filter periode aktif."
         ),
         default_columns=[
             "date",
@@ -155,6 +221,7 @@ def render() -> None:
     )
 
     st.caption(
-        "*Catatan: Satuan `active_time_minutes` merupakan hasil konversi empiris dan masih "
-        "memiliki keterbatasan verifikasi sumber mentah Samsung Health."
+        "*Catatan: Satuan `active_time_minutes` merupakan hasil konversi empiris "
+        "(`active_time / 60000`) dan masih memiliki keterbatasan verifikasi sumber mentah "
+        "Samsung Health."
     )

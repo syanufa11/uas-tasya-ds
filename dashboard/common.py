@@ -105,9 +105,9 @@ def setup(title: str, subtitle: str = "") -> None:
         title,
         subtitle,
         badges=[
-            ("N = 1 Personal Data", "blue", ":material/person:"),
-            ("10 Tahap Data Science", "violet", ":material/insights:"),
-            ("2 Model: Linear & RF", "green", ":material/check_circle:"),
+            ("N = 1 · Samsung Health", "blue", ":material/person:"),
+            ("Periode Utama: 414 Hari", "violet", ":material/calendar_month:"),
+            ("Deskriptif & Benchmark Regresi", "green", ":material/insights:"),
         ],
     )
 
@@ -482,14 +482,6 @@ def sidebar_controls() -> None:
                 sync_realtime_data_state(force=True)
                 st.rerun(scope="app")
             render_realtime_watcher()
-            render_toggle(
-                "Developer: UI Playground",
-                value=bool(st.session_state.get("dev_ui_playground", False)),
-                key="dev_ui_playground",
-                help_text=(
-                    "Aktifkan halaman katalog komponen UI global di navigasi System & Research."
-                ),
-            )
 
         from version import get_version_info
 
@@ -630,9 +622,12 @@ def analysis_data() -> pd.DataFrame:
         frame = load_research_dataset()
         if frame.empty:
             return frame
-        col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
-        with col_filter:
-            render_analysis_filter_popover()
+        suppress_bar = bool(st.session_state.get("_suppress_filter_bar", False))
+        col_info = None
+        if not suppress_bar:
+            col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
+            with col_filter:
+                render_analysis_filter_popover()
 
         period = st.session_state.get("analysis_period", (MAIN_PERIOD_START, MAIN_PERIOD_END))
         if not isinstance(period, (tuple, list)) or len(period) != 2:
@@ -659,14 +654,15 @@ def analysis_data() -> pd.DataFrame:
         result = frame.loc[mask].copy()
         sleep_n = int(result["sleep_duration_minutes"].notna().sum())
         act_n = int(result["step_count"].notna().sum())
-        with col_info:
-            render_data_period_indicator(
-                format_date_id(start),
-                format_date_id(end),
-                total_days=len(result),
-                sleep_n=sleep_n,
-                activity_n=act_n,
-            )
+        if col_info is not None:
+            with col_info:
+                render_data_period_indicator(
+                    format_date_id(start),
+                    format_date_id(end),
+                    total_days=len(result),
+                    sleep_n=sleep_n,
+                    activity_n=act_n,
+                )
         return result
     except (ValueError, KeyError, TypeError, OSError) as exc:
         render_error_state(f"Dataset penelitian gagal dimuat: {exc}")

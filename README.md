@@ -115,7 +115,15 @@ Jalankan perintah berikut dari root proyek:
 streamlit run dashboard/app.py
 ```
 
-Dashboard akan terbuka di browser (default `http://localhost:8501`) dan menampilkan enam halaman: *Overview*, *Sleep Analytics*, *Physical Activity*, *Sleep & Activity Relationship*, *Data Quality*, dan *Methodology* menggunakan data demo sintetis.
+Dashboard akan terbuka di browser (default `http://localhost:8501`) dengan struktur navigasi **Ringkasan Eksekutif + 10 Tahap Data Science** (sesuai `dashboard/app.py`):
+
+- **Ringkasan Eksekutif:** *Ringkasan & Peta 10 Tahap* (`overview`)
+- **Tahap 1–2 (Bisnis & Data):** *1. Business Understanding*, *2. Mengumpulkan Data*
+- **Tahap 3–4 (Telaah & Validasi):** *3. Menelaah Data* (terintegrasi dengan analitik pola tidur, konsistensi, aktivitas fisik, dan relasi tidur–aktivitas), *4. Memvalidasi Data*
+- **Tahap 5–7 (Persiapan & Konstruksi):** *5. Menentukan Objek Data*, *6. Membersihkan Data*, *7. Mengkonstruksi Data*
+- **Tahap 8–10 (Label, Model & Evaluasi):** *8. Menentukan Label Data*, *9. Membangun Model*, *10. Mengevaluasi Hasil Pemodelan* (serta *UI Playground* opsional pada mode pengembang `?dev=1`)
+
+Seluruh tampilan publik menggunakan data demo sintetis apabila dataset lokal privat tidak tersedia.
 
 ---
 
@@ -188,7 +196,7 @@ Proyek ini menerapkan prinsip *privacy-by-design*:
 
 ---
 
-## 9. Atribusi & Lisensi Referensi
+## 10. Atribusi & Lisensi Referensi
 
 Praktik pengembangan perangkat lunak Python pada AI Skills (`.github/skills/python-*`) diadaptasi dari materi **Intermediate Research Software Development Skills (Python)** oleh [The Carpentries Incubator](https://github.com/carpentries-incubator/python-intermediate-development):
 
@@ -209,11 +217,8 @@ Audit lisensi, keputusan Tailwind, desain, dan bukti pengujian dijelaskan dalam
 verifikasi CI dan tampilan deployment harus dilakukan terpisah.
 ## Model Machine Learning
 
-Notebook dan pipeline diagnostik tersedia pada
+Notebook pemodelan (`notebooks/samsung_health_modeling.ipynb`) dan pipeline diagnostik tersedia pada
 [`docs/modeling-readiness.md`](docs/modeling-readiness.md).
-Pelatihan masih tertahan verifikasi kontrak waktu, satuan aktivitas dan target
-sesi berikutnya. Dashboard memiliki halaman **Model Evaluation** dengan status
-metrik belum tersedia; belum ada model terbaik. Laporan dan grafik kesehatan
-aktual hanya disimpan lokal pada direktori yang diabaikan Git.
+Ringkasan pelabelan target, konfigurasi model (*LinearRegression*, *RandomForestRegressor*, dan *DummyRegressor* pada *split* kronologis 80/20), serta hasil evaluasi ditampilkan secara terintegrasi pada halaman **Tahap 8–10** di dashboard (*Menentukan Label Data*, *Membangun Model*, dan *Mengevaluasi Hasil Pemodelan*). Laporan dan grafik kesehatan aktual hanya disimpan lokal pada direktori yang diabaikan Git.
 
 

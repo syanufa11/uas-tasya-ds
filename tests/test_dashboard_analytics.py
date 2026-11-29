@@ -68,23 +68,45 @@ st.session_state["uploaded_csv_from_storage"] = True
 """
 
 
-@pytest.mark.parametrize(
-    "page", ["overview", "sleep", "activity", "relationship", "quality", "methodology"]
-)
+_PAGE_RENDERERS = {
+    "overview": ("from views import overview", "overview.render()"),
+    "sleep": ("from views import research_pages", "research_pages.render_sleep_page()"),
+    "activity": ("from views import research_pages", "research_pages.render_activity_page()"),
+    "relationship": (
+        "from views import research_pages",
+        "research_pages.render_relationship_page()",
+    ),
+    "data_quality": (
+        "from views import research_pages",
+        "research_pages.render_data_quality_page()",
+    ),
+    "modeling_conclusions": (
+        "from views import research_pages",
+        "research_pages.render_modeling_conclusions_page()",
+    ),
+    "ten_stages": (
+        "from views import research_pages",
+        "research_pages.render_ten_stages_page()",
+    ),
+}
+
+
+@pytest.mark.parametrize("page", list(_PAGE_RENDERERS))
 def test_all_pages_and_shared_filters(page):
+    import_stmt, call_stmt = _PAGE_RENDERERS[page]
     source = (
         _SEED_UPLOAD_SETUP
         + "from common import sidebar_controls\n"
-        + f"from views import {page}\nsidebar_controls()\n{page}.render()"
+        + f"{import_stmt}\nsidebar_controls()\n{call_stmt}"
     )
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
-    if page != "methodology":
+    if page in {"overview", "sleep", "activity", "relationship"}:
         at.segmented_control(key="period_preset").set_value("Seluruh Dataset").run()
         at.segmented_control(key="day_type").set_value("Akhir pekan").run()
         assert not at.exception
     if page == "sleep":
-        at.segmented_control(key="sleep_section").set_value("Konsistensi").run()
+        at.segmented_control(key="sleep_page_tab").set_value("Konsistensi & Tren Mingguan").run()
         assert not at.exception
     if page == "activity":
         at.segmented_control(key="activity_metric").set_value(

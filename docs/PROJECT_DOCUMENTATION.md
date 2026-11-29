@@ -4656,3 +4656,44 @@ Audit langsung melalui browser Chrome dilakukan terhadap seluruh 7 halaman pada 
 - **Keterbatasan Tersisa:**
   1. Deployment Streamlit Cloud publik menggunakan `Synthetic Fallback` selama `data_processed/samsung_health_merged.csv` tetap privat (ditangani secara transparan melalui banner peringatan).
   2. Tahap 8, 9, dan 10 tetap berstatus `BLOCKED` hingga kontrak data mentah Samsung Health (batas agregasi harian, timezone, finalisasi, dan target prospektif) diverifikasi.
+
+
+---
+
+## Penyelarasan Website dengan Materi Presentasi Final UAS (29 November 2026)
+
+### 1. Hasil Evaluasi Website Sebelumnya
+- **Struktur menyerupai notebook 10 tahap:** Navigasi sidebar sebelumnya memaksa pengunjung melewati 10 tahapan teknis Data Science (`Tahap 1–2` hingga `Tahap 8–10`) sehingga terasa seperti notebook yang dipindahkan ke browser.
+- **Visualisasi utama tersembunyi:** Grafik inti (Pola Tidur, Konsistensi Tidur, Aktivitas Fisik, Relasi Tidur vs Aktivitas) tersembunyi di dalam sub-tab `3.2` pada halaman `Tahap 3 (Menelaah Data)`.
+- **Halaman beranda kurang komunikatif:** Halaman utama (`overview.py`) sebelumnya menampilkan tabel peta 10 tahapan teknis, bukan ringkasan latar belakang, permasalahan, tujuan penelitian, temuan kunci, dan kesimpulan.
+- **Elemen tidak relevan untuk audiens:** Toggle `Developer: UI Playground` dan rute `/ui-playground` tampil di sidebar pengaturan pengguna.
+
+### 2. Temuan Berdasarkan Kedua Referensi Presentasi (`narasi_presentasi.md` & `PPT-PlanUAS-DS.pdf`)
+- **Judul & Identitas:** *Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health* (N = 1, Samsung Health).
+- **Permasalahan Utama:** Sulit melihat pola aktivitas dan kebiasaan tidur dari catatan harian Samsung Health dalam satu tampilan.
+- **4 Tujuan Penelitian:** (1) Menyusun dataset terstruktur (cleaning & integrasi), (2) Menganalisis pola aktivitas & tidur (EDA), (3) Membandingkan model regresi (`DummyRegressor`, `LinearRegression`, `RandomForestRegressor`) dengan evaluasi kronologis (MAE, RMSE, R²) jika data memadai, (4) Menyajikan hasil melalui dashboard interaktif.
+- **Fakta Data Acquisition (Slide 5):** 6.575 berkas ekspor lokal Samsung Health → 653 catatan tidur mentah (649 tanggal tidur) + 740 catatan aktivitas → dataset gabungan 740 baris × 12 kolom (`9 Nov 2024 – 18 Nov 2026`); target `sleep_duration_minutes` tersedia pada 419 hari dan kosong pada 321 hari (43,4%, tanpa imputasi).
+- **Rekonsiliasi Proposal vs Hasil Aktual:** Pada slide rencana proposal, pemodelan belum dijalankan (*model belum di-fit*). Pada tahap akhir proyek aktual (`reports/focused_analysis/model_results.json`), benchmark regresi kronologis eksploratif telah dijalankan pada 419 observasi valid (335 latih / 84 uji) dengan hasil `LinearRegression` terbaik namun tetap berdaya prediksi rendah (Test MAE 72,28 mnt; Test R² = 0,0859), sehingga sejalan dengan prinsip awal bahwa fokus utama proyek tetap pada **analisis pola deskriptif dan dashboard**.
+
+### 3. Perbedaan Kebutuhan Notebook vs Website
+- **Notebook (`notebooks/samsung_health_modeling.ipynb`):** Dokumentasi teknis berurutan (preprocessing, eksperimen, kode, evaluasi detail).
+- **Website (`dashboard/app.py`):** Media penyajian hasil penelitian yang ringkas, komunikatif, interaktif, menampilkan KPI, grafik dengan interpretasi singkat, serta kesimpulan dan rekomendasi berbasis data aktual.
+
+### 4. Perubahan Struktur Konten, UI/UX, dan Teknis
+- **Navigasi Sidebar Baru (`dashboard/app.py`):** Disederhanakan dari 10 halaman tahap teknis menjadi **6 halaman tematik** dalam 3 kelompok:
+  1. *Ringkasan Penelitian:* `Ringkasan & Temuan Utama` (`overview`)
+  2. *Hasil Analisis Pola:* `Pola & Konsistensi Tidur` (`sleep-patterns`), `Pola Aktivitas Fisik` (`physical-activity`), `Hubungan Aktivitas & Tidur` (`relationship`)
+  3. *Data, Model & Kesimpulan:* `Data & Kualitas Dataset` (`data-quality`), `Benchmark Model & Kesimpulan` (`modeling-conclusions`)
+- **Pembaruan Beranda (`dashboard/views/overview.py`):** Menampilkan KPI utama, Latar Belakang & Permasalahan, 4 Tujuan Penelitian, Ringkasan Temuan Utama (tidur, aktivitas, hubungan non-kausal, benchmark model), informasi sinkronisasi dataset, dan Eksplorasi Dataset Terfilter.
+- **Komposisi Halaman Baru (`dashboard/views/research_pages.py`):** Menggunakan kembali (*reuse*) modul visualisasi yang sudah ada (`patterns.py`, `consistency.py`, `activity.py`, `relationship.py`) serta helper grafik evaluasi dari `stages.py` dan SSOT dari `sot.py` tanpa duplikasi logika maupun data.
+- **Penghapusan `Developer: UI Playground`:** Menghapus toggle `Developer: UI Playground` dari `dashboard/common.py` dan rute `ui-playground` dari `dashboard/app.py`.
+- **Pembaruan Badge & Referensi (`dashboard/common.py`, `patterns.py`, `activity.py`, `relationship.py`):** Menyelaraskan badge header dan catatan kaki halaman agar merujuk ke *Ringkasan & Temuan Utama*.
+
+### 5. Hasil Validasi
+- Kompilasi sintaks (`py_compile`) pada seluruh file yang dimodifikasi lulus tanpa error.
+- Pengujian rendering halaman menggunakan `streamlit.testing.v1.AppTest` pada seluruh halaman utama berjalan tanpa exception.
+- Seluruh angka KPI, korelasi (Pearson r = -0,1353; Spearman ρ = -0,1806), cakupan data (740 baris; 414 periode utama; 419 target valid), dan metrik model (MAE 72,28 mnt; R² 0,0859) diverifikasi konsisten dengan `reports/focused_analysis/focused_analysis_summary.json` dan `reports/focused_analysis/model_results.json`.
+
+### 6. Masalah yang Belum Terselesaikan / Keterbatasan
+- Keterbatasan sumber data mentah Samsung Health (verifikasi batas hari agregasi aktivitas UTC vs Asia/Jakarta, konversi empiris `active_time_minutes = active_time / 60000`, serta ketiadaan variabel fisiologis/eksternal seperti tahapan tidur, detak jantung, kafein, dan stres) tetap dipertahankan secara transparan pada halaman *Data & Kualitas Dataset* dan *Benchmark Model & Kesimpulan*.
+- Modul `dashboard/views/stages.py` tetap dipertahankan di repository agar tidak merusak skrip pengujian lama (`tests/test_10_stages.py`), namun tidak lagi ditampilkan sebagai navigasi utama website.
