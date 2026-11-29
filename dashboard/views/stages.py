@@ -15,6 +15,7 @@ from common import (
     PALETTE,
     analysis_data,
     empty_state,
+    format_date_dmy,
     load_focused_summary,
     metric_cards,
     section_header,
@@ -23,9 +24,9 @@ from common import (
 from components import (
     KPIItem,
     render_alert,
-    render_badge,
     render_content_panel,
     render_data_table,
+    render_status_badge,
     render_tabs,
 )
 from sot import (
@@ -45,11 +46,7 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
     setup(info.title, subtitle)
     col_status, col_evidence = st.columns([1.4, 4.6], vertical_alignment="center")
     with col_status:
-        render_badge(
-            f"Status: {info.status}",
-            variant=info.status_color,
-            icon=info.icon,
-        )
+        render_status_badge(info.status, prefix="Status: ")
     with col_evidence:
         st.caption(f"**Bukti & Sumber:** {info.evidence}")
 
@@ -771,12 +768,12 @@ def render_stage_8() -> None:
                 KPIItem(
                     "Train set (80% kronologis)",
                     str(res.get("train_samples", 335)),
-                    "2025-09-25 s.d. 2026-08-25",
+                    "25/09/2025 s.d. 25/08/2026",
                 ),
                 KPIItem(
                     "Test set (20% kronologis)",
                     str(res.get("test_samples", 84)),
-                    "2026-08-26 s.d. 2026-11-18",
+                    "26/08/2026 s.d. 18/11/2026",
                 ),
             ]
         )
@@ -1118,7 +1115,8 @@ def render_stage_10() -> None:
             "Penerapan Model pada Data Uji Kronologis", icon=":material/model_training:"
         ):
             st.markdown(
-                f"- **Periode Uji (Holdout 20%):** `{test_range[0]}` s.d. `{test_range[1]}` "
+                f"- **Periode Uji (Holdout 20%):** `{format_date_dmy(test_range[0])}` s.d. "
+                f"`{format_date_dmy(test_range[1])}` "
                 f"(**{res.get('test_samples', 84)} observasi**).\n"
                 "- Seluruh transformasi (`SimpleImputer` & `StandardScaler`) hanya di-fit "
                 "pada 335 observasi latih, lalu diterapkan untuk memprediksi 84 observasi uji.\n"

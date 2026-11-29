@@ -8,6 +8,8 @@ from common import (
     active_data_source_label,
     analysis_data,
     empty_state,
+    format_date_id,
+    format_datetime_id,
     get_data_snapshot,
     has_active_real_data,
     metric_cards,
@@ -103,10 +105,13 @@ def render() -> None:
     render_info_card(
         "Informasi dataset & status pembaruan (Single Source of Truth)",
         items=[
-            ("Periode aktif", f"{df['date'].min():%d %b %Y} – {df['date'].max():%d %b %Y}"),
+            (
+                "Periode aktif",
+                f"{format_date_id(df['date'].min())} – {format_date_id(df['date'].max())}",
+            ),
             ("Hari tercatat", f"{len(df)} hari ({len(sleep_df)} tidur valid)"),
             ("Sumber aktif", source_label),
-            ("Sinkron terakhir", str(last_sync)),
+            ("Sinkron terakhir", format_datetime_id(last_sync)),
         ],
         status_badge=("Real-time aktif", "green", ":material/sync:")
         if st.session_state.get("auto_refresh_enabled", True)

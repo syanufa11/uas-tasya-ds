@@ -1,10 +1,14 @@
 """Basic UI components barrel export."""
 
 from components.ui.badge import (
+    STATUS_BADGE_COLORS,
+    STATUS_BADGE_MAP,
+    STATUS_BADGE_OPTIONS,
     BadgeColor,
     BadgeVariant,
     render_badge,
     render_badge_group,
+    render_status_badge,
     resolve_badge_color,
 )
 from components.ui.button import (
@@ -30,10 +34,14 @@ __all__ = [
     "BadgeColor",
     "BadgeVariant",
     "ButtonVariant",
+    "STATUS_BADGE_COLORS",
+    "STATUS_BADGE_MAP",
+    "STATUS_BADGE_OPTIONS",
     "render_alert",
     "render_avatar",
     "render_badge",
     "render_badge_group",
+    "render_status_badge",
     "render_button",
     "render_divider",
     "render_download_button",

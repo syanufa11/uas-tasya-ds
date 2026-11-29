@@ -9,7 +9,14 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from common import DATASET_PATH, load_research_dataset, metric_cards, section_header, setup
+from common import (
+    DATASET_PATH,
+    format_date_dmy,
+    load_research_dataset,
+    metric_cards,
+    section_header,
+    setup,
+)
 from components import (
     ChartConfig,
     KPIItem,
@@ -444,8 +451,11 @@ def render() -> None:
             ),
             KPIItem(
                 label="Periode Train / Test",
-                value=f"{test_range[0]} → {test_range[1]}",
-                caption=f"Train: {train_range[0]} s.d. {train_range[1]}",
+                value=f"{format_date_dmy(test_range[0])} → {format_date_dmy(test_range[1])}",
+                caption=(
+                    f"Train: {format_date_dmy(train_range[0])} s.d. "
+                    f"{format_date_dmy(train_range[1])}"
+                ),
                 help_text=(
                     "Split kronologis tanpa pengacakan (no shuffle) "
                     "untuk mencegah kebocoran waktu."

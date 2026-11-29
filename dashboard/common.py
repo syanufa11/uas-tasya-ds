@@ -8,6 +8,7 @@ import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -54,6 +55,45 @@ RESEARCH_LABEL = (
 )
 
 PALETTE = BRAND_PALETTE
+
+_MONTHS_ID: dict[int, str] = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "Mei",
+    6: "Jun",
+    7: "Jul",
+    8: "Agu",
+    9: "Sep",
+    10: "Okt",
+    11: "Nov",
+    12: "Des",
+}
+
+
+def format_date_id(value: Any) -> str:
+    """Format a date/timestamp as ``dd mmm yyyy`` with Indonesian month names."""
+    ts = pd.Timestamp(value)
+    if pd.isna(ts):
+        return "-"
+    return f"{ts.day:02d} {_MONTHS_ID[ts.month]} {ts.year}"
+
+
+def format_date_dmy(value: Any) -> str:
+    """Format a date/timestamp as ``dd/mm/yyyy``."""
+    ts = pd.Timestamp(value)
+    if pd.isna(ts):
+        return "-"
+    return f"{ts.day:02d}/{ts.month:02d}/{ts.year}"
+
+
+def format_datetime_id(value: Any) -> str:
+    """Format a datetime/timestamp as ``dd mmm yyyy HH:MM`` with Indonesian month names."""
+    ts = pd.Timestamp(value)
+    if pd.isna(ts):
+        return "-"
+    return f"{ts.day:02d} {_MONTHS_ID[ts.month]} {ts.year} {ts.hour:02d}:{ts.minute:02d}"
 
 
 def setup(title: str, subtitle: str = "") -> None:
@@ -189,7 +229,7 @@ def render_realtime_watcher() -> None:
         st.caption(
             f"Status: **{status_mode}** · Sumber: {source_label}\n\n"
             f"Versi: `{snap.version_token[:8]}` · Pembaruan: {refresh_count}×\n\n"
-            f"Terakhir sinkron: {last_refresh}"
+            f"Terakhir sinkron: {format_datetime_id(last_refresh)}"
         )
 
     _poll_sources()
@@ -232,6 +272,7 @@ def render_analysis_filter_popover() -> None:
             "Rentang tanggal",
             min_value=min_date,
             max_value=max_date,
+            format="DD/MM/YYYY",
             key="analysis_period",
         )
         render_filter_control(
@@ -292,6 +333,7 @@ def sidebar_controls() -> None:
                     st.session_state["uploaded_csv_bytes"] = raw_bytes
                     st.session_state["uploaded_csv_name"] = uploaded.name
                     st.session_state["uploaded_csv_hash"] = file_hash
+                    st.session_state["uploaded_csv_from_storage"] = False
                     if prev_hash != file_hash and not parsed_df.empty:
                         up_min = parsed_df["date"].min().date()
                         up_max = parsed_df["date"].max().date()
@@ -301,14 +343,40 @@ def sidebar_controls() -> None:
                             st.session_state["analysis_period"] = (up_min, up_max)
                     st.caption(
                         f"Aktif: **{uploaded.name}** ({len(parsed_df):,} baris · "
-                        f"{parsed_df['date'].min():%d %b %Y} – {parsed_df['date'].max():%d %b %Y})"
+                        f"{format_date_id(parsed_df['date'].min())} – "
+                        f"{format_date_id(parsed_df['date'].max())})"
                     )
                 except ValueError as exc:
                     st.error(f"Format CSV tidak sesuai: {exc}", icon=":material/error:")
             elif st.session_state.get("uploaded_csv_bytes") is not None:
-                st.session_state.pop("uploaded_csv_bytes", None)
-                st.session_state.pop("uploaded_csv_name", None)
-                st.session_state.pop("uploaded_csv_hash", None)
+                if st.session_state.get("uploaded_csv_from_storage", False):
+                    saved_name = st.session_state.get("uploaded_csv_name") or "dataset.csv"
+                    saved_hash = st.session_state.get("uploaded_csv_hash") or ""
+                    saved_bytes = st.session_state["uploaded_csv_bytes"]
+                    try:
+                        parsed_df = _load_uploaded_dataset_cached(saved_hash, saved_bytes)
+                        st.caption(
+                            f"Aktif (tersimpan): **{saved_name}** ({len(parsed_df):,} baris · "
+                            f"{format_date_id(parsed_df['date'].min())} – "
+                            f"{format_date_id(parsed_df['date'].max())})"
+                        )
+                    except ValueError:
+                        st.caption(f"Aktif (tersimpan): **{saved_name}**")
+                    if render_button(
+                        "Hapus CSV tersimpan",
+                        icon=":material/delete:",
+                        full_width=True,
+                        key="clear_persisted_csv_btn",
+                    ):
+                        st.session_state.pop("uploaded_csv_bytes", None)
+                        st.session_state.pop("uploaded_csv_name", None)
+                        st.session_state.pop("uploaded_csv_hash", None)
+                        st.session_state.pop("uploaded_csv_from_storage", None)
+                        st.rerun()
+                else:
+                    st.session_state.pop("uploaded_csv_bytes", None)
+                    st.session_state.pop("uploaded_csv_name", None)
+                    st.session_state.pop("uploaded_csv_hash", None)
 
         with render_expandable_panel(
             "Pengaturan & sync", icon=":material/settings:", expanded=False
@@ -499,8 +567,8 @@ def analysis_data() -> pd.DataFrame:
         act_n = int(result["step_count"].notna().sum())
         with col_info:
             render_data_period_indicator(
-                f"{start:%d %b %Y}",
-                f"{end:%d %b %Y}",
+                format_date_id(start),
+                format_date_id(end),
                 total_days=len(result),
                 sleep_n=sleep_n,
                 activity_n=act_n,

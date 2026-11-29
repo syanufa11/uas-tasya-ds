@@ -125,6 +125,7 @@ def render_date_picker(
         "key": key,
         "min_value": min_value,
         "max_value": max_value,
+        "format": "DD/MM/YYYY",
         "help": help_text,
         "disabled": disabled,
     }
@@ -155,6 +156,7 @@ def render_date_range(
         label,
         min_value=min_value,
         max_value=max_value,
+        format="DD/MM/YYYY",
         key=key,
         help=help_text,
         disabled=disabled,

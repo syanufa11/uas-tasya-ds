@@ -90,6 +90,7 @@ from components.ui import (
     render_icon_button,
     render_loading,
     render_skeleton,
+    render_status_badge,
     render_tooltip,
     resolve_badge_color,
 )
@@ -113,6 +114,7 @@ __all__ = [
     "render_avatar",
     "render_badge",
     "render_badge_group",
+    "render_status_badge",
     "render_bar_chart",
     "render_box_plot",
     "render_breadcrumb",
