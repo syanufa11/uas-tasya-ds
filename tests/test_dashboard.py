@@ -54,9 +54,12 @@ def test_research_dataset_loads_with_expected_schema_and_label() -> None:
         "is_weekend",
     }
     assert expected_cols.issubset(df1.columns)
-    assert len(df1) > 0
-    valid_dur = df1["duration_h"].dropna()
-    assert (valid_dur > 0).all() and (valid_dur <= 24.0).all()
+    if common.has_active_real_data():
+        assert len(df1) > 0
+        valid_dur = df1["duration_h"].dropna()
+        assert (valid_dur > 0).all() and (valid_dur <= 24.0).all()
+    else:
+        assert df1.empty
 
 
 def test_theme_config_supports_dark_and_light_modes() -> None:

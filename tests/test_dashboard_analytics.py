@@ -44,13 +44,38 @@ def test_quality_is_computed_and_correlation_handles_insufficient_data():
     assert association(linear, "step_count") == (3, 1.0)
 
 
+_SEED_UPLOAD_SETUP = """\
+import hashlib
+import pandas as pd
+import streamlit as st
+
+_dates = pd.date_range("2025-10-01", periods=30, freq="D")
+_csv = pd.DataFrame({
+    "date": _dates.strftime("%d/%m/%Y"),
+    "sleep_duration_minutes": [420 + (i % 5) * 15 for i in range(30)],
+    "sleep_interval_minutes": [450 + (i % 5) * 15 for i in range(30)],
+    "bedtime_hour": [23.0 + (i % 3) * 0.25 for i in range(30)],
+    "wake_hour": [6.5 + (i % 3) * 0.25 for i in range(30)],
+    "step_count": [5000 + i * 150 for i in range(30)],
+    "active_time_minutes": [40 + (i % 6) * 5 for i in range(30)],
+    "secondary_sleep_session_count": [0] * 30,
+    "is_weekend": (_dates.dayofweek >= 5).astype(int),
+}).to_csv(index=False).encode("utf-8")
+st.session_state["uploaded_csv_bytes"] = _csv
+st.session_state["uploaded_csv_name"] = "synthetic_test.csv"
+st.session_state["uploaded_csv_hash"] = hashlib.sha256(_csv).hexdigest()[:16]
+st.session_state["uploaded_csv_from_storage"] = True
+"""
+
+
 @pytest.mark.parametrize(
     "page", ["overview", "sleep", "activity", "relationship", "quality", "methodology"]
 )
 def test_all_pages_and_shared_filters(page):
     source = (
-        "from common import sidebar_controls\n"
-        f"from views import {page}\nsidebar_controls()\n{page}.render()"
+        _SEED_UPLOAD_SETUP
+        + "from common import sidebar_controls\n"
+        + f"from views import {page}\nsidebar_controls()\n{page}.render()"
     )
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
@@ -74,7 +99,7 @@ def test_all_pages_and_shared_filters(page):
 
 
 def test_empty_incomplete_and_error_states():
-    source = "from common import sidebar_controls\nfrom views import overview\n"
+    source = _SEED_UPLOAD_SETUP + "from common import sidebar_controls\nfrom views import overview\n"
     at = AppTest.from_string(source + "sidebar_controls()\noverview.render()")
     at.run(timeout=30)
     # 2025-10-01 is a Wednesday (weekday) within the valid dataset range.
@@ -89,11 +114,14 @@ def test_empty_incomplete_and_error_states():
     broken = AppTest.from_string(
         "import common\nimport pandas as pd\n"
         "original = common.load_research_dataset\n"
+        "original_active = common.has_active_real_data\n"
         "try:\n"
+        "    common.has_active_real_data = lambda: True\n"
         "    common.load_research_dataset = lambda: pd.DataFrame({'bad': [1]})\n"
         "    common.analysis_data()\n"
         "finally:\n"
         "    common.load_research_dataset = original\n"
+        "    common.has_active_real_data = original_active\n"
     ).run()
     assert not broken.exception
     assert broken.error

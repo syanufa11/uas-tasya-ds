@@ -82,12 +82,36 @@ def test_models_have_no_fitted_state_and_preprocessing_is_in_pipeline():
     assert "scaler" in specs["LinearRegression"].named_steps
 
 
+_MODEL_UPLOAD_SETUP = """\
+import hashlib
+import pandas as pd
+import streamlit as st
+
+_dates = pd.date_range("2025-10-01", periods=35, freq="D")
+_csv = pd.DataFrame({
+    "date": _dates.strftime("%d/%m/%Y"),
+    "sleep_duration_minutes": [400 + (i % 7) * 15 for i in range(35)],
+    "sleep_interval_minutes": [430 + (i % 7) * 15 for i in range(35)],
+    "bedtime_hour": [23.0 + (i % 3) * 0.25 for i in range(35)],
+    "wake_hour": [6.5 + (i % 3) * 0.25 for i in range(35)],
+    "step_count": [4500 + i * 120 for i in range(35)],
+    "active_time_minutes": [35 + (i % 6) * 5 for i in range(35)],
+    "secondary_sleep_session_count": [0] * 35,
+    "is_weekend": (_dates.dayofweek >= 5).astype(int),
+}).to_csv(index=False).encode("utf-8")
+st.session_state["uploaded_csv_bytes"] = _csv
+st.session_state["uploaded_csv_name"] = "synthetic_model.csv"
+st.session_state["uploaded_csv_hash"] = hashlib.sha256(_csv).hexdigest()[:16]
+st.session_state["uploaded_csv_from_storage"] = True
+"""
+
+
 def test_public_model_page_renders_metrics_and_charts():
     from streamlit.testing.v1 import AppTest
 
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
-    at = AppTest.from_string("from views.model_evaluation import render\nrender()")
+    at = AppTest.from_string(_MODEL_UPLOAD_SETUP + "from views.model_evaluation import render\nrender()")
     at.run(timeout=30)
     assert not at.exception
     tables = at.table or at.dataframe
@@ -104,14 +128,15 @@ def test_public_model_page_renders_with_missing_private_results(tmp_path):
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
     missing = (tmp_path / "missing_model_results.json").as_posix()
-    script = (
-        "from pathlib import Path\n"
-        "import views.model_evaluation as mod\n"
-        f"mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
-        f"mod.DATASET_PATH = Path({missing!r})\n"
-        "mod.render()\n"
+    script_with_upload = (
+        _MODEL_UPLOAD_SETUP
+        + "from pathlib import Path\n"
+        + "import views.model_evaluation as mod\n"
+        + f"mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
+        + f"mod.DATASET_PATH = Path({missing!r})\n"
+        + "mod.render()\n"
     )
-    at = AppTest.from_string(script)
+    at = AppTest.from_string(script_with_upload)
     at.run(timeout=30)
     assert not at.exception
     tables = at.table or at.dataframe
@@ -120,6 +145,25 @@ def test_public_model_page_renders_with_missing_private_results(tmp_path):
     assert "LinearRegression" in table_text
     assert "RandomForestRegressor" in table_text
     assert len(at.get("plotly_chart")) >= 3
+
+    # Without any active dataset or private results, page shows a clean empty-state alert.
+    script_without_data = (
+        "from pathlib import Path\n"
+        "import common\n"
+        "import views.model_evaluation as mod\n"
+        "orig_active = common.has_active_real_data\n"
+        "try:\n"
+        "    common.has_active_real_data = lambda: False\n"
+        f"    mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
+        f"    mod.DATASET_PATH = Path({missing!r})\n"
+        "    mod.render()\n"
+        "finally:\n"
+        "    common.has_active_real_data = orig_active\n"
+    )
+    empty_at = AppTest.from_string(script_without_data)
+    empty_at.run(timeout=30)
+    assert not empty_at.exception
+    assert any("Belum ada hasil evaluasi" in item.value for item in empty_at.info)
 
 
 def test_private_model_report_forbidden_in_git():
