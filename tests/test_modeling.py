@@ -111,7 +111,9 @@ def test_public_model_page_renders_metrics_and_charts():
 
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
-    at = AppTest.from_string(_MODEL_UPLOAD_SETUP + "from views.model_evaluation import render\nrender()")
+    at = AppTest.from_string(
+        _MODEL_UPLOAD_SETUP + "from views.model_evaluation import render\nrender()"
+    )
     at.run(timeout=30)
     assert not at.exception
     tables = at.table or at.dataframe

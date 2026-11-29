@@ -99,7 +99,10 @@ def test_all_pages_and_shared_filters(page):
 
 
 def test_empty_incomplete_and_error_states():
-    source = _SEED_UPLOAD_SETUP + "from common import sidebar_controls\nfrom views import overview\n"
+    source = (
+        _SEED_UPLOAD_SETUP
+        + "from common import sidebar_controls\nfrom views import overview\n"
+    )
     at = AppTest.from_string(source + "sidebar_controls()\noverview.render()")
     at.run(timeout=30)
     # 2025-10-01 is a Wednesday (weekday) within the valid dataset range.
