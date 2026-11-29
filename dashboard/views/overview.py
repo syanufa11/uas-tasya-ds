@@ -39,14 +39,14 @@ def render() -> None:
     source_label = active_data_source_label()
     if not has_active_real_data():
         render_alert(
-            "Deployment ini berjalan pada **Synthetic Fallback** karena berkas lokal "
-            "`data_processed/samsung_health_merged.csv` bersifat privat. Upload berkas CSV "
-            "melalui panel **Sumber data (CSV)** di sidebar untuk menampilkan data asli secara "
-            "dinamis di sesi ini.",
-            title="Mode Data Aktif: Synthetic Fallback",
-            kind="warning",
-            icon=":material/info:",
+            "Belum ada dataset yang dimuat karena berkas lokal "
+            "`data_processed/samsung_health_merged.csv` belum tersedia. Upload berkas CSV "
+            "melalui panel **Sumber data (CSV)** di sidebar untuk mulai menampilkan data.",
+            title="Belum Ada Dataset Aktif",
+            kind="info",
+            icon=":material/upload_file:",
         )
+        return
 
     df = analysis_data()
     if df.empty:

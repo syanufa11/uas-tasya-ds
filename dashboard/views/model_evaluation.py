@@ -360,7 +360,7 @@ def _compute_fallback_model_results() -> tuple[dict[str, Any], pd.DataFrame | No
     rf_model = models["RandomForestRegressor"].named_steps["model"]
     lr_model = models["LinearRegression"].named_steps["model"]
     results = {
-        "status": "SYNTHETIC FALLBACK (Public Demo)",
+        "status": "DYNAMIC BENCHMARK (Uploaded CSV)",
         "target": "sleep_duration_minutes",
         "features": features,
         "total_labeled": int(len(labeled)),
@@ -409,13 +409,24 @@ def render() -> None:
             str(MODEL_RESULTS_PATH), MODEL_RESULTS_PATH.stat().st_mtime_ns
         )
     else:
+        from common import has_active_real_data
+
+        if not has_active_real_data():
+            render_alert(
+                "Belum ada hasil evaluasi maupun dataset aktif. Upload berkas CSV melalui panel "
+                "**Sumber data (CSV)** di sidebar atau sediakan berkas lokal "
+                "`data_processed/samsung_health_merged.csv` untuk menampilkan evaluasi model.",
+                title="Belum Ada Dataset Aktif",
+                kind="info",
+                icon=":material/upload_file:",
+            )
+            return
         render_alert(
-            "File hasil evaluasi privat `reports/focused_analysis/model_results.json` tidak "
-            "ditemukan di lingkungan publik/CI. Menampilkan benchmark kronologis pada **dataset "
-            "sintetis deterministik** sebagai fallback.",
-            title="Mode Fallback Sintetis",
-            kind="warning",
-            icon=":material/warning:",
+            "File `reports/focused_analysis/model_results.json` tidak ditemukan. "
+            "Menghitung benchmark regresi kronologis secara dinamis dari CSV aktif.",
+            title="Evaluasi Dinamis dari CSV Aktif",
+            kind="info",
+            icon=":material/model_training:",
         )
         results, fallback_pred_df = _compute_fallback_model_results()
     metrics: list[dict[str, Any]] = results.get("metrics", [])

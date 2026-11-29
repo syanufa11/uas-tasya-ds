@@ -34,7 +34,6 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from src.samsung_health.metrics import synthetic_sleep_data  # noqa: E402
 from src.samsung_health.realtime_pipeline import (  # noqa: E402
     DataRefreshManager,
     PipelineSnapshot,
@@ -173,7 +172,7 @@ def active_data_source_label() -> str:
         return f"CSV Upload ({name})"
     if get_data_snapshot().primary_exists:
         return "CSV Kanonik"
-    return "Synthetic Fallback"
+    return "Belum ada dataset"
 
 
 def invalidate_data_caches() -> None:
@@ -415,29 +414,25 @@ def sidebar_controls() -> None:
         st.caption("Sleep Insights · Non-destruktif (N = 1)")
 
 
-def _fallback_synthetic_dataset() -> pd.DataFrame:
-    """Deterministic synthetic fallback when private processed CSV is absent (e.g. CI)."""
-    dates = pd.date_range(FULL_PERIOD_START, FULL_PERIOD_END, freq="D")
-    synth = synthetic_sleep_data(days=len(dates), seed=42)
-    rng = np.random.default_rng(104)
-    df = pd.DataFrame(
+def _empty_research_dataset() -> pd.DataFrame:
+    """Empty canonical DataFrame returned when neither local CSV nor uploaded CSV is available."""
+    return pd.DataFrame(
         {
-            "date": dates,
-            "sleep_duration_minutes": (synth["duration_h"].to_numpy() * 60.0).round(1),
-            "sleep_interval_minutes": (synth["duration_h"].to_numpy() * 60.0 + 15.0).round(1),
-            "bedtime_hour": synth["bed_hour"].to_numpy(),
-            "wake_hour": synth["wake_hour"].to_numpy(),
-            "step_count": rng.integers(500, 12000, len(dates)).astype(float),
-            "active_time_minutes": rng.integers(5, 120, len(dates)).astype(float),
-            "secondary_sleep_session_count": np.zeros(len(dates), dtype=float),
+            "date": pd.Series(dtype="datetime64[ns]"),
+            "sleep_duration_minutes": pd.Series(dtype="float64"),
+            "sleep_interval_minutes": pd.Series(dtype="float64"),
+            "bedtime_hour": pd.Series(dtype="float64"),
+            "wake_hour": pd.Series(dtype="float64"),
+            "step_count": pd.Series(dtype="float64"),
+            "active_time_minutes": pd.Series(dtype="float64"),
+            "secondary_sleep_session_count": pd.Series(dtype="float64"),
+            "duration_h": pd.Series(dtype="float64"),
+            "bed_hour": pd.Series(dtype="float64"),
+            "active_min": pd.Series(dtype="float64"),
+            "weekday": pd.Series(dtype="object"),
+            "is_weekend": pd.Series(dtype="bool"),
         }
     )
-    df["duration_h"] = df["sleep_duration_minutes"] / 60.0
-    df["bed_hour"] = df["bedtime_hour"]
-    df["active_min"] = df["active_time_minutes"]
-    df["weekday"] = df["date"].dt.day_name()
-    df["is_weekend"] = (df["date"].dt.day_of_week >= 5).astype(bool)
-    return df.sort_values("date").reset_index(drop=True)
 
 
 _REQUIRED_CSV_COLUMNS = {"date", "sleep_duration_minutes", "step_count"}
@@ -501,7 +496,7 @@ def _load_research_dataset_cached(version_token: str, dataset_path_str: str) -> 
     _ = version_token  # Explicitly part of Streamlit cache key
     dataset_path = Path(dataset_path_str)
     if not dataset_path.is_file():
-        return _fallback_synthetic_dataset()
+        return _empty_research_dataset()
     df = pd.read_csv(dataset_path)
     return _parse_research_dataframe(df)
 
@@ -534,8 +529,12 @@ def load_focused_summary(version_token: str | None = None) -> dict:
 
 def analysis_data() -> pd.DataFrame:
     """Load and filter the canonical research dataset for every analytic page."""
+    if not has_active_real_data():
+        return _empty_research_dataset()
     try:
         frame = load_research_dataset()
+        if frame.empty:
+            return frame
         col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
         with col_filter:
             render_analysis_filter_popover()

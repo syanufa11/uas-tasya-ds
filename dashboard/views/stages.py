@@ -51,20 +51,21 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
         st.caption(f"**Bukti & Sumber:** {info.evidence}")
 
 
-def _fallback_notice_if_needed() -> None:
-    """Display transparent notice if app is running on synthetic fallback instead of real CSV."""
+def _require_active_dataset() -> bool:
+    """Display notice and return False when neither local CSV nor uploaded CSV is available."""
     from common import has_active_real_data
 
     if not has_active_real_data():
         render_alert(
-            "Aplikasi saat ini berjalan pada **Synthetic Fallback** karena berkas lokal "
-            "`data_processed/samsung_health_merged.csv` tidak disertakan pada deployment publik "
-            "demi privasi. Anda dapat mengunggah berkas CSV melalui panel **Sumber data (CSV)** "
-            "di sidebar untuk memuat data asli secara dinamis di sesi ini.",
-            title="Transparansi Sumber Data (Cloud Demo vs Audit Lokal)",
-            kind="warning",
-            icon=":material/info:",
+            "Belum ada dataset yang dimuat karena berkas lokal "
+            "`data_processed/samsung_health_merged.csv` belum tersedia. Upload berkas CSV "
+            "melalui panel **Sumber data (CSV)** di sidebar untuk mulai menampilkan data.",
+            title="Belum Ada Dataset Aktif",
+            kind="info",
+            icon=":material/upload_file:",
         )
+        return False
+    return True
 
 
 # =============================================================================
@@ -269,7 +270,8 @@ def render_stage_3() -> None:
         "Analisis tipe/relasi variabel, karakteristik statistik, pola tidur–aktivitas, "
         "dan laporan telaah.",
     )
-    _fallback_notice_if_needed()
+    if not _require_active_dataset():
+        return
     df = analysis_data()
     if df.empty:
         empty_state()
@@ -393,7 +395,8 @@ def render_stage_4() -> None:
         "Pengecekan kelengkapan, konsistensi format, validitas rentang, "
         "dan rekomendasi penanganan.",
     )
-    _fallback_notice_if_needed()
+    if not _require_active_dataset():
+        return
     df = analysis_data()
     if df.empty:
         empty_state()
