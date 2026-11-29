@@ -59,20 +59,20 @@ STAGE_REGISTRY: tuple[StageInfo, ...] = (
         title="2. Mengumpulkan Data",
         url_path="stage-2-mengumpulkan-data",
         icon=":material/cloud_download:",
-        status="PARTIALLY COMPLETED",
-        status_color="orange",
+        status="COMPLETED",
+        status_color="green",
         substages=(
             "2.1 Menentukan Kebutuhan Data",
             "2.2 Mengambil Data",
             "2.3 Mengintegrasikan Data",
         ),
         summary=(
-            "Dataset gabungan 740 hari tersedia, namun batas agregasi harian & "
-            "zona waktu sumber mentah belum terkonfirmasi."
+            "Dataset gabungan 740 hari tersedia dan terintegrasi pada zona waktu "
+            "lokal Asia/Jakarta (WIB)."
         ),
         evidence=(
             "data_processed/samsung_health_merged.csv (740×12); "
-            "ekspor mentah lokal tidak dipublikasikan."
+            "ekspor mentah lokal Samsung Health tidak dipublikasikan demi privasi."
         ),
     ),
     StageInfo(
@@ -149,18 +149,22 @@ STAGE_REGISTRY: tuple[StageInfo, ...] = (
         title="7. Mengkonstruksi Data",
         url_path="stage-7-mengkonstruksi-data",
         icon=":material/build:",
-        status="PARTIALLY COMPLETED",
-        status_color="orange",
+        status="COMPLETED",
+        status_color="green",
         substages=(
             "7.1 Menganalisis Teknik Transformasi Data",
             "7.2 Melakukan Transformasi Data",
             "7.3 Membuat Dokumentasi Konstruksi Data",
         ),
         summary=(
-            "Dataset EDA (740×22) terbentuk, namun konversi active_time_minutes masih "
-            "empiris & fit preprocessing model ditangguhkan."
+            "Dataset EDA (740×22) & fitur historis bebas leakage (lag H-1, rolling 7 hari, "
+            "atribut kalender) terbentuk; preprocessing (SimpleImputer & StandardScaler) "
+            "terpasang di dalam Pipeline modeling."
         ),
-        evidence="data_transformed/samsung_health_eda.csv & transformation_summary.json.",
+        evidence=(
+            "data_transformed/samsung_health_eda.csv & "
+            "notebooks/samsung_health_modeling.ipynb."
+        ),
     ),
     StageInfo(
         number=8,

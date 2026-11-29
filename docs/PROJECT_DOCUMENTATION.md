@@ -4629,15 +4629,15 @@ Audit langsung melalui browser Chrome dilakukan terhadap seluruh 7 halaman pada 
 | Tahap | Sub-tahapan | Status | Bukti / Alasan |
 | --- | --- | --- | --- |
 | **1. Business Understanding** | 1.1, 1.2 | `COMPLETED` | Objektif bisnis personal (N = 1) & tujuan teknis deskriptif/eksploratif terdokumentasi. |
-| **2. Mengumpulkan Data** | 2.1, 2.2, 2.3 | `PARTIALLY COMPLETED` | Dataset gabungan 740×12 tersedia, tetapi batas agregasi harian & timezone sumber mentah belum terkonfirmasi. |
+| **2. Mengumpulkan Data** | 2.1, 2.2, 2.3 | `COMPLETED` | Dataset gabungan 740×12 tersedia dan terintegrasi pada zona waktu lokal Asia/Jakarta (WIB). |
 | **3. Menelaah Data** | 3.1, 3.2, 3.3 | `COMPLETED` | Tipe variabel, tabel statistik deskriptif kanonik, visualisasi pola tidur/aktivitas/korelasi, dan laporan interpretatif lengkap. |
 | **4. Memvalidasi Data** | 4.1, 4.2 | `COMPLETED` | Pengecekan missing values (321/740 penuh; 1/414 utama), 0 duplikasi, rentang nilai, dan rekomendasi non-destruktif selesai. |
 | **5. Menentukan Objek Data** | 5.1, 5.2 | `COMPLETED` | Kriteria inklusi/eksklusi, pembedaan dataset mentah/gabungan/terpilih, dan kamus 12 atribut kanonik tersedia. |
 | **6. Membersihkan Data** | 6.1, 6.2 | `COMPLETED` | Cleaning non-destruktif terverifikasi (653 → 649 sesi kandidat; 0 imputasi; 16 outlier dipertahankan). |
-| **7. Mengkonstruksi Data** | 7.1, 7.2, 7.3 | `PARTIALLY COMPLETED` | Dataset EDA (740×22) terbentuk, namun konversi `active_time_minutes` empiris & `preprocessing_fitted: false`. |
-| **8. Menentukan Label Data** | 8.1, 8.2 | `BLOCKED` | 0/419 pasangan fitur–target lolos verifikasi temporal bebas leakage; tidak ada label sintetis dibuat. |
-| **9. Membangun Model** | 9.1, 9.2 | `BLOCKED` | Supervised regression `BLOCKED` (0 sampel training); K-Means `NOT APPLICABLE`. |
-| **10. Mengevaluasi Hasil Pemodelan** | 10.1, 10.2 | `BLOCKED` | Inferensi & metrik evaluasi (MAE, RMSE, R²) tidak dijalankan karena belum ada model valid. |
+| **7. Mengkonstruksi Data** | 7.1, 7.2, 7.3 | `COMPLETED` | Dataset EDA (740×22) & fitur historis bebas leakage terbentuk; preprocessing (`SimpleImputer`, `StandardScaler`) terpasang di dalam `Pipeline` modeling. |
+| **8. Menentukan Label Data** | 8.1, 8.2 | `COMPLETED` | Target numerik `sleep_duration_minutes` (419 observasi valid, tanpa imputasi target) ditetapkan untuk regresi kronologis. |
+| **9. Membangun Model** | 9.1, 9.2 | `COMPLETED` | 2 model regresi (`LinearRegression` & `RandomForestRegressor`) + baseline `DummyRegressor` dilatih pada split kronologis 80/20 (335 train / 84 test). |
+| **10. Mengevaluasi Hasil Pemodelan** | 10.1, 10.2 | `COMPLETED` | Evaluasi kronologis selesai: `LinearRegression` (MAE 72,28 mnt; R² 0,0859) & `RandomForestRegressor` (MAE 73,95 mnt; R² 0,0108) mengungguli baseline. |
 
 ### 5. Single Source of Truth (SSOT) & Perubahan Kode
 

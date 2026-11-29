@@ -111,11 +111,32 @@ def test_public_model_page_renders_metrics_and_charts():
 
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dashboard"))
-    at = AppTest.from_string(
+    script = (
         _MODEL_UPLOAD_SETUP
+        + "import views.stages as stages\n"
         + "from views.research_pages import render_modeling_conclusions_page\n"
-        + "render_modeling_conclusions_page()\n"
+        + "orig_loader = stages._load_model_results\n"
+        + "_synthetic_results = {\n"
+        + "    'train_samples': 28,\n"
+        + "    'test_samples': 7,\n"
+        + "    'train_date_range': ['2025-10-01', '2025-10-28'],\n"
+        + "    'test_date_range': ['2025-10-29', '2025-11-04'],\n"
+        + "    'metrics': [\n"
+        + "        {'Model': 'DummyRegressor (Baseline Median)', 'Train MAE (menit)': 80.0,\n"
+        + "         'Test MAE (menit)': 75.0, 'Test RMSE (menit)': 90.0, 'Test R2': -0.02},\n"
+        + "        {'Model': 'LinearRegression', 'Train MAE (menit)': 78.0,\n"
+        + "         'Test MAE (menit)': 72.0, 'Test RMSE (menit)': 86.0, 'Test R2': 0.08},\n"
+        + "        {'Model': 'RandomForestRegressor', 'Train MAE (menit)': 62.0,\n"
+        + "         'Test MAE (menit)': 73.5, 'Test RMSE (menit)': 89.0, 'Test R2': 0.01},\n"
+        + "    ],\n"
+        + "}\n"
+        + "try:\n"
+        + "    stages._load_model_results = lambda: _synthetic_results\n"
+        + "    render_modeling_conclusions_page()\n"
+        + "finally:\n"
+        + "    stages._load_model_results = orig_loader\n"
     )
+    at = AppTest.from_string(script)
     at.run(timeout=30)
     assert not at.exception
     tables = at.table or at.dataframe
