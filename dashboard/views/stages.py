@@ -15,7 +15,6 @@ from common import (
     PALETTE,
     analysis_data,
     empty_state,
-    get_data_snapshot,
     load_focused_summary,
     metric_cards,
     section_header,
@@ -56,14 +55,15 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
 
 
 def _fallback_notice_if_needed() -> None:
-    """Display transparent notice if app is running on synthetic fallback instead of local CSV."""
-    snap = get_data_snapshot()
-    if not snap.primary_exists:
+    """Display transparent notice if app is running on synthetic fallback instead of real CSV."""
+    from common import has_active_real_data
+
+    if not has_active_real_data():
         render_alert(
             "Aplikasi saat ini berjalan pada **Synthetic Fallback** karena berkas lokal "
             "`data_processed/samsung_health_merged.csv` tidak disertakan pada deployment publik "
-            "demi privasi. Angka audit kanonik (740 hari / 414 periode utama / 413 tidur valid) "
-            "merujuk pada hasil audit dataset lokal yang terdokumentasi.",
+            "demi privasi. Anda dapat mengunggah berkas CSV melalui panel **Sumber data (CSV)** "
+            "di sidebar untuk memuat data asli secara dinamis di sesi ini.",
             title="Transparansi Sumber Data (Cloud Demo vs Audit Lokal)",
             kind="warning",
             icon=":material/info:",

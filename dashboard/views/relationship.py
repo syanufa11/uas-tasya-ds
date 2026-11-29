@@ -5,10 +5,8 @@ from __future__ import annotations
 import altair as alt
 import numpy as np
 import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
-from charts import show_altair_chart, show_chart
+from charts import show_altair_chart
 from common import (
     PALETTE,
     analysis_data,
@@ -145,17 +143,29 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
             ),
             icon=":material/scatter_plot:",
         )
-        figure = px.scatter(
-            paired_plot,
-            x=column,
-            y="sleep_duration_minutes",
-            color="Kelompok",
-            color_discrete_map={
-                "Hari kerja": PALETTE["indigo_soft"],
-                "Akhir pekan": PALETTE["cyan_bright"],
-            },
-            hover_data=["date"],
-            labels={column: label, "sleep_duration_minutes": "Durasi tidur (menit)"},
+        scatter_chart = (
+            alt.Chart(paired_plot)
+            .mark_circle(size=56, opacity=0.82)
+            .encode(
+                x=alt.X(f"{column}:Q", title=label),
+                y=alt.Y("sleep_duration_minutes:Q", title="Durasi tidur (menit)"),
+                color=alt.Color(
+                    "Kelompok:N",
+                    scale=alt.Scale(
+                        domain=["Hari kerja", "Akhir pekan"],
+                        range=[PALETTE["indigo_soft"], PALETTE["cyan_bright"]],
+                    ),
+                    legend=alt.Legend(orient="bottom", title=""),
+                ),
+                tooltip=[
+                    alt.Tooltip("date:T", title="Tanggal", format="%d %b %Y"),
+                    alt.Tooltip("Kelompok:N", title="Kelompok"),
+                    alt.Tooltip(f"{column}:Q", title=label, format=",.1f"),
+                    alt.Tooltip(
+                        "sleep_duration_minutes:Q", title="Durasi tidur (mnt)", format=".1f"
+                    ),
+                ],
+            )
         )
         if show_trend and pearson_r is not None and len(paired_plot) >= 3:
             x_vals = paired_plot[column].to_numpy(dtype=float)
@@ -163,18 +173,15 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
             slope, intercept = np.polyfit(x_vals, y_vals, 1)
             x_line = np.linspace(float(x_vals.min()), float(x_vals.max()), 50)
             y_line = slope * x_line + intercept
-            figure.add_trace(
-                go.Scatter(
-                    x=x_line,
-                    y=y_line,
-                    mode="lines",
-                    name="Tren linear (eksploratif)",
-                    line=dict(color=PALETTE["amber"], width=2, dash="dash"),
-                )
+            trend_df = pd.DataFrame({column: x_line, "sleep_duration_minutes": y_line})
+            trend_line = (
+                alt.Chart(trend_df)
+                .mark_line(color=PALETTE["amber"], strokeWidth=2, strokeDash=[6, 4])
+                .encode(x=f"{column}:Q", y="sleep_duration_minutes:Q")
             )
-        figure.update_layout(hovermode="closest")
-        show_chart(
-            figure,
+            scatter_chart = scatter_chart + trend_line
+        show_altair_chart(
+            scatter_chart,
             "Sebaran aktivitas fisik dan durasi tidur; tanpa interpretasi kausal",
             height=370,
         )

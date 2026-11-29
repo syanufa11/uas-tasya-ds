@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import plotly.express as px
+import altair as alt
+import pandas as pd
 import streamlit as st
-from charts import show_chart
+from charts import show_altair_chart
 from common import PALETTE, analysis_data, empty_state, metric_cards, section_header, setup
 from sot import iqr_outlier_count
 from ui_components import (
@@ -99,16 +100,26 @@ def render(df=None, *, embedded: bool = False) -> None:
             icon=":material/bar_chart:",
         )
         if granularity == "Harian":
-            figure = px.bar(
-                plot_df,
-                x="date",
-                y=column,
-                color="Kelompok",
-                color_discrete_map={
-                    "Hari kerja": PALETTE["indigo"],
-                    "Akhir pekan": PALETTE["cyan"],
-                },
-                labels={"date": "Tanggal", column: metric},
+            trend_chart = (
+                alt.Chart(plot_df)
+                .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+                .encode(
+                    x=alt.X("date:T", title="Tanggal"),
+                    y=alt.Y(f"{column}:Q", title=metric),
+                    color=alt.Color(
+                        "Kelompok:N",
+                        scale=alt.Scale(
+                            domain=["Hari kerja", "Akhir pekan"],
+                            range=[PALETTE["indigo"], PALETTE["cyan"]],
+                        ),
+                        legend=alt.Legend(orient="bottom", title=""),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("date:T", title="Tanggal", format="%d %b %Y"),
+                        alt.Tooltip("Kelompok:N", title="Kelompok"),
+                        alt.Tooltip(f"{column}:Q", title=metric, format=",.1f"),
+                    ],
+                )
             )
         else:
             freq = "W-MON" if granularity == "Mingguan" else "MS"
@@ -119,16 +130,30 @@ def render(df=None, *, embedded: bool = False) -> None:
                 .dropna()
                 .reset_index()
             )
-            figure = px.area(
-                agg,
-                x="date",
-                y=column,
-                color_discrete_sequence=[PALETTE["indigo"]],
-                labels={"date": "Periode", column: f"Rata-rata {metric}"},
+            area = (
+                alt.Chart(agg)
+                .mark_area(
+                    color=PALETTE["indigo"],
+                    opacity=0.22,
+                    line={"color": PALETTE["indigo"], "strokeWidth": 2.3},
+                )
+                .encode(
+                    x=alt.X("date:T", title="Periode"),
+                    y=alt.Y(f"{column}:Q", title=f"Rata-rata {metric}"),
+                    tooltip=[
+                        alt.Tooltip("date:T", title="Periode", format="%d %b %Y"),
+                        alt.Tooltip(f"{column}:Q", title=f"Rata-rata {metric}", format=",.1f"),
+                    ],
+                )
             )
-            figure.update_traces(mode="lines+markers", line=dict(width=2.3), marker=dict(size=6))
+            pts = (
+                alt.Chart(agg)
+                .mark_point(color=PALETTE["indigo"], filled=True, size=42)
+                .encode(x="date:T", y=f"{column}:Q")
+            )
+            trend_chart = area + pts
 
-        show_chart(figure, f"Tren {metric.lower()} ({granularity.lower()})", height=360)
+        show_altair_chart(trend_chart, f"Tren {metric.lower()} ({granularity.lower()})", height=360)
 
     with insight_col:
         wk_vals = frame.loc[~frame["is_weekend"], column].dropna()
@@ -187,28 +212,32 @@ def render(df=None, *, embedded: bool = False) -> None:
             f"Histogram sebaran {metric.lower()} dengan garis rata-rata dan median.",
             icon=":material/equalizer:",
         )
-        hist_fig = px.histogram(
-            plot_df.dropna(subset=[column]),
-            x=column,
-            nbins=20,
-            color_discrete_sequence=[PALETTE["indigo_soft"]],
-            labels={column: metric, "count": "Jumlah Hari"},
+        clean_plot = plot_df.dropna(subset=[column])
+        hist_chart = (
+            alt.Chart(clean_plot)
+            .mark_bar(color=PALETTE["indigo"], cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+            .encode(
+                x=alt.X(f"{column}:Q", bin=alt.Bin(maxbins=20), title=metric),
+                y=alt.Y("count()", title="Jumlah Hari"),
+                tooltip=[
+                    alt.Tooltip(f"{column}:Q", bin=alt.Bin(maxbins=20), title=metric),
+                    alt.Tooltip("count()", title="Jumlah Hari"),
+                ],
+            )
         )
         if not frame[column].dropna().empty:
-            hist_fig.add_vline(
-                x=float(frame[column].mean()),
-                line_dash="dash",
-                line_color=PALETTE["cyan"],
-                annotation_text="Mean",
+            mean_rule = (
+                alt.Chart(pd.DataFrame({"x": [float(frame[column].mean())]}))
+                .mark_rule(color=PALETTE["cyan"], strokeDash=[6, 4], strokeWidth=2)
+                .encode(x="x:Q")
             )
-            hist_fig.add_vline(
-                x=float(frame[column].median()),
-                line_dash="dot",
-                line_color=PALETTE["amber"],
-                annotation_text="Median",
+            med_rule = (
+                alt.Chart(pd.DataFrame({"x": [float(frame[column].median())]}))
+                .mark_rule(color=PALETTE["amber"], strokeDash=[3, 3], strokeWidth=2)
+                .encode(x="x:Q")
             )
-        hist_fig.update_layout(hovermode="closest")
-        show_chart(hist_fig, f"Histogram distribusi {metric.lower()}", height=300)
+            hist_chart = hist_chart + mean_rule + med_rule
+        show_altair_chart(hist_chart, f"Histogram distribusi {metric.lower()}", height=300)
 
     with dist_r, st.container(border=True):
         section_header(
@@ -216,19 +245,27 @@ def render(df=None, *, embedded: bool = False) -> None:
             f"Box plot sebaran dan variasi {metric.lower()} menurut jenis hari.",
             icon=":material/compare:",
         )
-        box_fig = px.box(
-            plot_df.dropna(subset=[column]),
-            x="Kelompok",
-            y=column,
-            color="Kelompok",
-            color_discrete_map={
-                "Hari kerja": PALETTE["indigo"],
-                "Akhir pekan": PALETTE["cyan"],
-            },
-            labels={"Kelompok": "", column: metric},
+        box_chart = (
+            alt.Chart(clean_plot)
+            .mark_boxplot(extent=1.5, size=48)
+            .encode(
+                x=alt.X("Kelompok:N", title="", axis=alt.Axis(labelAngle=0)),
+                y=alt.Y(f"{column}:Q", title=metric),
+                color=alt.Color(
+                    "Kelompok:N",
+                    scale=alt.Scale(
+                        domain=["Hari kerja", "Akhir pekan"],
+                        range=[PALETTE["indigo"], PALETTE["cyan"]],
+                    ),
+                    legend=None,
+                ),
+            )
         )
-        box_fig.update_layout(showlegend=False, hovermode="closest")
-        show_chart(box_fig, f"Box plot {metric.lower()} hari kerja vs akhir pekan", height=300)
+        show_altair_chart(
+            box_chart,
+            f"Box plot {metric.lower()} hari kerja vs akhir pekan",
+            height=300,
+        )
 
     st.caption(
         "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris; "

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import sys
 from collections.abc import Sequence
@@ -114,9 +116,30 @@ def get_data_snapshot() -> PipelineSnapshot:
     return get_refresh_manager().snapshot()
 
 
+def has_uploaded_dataset() -> bool:
+    """Return True if the user has uploaded a valid CSV in the current session."""
+    return bool(st.session_state.get("uploaded_csv_bytes"))
+
+
+def has_active_real_data() -> bool:
+    """Return True if either an uploaded CSV or the local canonical CSV is active."""
+    return has_uploaded_dataset() or get_data_snapshot().primary_exists
+
+
+def active_data_source_label() -> str:
+    """Human-readable label for the currently active dataset source."""
+    if has_uploaded_dataset():
+        name = st.session_state.get("uploaded_csv_name") or "dataset.csv"
+        return f"CSV Upload ({name})"
+    if get_data_snapshot().primary_exists:
+        return "CSV Kanonik"
+    return "Synthetic Fallback"
+
+
 def invalidate_data_caches() -> None:
     """Explicitly clear all Streamlit data caches to guarantee consistency."""
     _load_research_dataset_cached.clear()
+    _load_uploaded_dataset_cached.clear()
     _load_focused_summary_cached.clear()
 
 
@@ -159,7 +182,7 @@ def render_realtime_watcher() -> None:
         changed, snap = sync_realtime_data_state(force=False)
         if changed:
             st.rerun(scope="app")
-        source_label = "CSV Kanonik" if snap.primary_exists else "Synthetic Fallback"
+        source_label = active_data_source_label()
         refresh_count = int(st.session_state.get("data_refresh_count", 0))
         last_refresh = st.session_state.get("last_data_refresh_at", snap.checked_at)
         status_mode = f"Aktif ({interval}d)" if enabled else "Nonaktif"
@@ -245,6 +268,48 @@ def sidebar_controls() -> None:
         )
 
     with st.sidebar:
+        snap = get_data_snapshot()
+        with render_expandable_panel(
+            "Sumber data (CSV)",
+            icon=":material/upload_file:",
+            expanded=not snap.primary_exists,
+        ):
+            uploaded = st.file_uploader(
+                "Upload CSV Samsung Health",
+                type=["csv"],
+                key="uploaded_csv_widget",
+                help=(
+                    "Upload berkas samsung_health_merged.csv agar seluruh grafik, KPI, "
+                    "dan tabel mengikuti data asli secara dinamis di sesi ini."
+                ),
+            )
+            if uploaded is not None:
+                raw_bytes = uploaded.getvalue()
+                file_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                try:
+                    parsed_df = _load_uploaded_dataset_cached(file_hash, raw_bytes)
+                    prev_hash = st.session_state.get("uploaded_csv_hash")
+                    st.session_state["uploaded_csv_bytes"] = raw_bytes
+                    st.session_state["uploaded_csv_name"] = uploaded.name
+                    st.session_state["uploaded_csv_hash"] = file_hash
+                    if prev_hash != file_hash and not parsed_df.empty:
+                        up_min = parsed_df["date"].min().date()
+                        up_max = parsed_df["date"].max().date()
+                        if up_min <= MAIN_PERIOD_START <= up_max:
+                            st.session_state["analysis_period"] = (MAIN_PERIOD_START, up_max)
+                        else:
+                            st.session_state["analysis_period"] = (up_min, up_max)
+                    st.caption(
+                        f"Aktif: **{uploaded.name}** ({len(parsed_df):,} baris · "
+                        f"{parsed_df['date'].min():%d %b %Y} – {parsed_df['date'].max():%d %b %Y})"
+                    )
+                except ValueError as exc:
+                    st.error(f"Format CSV tidak sesuai: {exc}", icon=":material/error:")
+            elif st.session_state.get("uploaded_csv_bytes") is not None:
+                st.session_state.pop("uploaded_csv_bytes", None)
+                st.session_state.pop("uploaded_csv_name", None)
+                st.session_state.pop("uploaded_csv_hash", None)
+
         with render_expandable_panel(
             "Pengaturan & sync", icon=":material/settings:", expanded=False
         ):
@@ -307,18 +372,24 @@ def _fallback_synthetic_dataset() -> pd.DataFrame:
     return df.sort_values("date").reset_index(drop=True)
 
 
-@st.cache_data
-def _load_research_dataset_cached(version_token: str, dataset_path_str: str) -> pd.DataFrame:
-    """Cached canonical loader keyed by version_token for automatic cache invalidation."""
-    _ = version_token  # Explicitly part of Streamlit cache key
-    dataset_path = Path(dataset_path_str)
-    if not dataset_path.is_file():
-        return _fallback_synthetic_dataset()
-    df = pd.read_csv(dataset_path)
+_REQUIRED_CSV_COLUMNS = {"date", "sleep_duration_minutes", "step_count"}
+
+
+def _parse_research_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize and validate a Samsung Health merged DataFrame."""
+    missing = sorted(_REQUIRED_CSV_COLUMNS - set(df.columns))
+    if missing:
+        raise ValueError(f"Kolom wajib tidak ditemukan: {', '.join(missing)}")
+
+    df = df.copy()
     try:
         df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
     except ValueError:
         df["date"] = pd.to_datetime(df["date"], dayfirst=True, format="mixed")
+
+    if df["date"].isna().all():
+        raise ValueError("Kolom 'date' tidak dapat diparse sebagai tanggal.")
+
     numeric_cols = [
         "sleep_duration_minutes",
         "sleep_interval_minutes",
@@ -331,17 +402,48 @@ def _load_research_dataset_cached(version_token: str, dataset_path_str: str) -> 
     for col in numeric_cols:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
+        else:
+            df[col] = np.nan
 
     df["duration_h"] = df["sleep_duration_minutes"] / 60.0
     df["bed_hour"] = df["bedtime_hour"]
     df["active_min"] = df["active_time_minutes"]
     df["weekday"] = df["date"].dt.day_name()
-    df["is_weekend"] = df["is_weekend"].astype(bool)
+    if "is_weekend" in df.columns:
+        df["is_weekend"] = df["is_weekend"].astype(bool)
+    else:
+        df["is_weekend"] = (df["date"].dt.day_of_week >= 5).astype(bool)
     return df.sort_values("date").reset_index(drop=True)
 
 
+@st.cache_data
+def _load_uploaded_dataset_cached(file_hash: str, raw_bytes: bytes) -> pd.DataFrame:
+    """Cached parser for user-uploaded CSV bytes keyed by content hash."""
+    _ = file_hash
+    try:
+        df = pd.read_csv(io.BytesIO(raw_bytes))
+    except Exception as exc:
+        raise ValueError(f"Gagal membaca CSV ({exc})") from exc
+    return _parse_research_dataframe(df)
+
+
+@st.cache_data
+def _load_research_dataset_cached(version_token: str, dataset_path_str: str) -> pd.DataFrame:
+    """Cached canonical loader keyed by version_token for automatic cache invalidation."""
+    _ = version_token  # Explicitly part of Streamlit cache key
+    dataset_path = Path(dataset_path_str)
+    if not dataset_path.is_file():
+        return _fallback_synthetic_dataset()
+    df = pd.read_csv(dataset_path)
+    return _parse_research_dataframe(df)
+
+
 def load_research_dataset(version_token: str | None = None) -> pd.DataFrame:
-    """Load canonical Samsung Health merged dataset with automatic cache invalidation."""
+    """Load uploaded CSV if present, else canonical Samsung Health merged dataset."""
+    uploaded_bytes = st.session_state.get("uploaded_csv_bytes")
+    uploaded_hash = st.session_state.get("uploaded_csv_hash")
+    if uploaded_bytes and uploaded_hash:
+        return _load_uploaded_dataset_cached(str(uploaded_hash), bytes(uploaded_bytes))
     token = version_token or get_data_snapshot().version_token
     return _load_research_dataset_cached(token, str(DATASET_PATH))
 

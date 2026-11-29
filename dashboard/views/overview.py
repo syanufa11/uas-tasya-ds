@@ -5,9 +5,11 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 from common import (
+    active_data_source_label,
     analysis_data,
     empty_state,
     get_data_snapshot,
+    has_active_real_data,
     metric_cards,
     section_header,
     setup,
@@ -32,14 +34,13 @@ def render() -> None:
         "dan satu-satunya eksplorasi data terfilter.",
     )
 
-    snap = get_data_snapshot()
-    source_label = "CSV Kanonik" if snap.primary_exists else "Synthetic Fallback"
-    if not snap.primary_exists:
+    source_label = active_data_source_label()
+    if not has_active_real_data():
         render_alert(
             "Deployment ini berjalan pada **Synthetic Fallback** karena berkas lokal "
-            "`data_processed/samsung_health_merged.csv` bersifat privat. Angka pada KPI "
-            "mencerminkan dataset aktif saat ini, sedangkan audit metodologis merujuk pada "
-            "dataset kanonik lokal (740 hari penuh / 414 hari periode utama).",
+            "`data_processed/samsung_health_merged.csv` bersifat privat. Upload berkas CSV "
+            "melalui panel **Sumber data (CSV)** di sidebar untuk menampilkan data asli secara "
+            "dinamis di sesi ini.",
             title="Mode Data Aktif: Synthetic Fallback",
             kind="warning",
             icon=":material/info:",
@@ -97,6 +98,7 @@ def render() -> None:
     )
 
     # 2. Single Source of Truth Dataset & Sync Metadata Panel
+    snap = get_data_snapshot()
     last_sync = st.session_state.get("last_data_refresh_at", snap.checked_at)
     render_info_card(
         "Informasi dataset & status pembaruan (Single Source of Truth)",
