@@ -403,24 +403,17 @@ def render() -> None:
         "untuk memprediksi durasi tidur harian.",
     )
 
+    from common import require_active_dataset
+
+    if not require_active_dataset():
+        return
+
     fallback_pred_df: pd.DataFrame | None = None
     if MODEL_RESULTS_PATH.is_file():
         results = _load_model_results(
             str(MODEL_RESULTS_PATH), MODEL_RESULTS_PATH.stat().st_mtime_ns
         )
     else:
-        from common import has_active_real_data
-
-        if not has_active_real_data():
-            render_alert(
-                "Belum ada hasil evaluasi maupun dataset aktif. Upload berkas CSV melalui panel "
-                "**Sumber data (CSV)** di sidebar atau sediakan berkas lokal "
-                "`data_processed/samsung_health_merged.csv` untuk menampilkan evaluasi model.",
-                title="Belum Ada Dataset Aktif",
-                kind="info",
-                icon=":material/upload_file:",
-            )
-            return
         render_alert(
             "File `reports/focused_analysis/model_results.json` tidak ditemukan. "
             "Menghitung benchmark regresi kronologis secara dinamis dari CSV aktif.",

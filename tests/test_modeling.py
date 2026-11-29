@@ -165,7 +165,7 @@ def test_public_model_page_renders_with_missing_private_results(tmp_path):
     empty_at = AppTest.from_string(script_without_data)
     empty_at.run(timeout=30)
     assert not empty_at.exception
-    assert any("Belum ada hasil evaluasi" in item.value for item in empty_at.info)
+    assert any("Data tidak ditemukan" in item.value for item in empty_at.info)
 
 
 def test_private_model_report_forbidden_in_git():

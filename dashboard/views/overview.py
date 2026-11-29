@@ -11,15 +11,14 @@ from common import (
     format_date_id,
     format_datetime_id,
     get_data_snapshot,
-    has_active_real_data,
     metric_cards,
+    require_active_dataset,
     section_header,
     setup,
 )
 from sot import RESEARCH_TITLE, STAGE_REGISTRY
 from ui_components import (
     KPIItem,
-    render_alert,
     render_data_explorer,
     render_data_table,
     render_info_card,
@@ -37,15 +36,7 @@ def render() -> None:
     )
 
     source_label = active_data_source_label()
-    if not has_active_real_data():
-        render_alert(
-            "Belum ada dataset yang dimuat karena berkas lokal "
-            "`data_processed/samsung_health_merged.csv` belum tersedia. Upload berkas CSV "
-            "melalui panel **Sumber data (CSV)** di sidebar untuk mulai menampilkan data.",
-            title="Belum Ada Dataset Aktif",
-            kind="info",
-            icon=":material/upload_file:",
-        )
+    if not require_active_dataset():
         return
 
     df = analysis_data()

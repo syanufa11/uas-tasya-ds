@@ -53,19 +53,9 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
 
 def _require_active_dataset() -> bool:
     """Display notice and return False when neither local CSV nor uploaded CSV is available."""
-    from common import has_active_real_data
+    from common import require_active_dataset
 
-    if not has_active_real_data():
-        render_alert(
-            "Belum ada dataset yang dimuat karena berkas lokal "
-            "`data_processed/samsung_health_merged.csv` belum tersedia. Upload berkas CSV "
-            "melalui panel **Sumber data (CSV)** di sidebar untuk mulai menampilkan data.",
-            title="Belum Ada Dataset Aktif",
-            kind="info",
-            icon=":material/upload_file:",
-        )
-        return False
-    return True
+    return require_active_dataset()
 
 
 # =============================================================================
@@ -77,6 +67,8 @@ def render_stage_1() -> None:
         1,
         "Perumusan objektif bisnis personal (N = 1) dan tujuan teknis Data Science.",
     )
+    if not _require_active_dataset():
+        return
     tab = render_tabs(
         [
             "1.1 Menentukan Objektif Bisnis",
@@ -167,6 +159,8 @@ def render_stage_2() -> None:
         2,
         "Kebutuhan data, ekstraksi sumber Samsung Health, dan integrasi dataset harian.",
     )
+    if not _require_active_dataset():
+        return
     tab = render_tabs(
         [
             "2.1 Menentukan Kebutuhan Data",
@@ -463,6 +457,8 @@ def render_stage_5() -> None:
         "Kriteria pemilihan records, pembedaan dataset mentah vs gabungan vs terpilih, "
         "serta kamus atribut.",
     )
+    if not _require_active_dataset():
+        return
     tab = render_tabs(
         [
             "5.1 Kriteria & Teknik Pemilihan Data",
@@ -537,6 +533,8 @@ def render_stage_6() -> None:
         "Aturan pembersihan data non-destruktif serta laporan perbandingan "
         "sebelum dan sesudah cleaning.",
     )
+    if not _require_active_dataset():
+        return
     tab = render_tabs(
         [
             "6.1 Melakukan Pembersihan Data Kotor",
@@ -622,6 +620,8 @@ def render_stage_7() -> None:
         "Analisis teknik transformasi, feature engineering aktual, "
         "dan dokumentasi dataset konstruksi.",
     )
+    if not _require_active_dataset():
+        return
     tab = render_tabs(
         [
             "7.1 Analisis Teknik Transformasi Data",
@@ -732,6 +732,8 @@ def render_stage_8() -> None:
         8,
         "Penetapan target regresi `sleep_duration_minutes` dan laporan kelengkapan label.",
     )
+    if not _require_active_dataset():
+        return
     res = _load_model_results()
     tab = render_tabs(
         [
@@ -1026,6 +1028,8 @@ def render_stage_9() -> None:
         "Konfigurasi parameter 2 model regresi (`LinearRegression` & `RandomForestRegressor`) "
         "dibanding baseline `DummyRegressor`.",
     )
+    if not _require_active_dataset():
+        return
     res = _load_model_results()
     metrics = res.get("metrics", [])
     tab = render_tabs(
@@ -1101,6 +1105,8 @@ def render_stage_10() -> None:
         "Hasil inferensi pada test set kronologis (n = 84) dan perbandingan metrik "
         "MAE, RMSE, serta R².",
     )
+    if not _require_active_dataset():
+        return
     res = _load_model_results()
     tab = render_tabs(
         [

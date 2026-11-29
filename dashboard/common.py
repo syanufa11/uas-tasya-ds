@@ -15,6 +15,7 @@ import pandas as pd
 import streamlit as st
 from components import (
     KPIItem,
+    render_alert,
     render_button,
     render_clear_filter_button,
     render_data_period_indicator,
@@ -163,6 +164,19 @@ def has_uploaded_dataset() -> bool:
 def has_active_real_data() -> bool:
     """Return True if either an uploaded CSV or the local canonical CSV is active."""
     return has_uploaded_dataset() or get_data_snapshot().primary_exists
+
+
+def require_active_dataset() -> bool:
+    """Display a uniform notice and return False when no CSV dataset is loaded."""
+    if not has_active_real_data():
+        render_alert(
+            "Data tidak ditemukan.. silahkan upload csv terlebih dahulu.",
+            title="Data Tidak Ditemukan",
+            kind="info",
+            icon=":material/upload_file:",
+        )
+        return False
+    return True
 
 
 def active_data_source_label() -> str:
