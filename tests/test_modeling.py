@@ -98,6 +98,30 @@ def test_public_model_page_renders_metrics_and_charts():
     assert len(at.get("plotly_chart")) >= 3
 
 
+def test_public_model_page_renders_with_missing_private_results(tmp_path):
+    from streamlit.testing.v1 import AppTest
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "dashboard"))
+    missing = (tmp_path / "missing_model_results.json").as_posix()
+    script = (
+        "from pathlib import Path\n"
+        "import views.model_evaluation as mod\n"
+        f"mod.MODEL_RESULTS_PATH = Path({missing!r})\n"
+        f"mod.DATASET_PATH = Path({missing!r})\n"
+        "mod.render()\n"
+    )
+    at = AppTest.from_string(script)
+    at.run(timeout=30)
+    assert not at.exception
+    tables = at.table or at.dataframe
+    assert len(tables) == 1
+    table_text = tables[0].value.to_string()
+    assert "LinearRegression" in table_text
+    assert "RandomForestRegressor" in table_text
+    assert len(at.get("plotly_chart")) >= 3
+
+
 def test_private_model_report_forbidden_in_git():
     from scripts.check_privacy import find_forbidden_paths
 

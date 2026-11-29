@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from common import DATASET_PATH, metric_cards, section_header, setup
+from common import DATASET_PATH, load_research_dataset, metric_cards, section_header, setup
 from components import (
     ChartConfig,
     KPIItem,
@@ -268,6 +268,121 @@ def _render_lr_coef_chart(lr_coef: dict[str, float]) -> None:
     )
 
 
+@st.cache_data(show_spinner=False)
+def _compute_fallback_model_results() -> tuple[dict[str, Any], pd.DataFrame | None]:
+    """Compute chronological 80/20 benchmark on fallback dataset when private JSON is absent."""
+    from sklearn.dummy import DummyRegressor
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LinearRegression
+    from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    df = load_research_dataset().copy()
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["date"]).sort_values("date").reset_index(drop=True)
+
+    df["prev_step_count"] = df["step_count"].shift(1)
+    df["prev_active_time_minutes"] = df["active_time_minutes"].shift(1)
+    df["prev_sleep_duration_minutes"] = df["sleep_duration_minutes"].shift(1)
+    df["rolling_7d_steps"] = df["step_count"].shift(1).rolling(7, min_periods=1).mean()
+    df["rolling_7d_sleep"] = (
+        df["sleep_duration_minutes"].shift(1).rolling(7, min_periods=1).mean()
+    )
+    df["day_of_week_num"] = df["date"].dt.dayofweek
+    df["is_weekend_int"] = df["is_weekend"].astype(int)
+
+    features = list(_FEATURE_LABELS.keys())
+    labeled = df.dropna(subset=["sleep_duration_minutes"]).reset_index(drop=True)
+    split_idx = int(len(labeled) * 0.8)
+    train_df = labeled.iloc[:split_idx]
+    test_df = labeled.iloc[split_idx:]
+
+    x_train, y_train = train_df[features], train_df["sleep_duration_minutes"]
+    x_test, y_test = test_df[features], test_df["sleep_duration_minutes"]
+
+    models = {
+        "DummyRegressor (Baseline Median)": Pipeline(
+            [("imputer", SimpleImputer(strategy="median")), ("model", DummyRegressor(strategy="median"))]
+        ),
+        "LinearRegression": Pipeline(
+            [
+                ("imputer", SimpleImputer(strategy="median")),
+                ("scaler", StandardScaler()),
+                ("model", LinearRegression()),
+            ]
+        ),
+        "RandomForestRegressor": Pipeline(
+            [
+                ("imputer", SimpleImputer(strategy="median")),
+                (
+                    "model",
+                    RandomForestRegressor(
+                        n_estimators=200,
+                        max_depth=6,
+                        min_samples_leaf=5,
+                        random_state=42,
+                        n_jobs=1,
+                    ),
+                ),
+            ]
+        ),
+    }
+
+    metrics: list[dict[str, Any]] = []
+    preds: dict[str, Any] = {}
+    for name, pipe in models.items():
+        pipe.fit(x_train, y_train)
+        train_pred = pipe.predict(x_train)
+        test_pred = pipe.predict(x_test)
+        preds[name] = test_pred
+        metrics.append(
+            {
+                "Model": name,
+                "Train MAE (menit)": round(float(mean_absolute_error(y_train, train_pred)), 2),
+                "Test MAE (menit)": round(float(mean_absolute_error(y_test, test_pred)), 2),
+                "Test RMSE (menit)": round(float(root_mean_squared_error(y_test, test_pred)), 2),
+                "Test R2": round(float(r2_score(y_test, test_pred)), 4),
+            }
+        )
+
+    rf_model = models["RandomForestRegressor"].named_steps["model"]
+    lr_model = models["LinearRegression"].named_steps["model"]
+    results = {
+        "status": "SYNTHETIC FALLBACK (Public Demo)",
+        "target": "sleep_duration_minutes",
+        "features": features,
+        "total_labeled": int(len(labeled)),
+        "train_samples": int(len(train_df)),
+        "test_samples": int(len(test_df)),
+        "train_date_range": [
+            train_df["date"].min().strftime("%Y-%m-%d"),
+            train_df["date"].max().strftime("%Y-%m-%d"),
+        ],
+        "test_date_range": [
+            test_df["date"].min().strftime("%Y-%m-%d"),
+            test_df["date"].max().strftime("%Y-%m-%d"),
+        ],
+        "metrics": metrics,
+        "rf_feature_importance": {
+            feat: round(float(val), 4) for feat, val in zip(features, rf_model.feature_importances_)
+        },
+        "lr_standardized_coef": {
+            feat: round(float(val), 4) for feat, val in zip(features, lr_model.coef_)
+        },
+    }
+    pred_df = pd.DataFrame(
+        {
+            "date": test_df["date"].values,
+            "Aktual": y_test.values,
+            "LinearRegression": preds["LinearRegression"],
+            "RandomForestRegressor": preds["RandomForestRegressor"],
+        }
+    )
+    return results, pred_df
+
+
 def render() -> None:
     """Render Model Evaluation page with chronological benchmark results and interactive charts."""
     setup(
@@ -276,19 +391,21 @@ def render() -> None:
         "untuk memprediksi durasi tidur harian.",
     )
 
-    if not MODEL_RESULTS_PATH.is_file():
+    fallback_pred_df: pd.DataFrame | None = None
+    if MODEL_RESULTS_PATH.is_file():
+        results = _load_model_results(
+            str(MODEL_RESULTS_PATH), MODEL_RESULTS_PATH.stat().st_mtime_ns
+        )
+    else:
         render_alert(
-            "File hasil evaluasi `reports/focused_analysis/model_results.json` belum ditemukan. "
-            "Jalankan notebook `notebooks/samsung_health_modeling.ipynb` terlebih dahulu.",
-            title="Hasil pemodelan belum tersedia",
+            "File hasil evaluasi privat `reports/focused_analysis/model_results.json` tidak "
+            "ditemukan di lingkungan publik/CI. Menampilkan benchmark kronologis pada **dataset "
+            "sintetis deterministik** sebagai fallback.",
+            title="Mode Fallback Sintetis",
             kind="warning",
             icon=":material/warning:",
         )
-        return
-
-    results = _load_model_results(
-        str(MODEL_RESULTS_PATH), MODEL_RESULTS_PATH.stat().st_mtime_ns
-    )
+        results, fallback_pred_df = _compute_fallback_model_results()
     metrics: list[dict[str, Any]] = results.get("metrics", [])
     best_model = min(metrics, key=lambda m: m["Test MAE (menit)"]) if metrics else None
 
@@ -344,18 +461,19 @@ def render() -> None:
     )
 
     # 1. Actual vs Predicted (Interactive Plotly)
-    if DATASET_PATH.is_file():
+    pred_df: pd.DataFrame | None = fallback_pred_df
+    if pred_df is None and DATASET_PATH.is_file():
         pred_df = _compute_actual_vs_predicted(
             str(DATASET_PATH), DATASET_PATH.stat().st_mtime_ns
         )
-        if pred_df is not None and not pred_df.empty:
-            section_header(
-                "Actual vs Predicted Durasi Tidur (Test Set Kronologis)",
-                "Perbandingan durasi tidur aktual terhadap prediksi LinearRegression dan "
-                "RandomForestRegressor pada 20% periode terakhir.",
-                icon=":material/show_chart:",
-            )
-            _render_actual_vs_predicted_chart(pred_df)
+    if pred_df is not None and not pred_df.empty:
+        section_header(
+            "Actual vs Predicted Durasi Tidur (Test Set Kronologis)",
+            "Perbandingan durasi tidur aktual terhadap prediksi LinearRegression dan "
+            "RandomForestRegressor pada 20% periode terakhir.",
+            icon=":material/show_chart:",
+        )
+        _render_actual_vs_predicted_chart(pred_df)
 
     # 2. Metrics Comparison Chart + Table
     section_header(
