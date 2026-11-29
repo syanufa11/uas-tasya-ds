@@ -181,8 +181,9 @@ def render(df=None, *, embedded: bool = False) -> None:
             bullets,
             icon=":material/directions_walk:",
             footnote=(
-                "Nilai 0 tidak otomatis membuktikan perangkat dipakai; "
-                "satuan waktu aktif merupakan konversi empiris*."
+                "Nilai 0 dipertahankan apa adanya (dapat berarti tidak ada langkah tercatat "
+                "atau perangkat tidak dipakai penuh); satuan waktu aktif merupakan konversi "
+                "empiris*."
             ),
         )
 

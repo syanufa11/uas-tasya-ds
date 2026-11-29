@@ -473,7 +473,7 @@ def render() -> None:
         "*rolling 7 hari*) serta konteks kalender** — kolom yang membocorkan sesi tidur target "
         "(`sleep_interval_minutes`, `bedtime_hour`, `wake_hour`) tidak digunakan. Nilai R² yang "
         "kecil wajar pada data tidur personal **N = 1** karena durasi tidur sangat dipengaruhi "
-        "faktor eksternal di luar smartwatch (stres, kafein, jadwal harian).",
+        "faktor eksternal di luar pencatatan HP/Samsung Health (stres, kafein, jadwal harian).",
         title="Benchmark Eksploratif Bebas Kebocoran (Non-Leakage)",
         kind="info",
         icon=":material/science:",

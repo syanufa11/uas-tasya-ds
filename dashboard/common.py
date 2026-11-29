@@ -324,6 +324,48 @@ def render_analysis_filter_popover() -> None:
         )
 
 
+def _format_file_size(num_bytes: int) -> str:
+    """Format byte count into a compact human-readable label (e.g. 82.3 KB)."""
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.1f} MB"
+
+
+def _clear_uploaded_csv_state() -> None:
+    """Remove active uploaded CSV from session state (also clears localStorage on next sync)."""
+    st.session_state.pop("uploaded_csv_bytes", None)
+    st.session_state.pop("uploaded_csv_name", None)
+    st.session_state.pop("uploaded_csv_hash", None)
+    st.session_state.pop("uploaded_csv_from_storage", None)
+    st.session_state["uploaded_csv_widget_nonce"] = (
+        int(st.session_state.get("uploaded_csv_widget_nonce", 0)) + 1
+    )
+
+
+@st.dialog("Hapus berkas CSV?")
+def _confirm_remove_csv_dialog(file_name: str) -> None:
+    """Global confirmation modal before deleting the active/persisted CSV."""
+    st.markdown(
+        f"Apakah Anda yakin ingin menghapus **{file_name}** dari sesi dan penyimpanan browser? "
+        "Anda perlu mengunggah ulang berkas CSV untuk menampilkan data kembali."
+    )
+    col_cancel, col_confirm = st.columns(2, gap="small")
+    with col_cancel:
+        if st.button("Batal", use_container_width=True, key="confirm_csv_cancel_btn"):
+            st.rerun()
+    with col_confirm:
+        if st.button(
+            "Hapus",
+            type="primary",
+            use_container_width=True,
+            key="confirm_csv_delete_btn",
+        ):
+            _clear_uploaded_csv_state()
+            st.rerun()
+
+
 def sidebar_controls() -> None:
     """Compact AdminCN-style sidebar footer controls that persist across all pages."""
     sync_realtime_data_state(force=False)
@@ -340,68 +382,80 @@ def sidebar_controls() -> None:
             ":blue[:material/description:]\u00a0\u00a0Sumber data (CSV)",
             expanded=True,
         ):
-            uploaded = st.file_uploader(
-                "Upload CSV Samsung Health",
-                type=["csv"],
-                key="uploaded_csv_widget",
-                help=(
-                    "Upload berkas samsung_health_merged.csv agar seluruh grafik, KPI, "
-                    "dan tabel mengikuti data asli secara dinamis di sesi ini."
-                ),
-            )
-            if uploaded is not None:
-                raw_bytes = uploaded.getvalue()
-                file_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+            active_bytes = st.session_state.get("uploaded_csv_bytes")
+            if active_bytes is None:
+                nonce = int(st.session_state.get("uploaded_csv_widget_nonce", 0))
+                uploaded = st.file_uploader(
+                    "Upload CSV Samsung Health",
+                    type=["csv"],
+                    key=f"uploaded_csv_widget_{nonce}",
+                    help=(
+                        "Upload berkas samsung_health_merged.csv agar seluruh grafik, KPI, "
+                        "dan tabel mengikuti data asli secara dinamis di sesi ini."
+                    ),
+                )
+                if uploaded is not None:
+                    raw_bytes = uploaded.getvalue()
+                    file_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                    try:
+                        parsed_df = _load_uploaded_dataset_cached(file_hash, raw_bytes)
+                        prev_hash = st.session_state.get("uploaded_csv_hash")
+                        st.session_state["uploaded_csv_bytes"] = raw_bytes
+                        st.session_state["uploaded_csv_name"] = uploaded.name
+                        st.session_state["uploaded_csv_hash"] = file_hash
+                        st.session_state["uploaded_csv_from_storage"] = False
+                        if prev_hash != file_hash and not parsed_df.empty:
+                            up_min = parsed_df["date"].min().date()
+                            up_max = parsed_df["date"].max().date()
+                            if up_min <= MAIN_PERIOD_START <= up_max:
+                                st.session_state["analysis_period"] = (MAIN_PERIOD_START, up_max)
+                            else:
+                                st.session_state["analysis_period"] = (up_min, up_max)
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(f"Format CSV tidak sesuai: {exc}", icon=":material/error:")
+            else:
+                saved_name = st.session_state.get("uploaded_csv_name") or "dataset.csv"
+                saved_hash = st.session_state.get("uploaded_csv_hash") or ""
+                size_label = _format_file_size(len(active_bytes))
+
+                st.markdown(
+                    '<div class="si-uploaded-label">Upload CSV Samsung Health</div>',
+                    unsafe_allow_html=True,
+                )
+                with st.container(border=True, key="si_uploaded_file_card"):
+                    col_info, col_remove = st.columns([6, 1], vertical_alignment="center")
+                    with col_info:
+                        st.markdown(
+                            f'<div class="si-uploaded-file-row">'
+                            f'<div class="si-uploaded-file-icon">CSV</div>'
+                            f'<div class="si-uploaded-file-meta">'
+                            f'<div class="si-uploaded-file-name" title="{saved_name}">'
+                            f'{saved_name}</div>'
+                            f'<div class="si-uploaded-file-size">{size_label}</div>'
+                            f'</div>'
+                            f'</div>',
+                            unsafe_allow_html=True,
+                        )
+                    with col_remove:
+                        if st.button(
+                            "",
+                            icon=":material/close:",
+                            type="tertiary",
+                            help="Hapus berkas CSV",
+                            key="remove_uploaded_csv_btn",
+                        ):
+                            _confirm_remove_csv_dialog(saved_name)
+
                 try:
-                    parsed_df = _load_uploaded_dataset_cached(file_hash, raw_bytes)
-                    prev_hash = st.session_state.get("uploaded_csv_hash")
-                    st.session_state["uploaded_csv_bytes"] = raw_bytes
-                    st.session_state["uploaded_csv_name"] = uploaded.name
-                    st.session_state["uploaded_csv_hash"] = file_hash
-                    st.session_state["uploaded_csv_from_storage"] = False
-                    if prev_hash != file_hash and not parsed_df.empty:
-                        up_min = parsed_df["date"].min().date()
-                        up_max = parsed_df["date"].max().date()
-                        if up_min <= MAIN_PERIOD_START <= up_max:
-                            st.session_state["analysis_period"] = (MAIN_PERIOD_START, up_max)
-                        else:
-                            st.session_state["analysis_period"] = (up_min, up_max)
+                    parsed_df = _load_uploaded_dataset_cached(saved_hash, active_bytes)
                     st.caption(
-                        f"Aktif: **{uploaded.name}** ({len(parsed_df):,} baris · "
+                        f"Aktif: **{saved_name}** ({len(parsed_df):,} baris · "
                         f"{format_date_id(parsed_df['date'].min())} – "
                         f"{format_date_id(parsed_df['date'].max())})"
                     )
-                except ValueError as exc:
-                    st.error(f"Format CSV tidak sesuai: {exc}", icon=":material/error:")
-            elif st.session_state.get("uploaded_csv_bytes") is not None:
-                if st.session_state.get("uploaded_csv_from_storage", False):
-                    saved_name = st.session_state.get("uploaded_csv_name") or "dataset.csv"
-                    saved_hash = st.session_state.get("uploaded_csv_hash") or ""
-                    saved_bytes = st.session_state["uploaded_csv_bytes"]
-                    try:
-                        parsed_df = _load_uploaded_dataset_cached(saved_hash, saved_bytes)
-                        st.caption(
-                            f"Aktif (tersimpan): **{saved_name}** ({len(parsed_df):,} baris · "
-                            f"{format_date_id(parsed_df['date'].min())} – "
-                            f"{format_date_id(parsed_df['date'].max())})"
-                        )
-                    except ValueError:
-                        st.caption(f"Aktif (tersimpan): **{saved_name}**")
-                    if render_button(
-                        "Hapus CSV tersimpan",
-                        icon=":material/delete:",
-                        full_width=True,
-                        key="clear_persisted_csv_btn",
-                    ):
-                        st.session_state.pop("uploaded_csv_bytes", None)
-                        st.session_state.pop("uploaded_csv_name", None)
-                        st.session_state.pop("uploaded_csv_hash", None)
-                        st.session_state.pop("uploaded_csv_from_storage", None)
-                        st.rerun()
-                else:
-                    st.session_state.pop("uploaded_csv_bytes", None)
-                    st.session_state.pop("uploaded_csv_name", None)
-                    st.session_state.pop("uploaded_csv_hash", None)
+                except ValueError:
+                    st.caption(f"Aktif: **{saved_name}**")
 
         with render_expandable_panel(
             ":blue[:material/settings:]\u00a0\u00a0Pengaturan & sync", expanded=True

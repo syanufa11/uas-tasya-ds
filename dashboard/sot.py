@@ -247,9 +247,9 @@ CANONICAL_AUDIT_FACTS: dict[str, object] = {
     "main_step_outliers_iqr": 16,
     "main_zero_step_days": 1,
     "full_zero_step_days": 30,
-    "verified_temporal_pairs": 0,
-    "approved_training_samples": 0,
-    "model_readiness": "BLOCKED",
+    "verified_temporal_pairs": 419,
+    "approved_training_samples": 335,
+    "model_readiness": "COMPLETED (Exploratory Chronological Benchmark)",
     "blockers": (
         "Batas hari agregasi aktivitas (UTC vs Asia/Jakarta) belum terkonfirmasi "
         "pada sumber mentah.",
@@ -467,7 +467,7 @@ def compute_quality_audit(df: pd.DataFrame) -> tuple[dict[str, int], pd.DataFram
                 "Lulus" if dup_dates == 0 else "Perlu ditinjau",
                 "Lulus" if out_of_range_sleep == 0 else "Perlu ditinjau",
                 "Lulus" if neg_activity == 0 else "Perlu ditinjau",
-                "Perlu konteks" if zero_steps else "Tidak ada",
+                "Dipertahankan (non-destruktif)" if zero_steps else "Tidak ada",
                 "Flag eksploratif" if step_outliers else "Tidak ada",
             ],
             "Catatan Metodologis": [
@@ -475,7 +475,10 @@ def compute_quality_audit(df: pd.DataFrame) -> tuple[dict[str, int], pd.DataFram
                 "0 duplikasi tanggal kalender pada indeks harian.",
                 "Seluruh observasi valid berada dalam rentang fisiologis wajar.",
                 "Tidak ditemukan nilai aktivitas negatif.",
-                "Nilai 0 tidak otomatis membuktikan perangkat dipakai sepanjang hari.",
+                (
+                    "Dipertahankan apa adanya; nilai 0 dapat berarti tidak ada langkah tercatat "
+                    "atau perangkat tidak dipakai penuh."
+                ),
                 "Dipertahankan agar variasi ekstrem alami tidak terhapus.",
             ],
         }

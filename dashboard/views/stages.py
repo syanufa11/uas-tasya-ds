@@ -15,10 +15,13 @@ import streamlit as st
 from charts import show_altair_chart
 from common import (
     PALETTE,
+    active_data_source_label,
     analysis_data,
     empty_state,
     format_date_dmy,
+    has_uploaded_dataset,
     load_focused_summary,
+    load_research_dataset,
     metric_cards,
     section_header,
     setup,
@@ -196,7 +199,7 @@ def render_stage_1() -> None:
                 '<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
                 "Pihak Penerima Manfaat",
                 "Pengguna pemilik data (refleksi rutinitas pribadi) dan pengembang/peneliti "
-                "Data Science (audit pipeline data wearable).",
+                "Data Science (audit pipeline data aplikasi kesehatan smartphone).",
             ),
         ]
         card_html_items = []
@@ -266,14 +269,15 @@ def render_stage_1() -> None:
                         },
                         {
                             "Jenis Analisis": "Pemodelan Prediktif (Supervised Regression)",
-                            "Status": "BLOCKED (Ditangguhkan)",
+                            "Status": "COMPLETED (Benchmark Eksploratif)",
                             "Metode Aktual": (
-                                "Kandidat: DummyRegressor, LinearRegression, "
-                                "RandomForestRegressor (belum dilatih)."
+                                "DummyRegressor (baseline), LinearRegression, & "
+                                "RandomForestRegressor (split kronologis 80/20: "
+                                "335 train / 84 test)."
                             ),
                             "Pertanyaan Analitis": (
-                                "Belum layak dijawab sebelum kontrak temporal & target "
-                                "prospektif terverifikasi."
+                                "Seberapa jauh fitur aktivitas & tidur historis (lag/rolling) "
+                                "dapat memprediksi durasi tidur berikutnya secara kronologis?"
                             ),
                         },
                     ]
@@ -602,45 +606,80 @@ def render_stage_5() -> None:
     )
 
     if tab.startswith("5.1"):
+        full_df = load_research_dataset()
+        selected_df = analysis_data()
+
+        total_rows = len(full_df)
+        total_cols = len(full_df.columns)
+        valid_sleep_full = (
+            int(full_df["sleep_duration_minutes"].notna().sum())
+            if "sleep_duration_minutes" in full_df.columns
+            else 0
+        )
+        sleep_pct_full = (valid_sleep_full / total_rows * 100.0) if total_rows else 0.0
+        if "date" in full_df.columns and total_rows > 0:
+            full_dates = pd.to_datetime(full_df["date"], errors="coerce").dropna()
+            start_str = format_date_dmy(full_dates.min()) if not full_dates.empty else "-"
+            end_str = format_date_dmy(full_dates.max()) if not full_dates.empty else "-"
+        else:
+            start_str, end_str = "-", "-"
+
+        sel_rows = len(selected_df)
+        sel_cols = len(selected_df.columns)
+        valid_sleep_sel = (
+            int(selected_df["sleep_duration_minutes"].notna().sum())
+            if "sleep_duration_minutes" in selected_df.columns
+            else 0
+        )
+        sleep_pct_sel = (valid_sleep_sel / sel_rows * 100.0) if sel_rows else 0.0
+        if "date" in selected_df.columns and sel_rows > 0:
+            sel_dates = pd.to_datetime(selected_df["date"], errors="coerce").dropna()
+            sel_start_str = format_date_dmy(sel_dates.min()) if not sel_dates.empty else "-"
+            sel_end_str = format_date_dmy(sel_dates.max()) if not sel_dates.empty else "-"
+        else:
+            sel_start_str, sel_end_str = "-", "-"
+
+        source_label = active_data_source_label()
+        if has_uploaded_dataset():
+            dataset_stage_label = "Dataset Aktif (File Di-upload)"
+            dataset_status = st.session_state.get("uploaded_csv_name") or "dataset.csv"
+        else:
+            dataset_stage_label = "Dataset Aktif (Lokal)"
+            dataset_status = "data_processed/samsung_health_merged.csv"
+
         with render_content_panel("Kriteria Inklusi, Eksklusi & Seleksi", icon=":material/rule:"):
             st.markdown(
-                "- **Populasi Data Tersedia:** 740 hari kalender berurutan "
-                "(9 Nov 2024 – 18 Nov 2026) dan 653 sesi tidur sumber historis.\n"
+                f"- **Sumber Dataset Aktif:** {source_label} — **{total_rows} hari kalender** "
+                f"({start_str} – {end_str}), **{total_cols} kolom**, dengan "
+                f"**{valid_sleep_full} hari tidur valid** ({sleep_pct_full:.2f}%).\n"
                 "- **Kriteria Inklusi:** Hari kalender valid dengan indeks tanggal unik; "
                 "untuk analisis tidur fokus pada observasi dengan "
                 "`sleep_duration_minutes` terisi.\n"
-                "- **Kriteria Eksklusi:** Record sesi tidur yang saling tumpang-tindih "
-                "(*overlap*) dikarantina pada tahap integrasi (653 → 649 sesi kandidat); "
-                "baris tanpa durasi tidur tidak diikutsertakan dalam statistik durasi "
-                "namun tetap dipertahankan di tabel kalender.\n"
-                "- **Pemisahan Periode Analisis:** **Periode Utama (414 hari: "
-                "1 Okt 2025 – 18 Nov 2026)** dipilih sebagai objek utama analisis deskriptif "
-                "karena kelengkapan tidur mencapai 99,76% (413/414 hari)."
+                "- **Kriteria Eksklusi:** Baris tanpa durasi tidur tidak diikutsertakan "
+                "dalam statistik durasi tidur namun tetap dipertahankan di tabel kalender "
+                "untuk menjaga kontinuitas deret waktu.\n"
+                f"- **Objek Terpilih (Filter Analisis Aktif):** **{sel_rows} hari kalender** "
+                f"({sel_start_str} – {sel_end_str}) dengan kelengkapan tidur "
+                f"**{sleep_pct_sel:.2f}%** ({valid_sleep_sel}/{sel_rows} hari)."
             )
         render_data_table(
             pd.DataFrame(
                 [
                     {
-                        "Tahap Dataset": "Ekspor Mentah (Lokal)",
-                        "Records": "653 sesi tidur + 740 ringkasan harian",
-                        "Atribut": "Multi-file CSV/JSON",
-                        "Status": "Privat (tidak dipublikasikan)",
+                        "Tahap Dataset": dataset_stage_label,
+                        "Records": f"{total_rows} hari kalender ({valid_sleep_full} tidur valid)",
+                        "Atribut": f"{total_cols} kolom",
+                        "Status": dataset_status,
                     },
                     {
-                        "Tahap Dataset": "Dataset Gabungan Kanonik",
-                        "Records": "740 hari kalender (419 tidur valid)",
-                        "Atribut": "12 kolom",
-                        "Status": "data_processed/samsung_health_merged.csv",
-                    },
-                    {
-                        "Tahap Dataset": "Objek Terpilih (Periode Utama)",
-                        "Records": "414 hari kalender (413 tidur valid)",
-                        "Atribut": "12 kolom inti",
-                        "Status": "Input utama analisis deskriptif",
+                        "Tahap Dataset": "Objek Terpilih (Filter Analisis Aktif)",
+                        "Records": f"{sel_rows} hari kalender ({valid_sleep_sel} tidur valid)",
+                        "Atribut": f"{sel_cols} kolom",
+                        "Status": f"{sel_start_str} – {sel_end_str} (tidur {sleep_pct_sel:.2f}%)",
                     },
                 ]
             ),
-            alt="Perbandingan dataset mentah, hasil integrasi, dan dataset terpilih",
+            alt="Ringkasan dataset aktif dan objek terpilih berdasarkan filter",
         )
     else:
         section_header(
@@ -777,9 +816,10 @@ def render_stage_7() -> None:
                 "bulan, dan kuartal untuk perbandingan ritme kerja vs akhir pekan.\n"
                 "- **Statistik Sirkular:** Pergeseran jam tidur lintas tengah malam "
                 "(`hours < 12 + 24`) agar rata-rata jam tidur tidak bias.\n"
-                "- **Normalisasi/Scaling Model:** **Belum di-fit** "
+                "- **Normalisasi/Scaling Model:** Tidak di-fit pada file CSV penuh "
                 "(`preprocessing_fitted: false` pada `transformation_summary.json`) "
-                "karena status pemodelan masih `BLOCKED`."
+                "untuk mencegah *data leakage*; `SimpleImputer(median)` dan `StandardScaler` "
+                "di-fit khusus di dalam `Pipeline` pada 335 data latih kronologis di Tahap 9."
             )
     elif tab.startswith("7.2"):
         render_data_table(
@@ -1289,7 +1329,7 @@ def render_stage_10() -> None:
             "**72,28 menit**, R² **0,0859**; dan `RandomForestRegressor` dengan Test MAE "
             "**73,95 menit**, R² **0,0108**) berhasil mengungguli baseline `DummyRegressor` "
             "(Test MAE **75,81 menit**, R² **-0,0355**). Nilai R² yang modest wajar pada data "
-            "tidur personal (N = 1) karena faktor eksternal di luar smartwatch "
+            "tidur personal (N = 1) karena faktor eksternal di luar pencatatan HP "
             "(stres, kafein, jadwal) tidak tercatat.",
             title="Kesimpulan Evaluasi Pemodelan",
             kind="info",

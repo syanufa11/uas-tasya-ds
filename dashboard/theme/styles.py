@@ -220,13 +220,47 @@ h1, h2, h3, h4 {{
   background-color: transparent !important;
   border: none !important;
   padding: 0 !important;
+  min-height: auto !important;
+  outline: none !important;
+  box-shadow: none !important;
+}}
+
+[data-testid="stSidebar"]
+  [data-testid="stFileUploaderDropzone"]:has(
+    [data-testid="stFileUploaderDropzoneInstructions"]
+  ) {{
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
-  gap: 0.45rem !important;
+  gap: 0.5rem !important;
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  border: 1px dashed rgba(71, 85, 105, 0.85) !important;
+  border-radius: 0.65rem !important;
+  padding: 0.75rem !important;
 }}
 
-[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {{
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button[aria-label="Add files"] {{
+  display: none !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] ul {{
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  max-width: 100% !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]::-webkit-scrollbar,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *::-webkit-scrollbar {{
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
+}}
+
+[data-testid="stSidebar"]
+  [data-testid="stFileUploaderDropzone"]
+  button[data-testid="stBaseButton-secondary"] {{
   width: 100% !important;
   background-color: #141b2d !important;
   border: 1px solid #334155 !important;
@@ -237,9 +271,21 @@ h1, h2, h3, h4 {{
   justify-content: center !important;
 }}
 
-[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {{
+[data-testid="stSidebar"]
+  [data-testid="stFileUploaderDropzone"]
+  button[data-testid="stBaseButton-secondary"]:hover {{
   background-color: #1a233a !important;
   border-color: #475569 !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDeleteBtn"] button,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDeleteBtn"] button:hover {{
+  width: auto !important;
+  min-width: auto !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,
@@ -249,6 +295,104 @@ h1, h2, h3, h4 {{
   color: #64748b !important;
   font-size: 0.68rem !important;
   width: 100% !important;
+}}
+
+.si-uploaded-label {{
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  margin-bottom: 0.35rem;
+}}
+
+[data-testid="stSidebar"] .st-key-si_uploaded_file_card {{
+  background-color: #0b101d !important;
+  border: 1px solid rgba(51, 65, 85, 0.75) !important;
+  border-radius: 0.65rem !important;
+  padding: 0.6rem 0.7rem !important;
+}}
+
+[data-testid="stSidebar"] .st-key-si_uploaded_file_card [data-testid="stHorizontalBlock"] {{
+  align-items: center !important;
+  gap: 0.35rem !important;
+}}
+
+[data-testid="stSidebar"] .st-key-si_uploaded_file_card [data-testid="stElementContainer"],
+[data-testid="stSidebar"] .st-key-si_uploaded_file_card [data-testid="stMarkdownContainer"] {{
+  margin: 0 !important;
+  padding: 0 !important;
+}}
+
+.si-uploaded-file-row {{
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.05rem 0;
+}}
+
+.si-uploaded-file-icon {{
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}}
+
+.si-uploaded-file-meta {{
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+}}
+
+.si-uploaded-file-name {{
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}}
+
+.si-uploaded-file-size {{
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.2;
+}}
+
+[data-testid="stSidebar"] .st-key-remove_uploaded_csv_btn {{
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+}}
+
+[data-testid="stSidebar"] .st-key-remove_uploaded_csv_btn button,
+[data-testid="stSidebar"] .st-key-remove_uploaded_csv_btn button:hover {{
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.15rem !important;
+  min-height: auto !important;
+  height: auto !important;
+  width: auto !important;
+  color: #94a3b8 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}}
+
+[data-testid="stSidebar"] .st-key-remove_uploaded_csv_btn button:hover {{
+  color: #f87171 !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stSelectbox"] label[data-testid="stWidgetLabel"] p {{

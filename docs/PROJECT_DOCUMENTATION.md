@@ -4004,7 +4004,7 @@ Seluruh analisis pada penelitian ini menggunakan **unit observasi hari kalender 
 ### 6. Rumusan Tujuan dan Pertanyaan Penelitian Akhir
 
 - **Judul Penelitian:** _Analisis Deskriptif dan Eksploratif Pola Durasi Tidur serta Aktivitas Harian Berbasis Data Rekaman Samsung Health (Periode Oktober 2025â€“November 2026)_
-- **Latar Belakang Singkat:** Perangkat wearable dan aplikasi kesehatan seperti Samsung Health menghasilkan rekaman longitudinal tidur dan aktivitas harian yang berpotensi menggambarkan kebiasaan individu. Namun, audit menyeluruh terhadap dataset Samsung Health lokal (740 hari kalender) menunjukkan adanya missingness berkelompok pada awal periode (320 hari), ketiadaan ekspor mentah untuk verifikasi provenance, serta ketidakpastian batas waktu agregasi dan finalisasi aktivitas yang memblokir pemodelan prediksi prospektif. Oleh karena itu, pendekatan yang paling valid secara ilmiah adalah analisis deskriptif dan eksploratif yang transparan terhadap batas data pada periode pengamatan dengan kelengkapan tinggi (Â‚5-10-01\ s.d. Â‚6-11-18\).
+- **Latar Belakang Singkat:** Aplikasi kesehatan pada smartphone seperti Samsung Health menghasilkan rekaman longitudinal tidur dan aktivitas harian yang berpotensi menggambarkan kebiasaan individu. Namun, audit menyeluruh terhadap dataset Samsung Health lokal (740 hari kalender) menunjukkan adanya missingness berkelompok pada awal periode (320 hari), ketiadaan ekspor mentah untuk verifikasi provenance, serta ketidakpastian batas waktu agregasi dan finalisasi aktivitas yang memblokir pemodelan prediksi prospektif. Oleh karena itu, pendekatan yang paling valid secara ilmiah adalah analisis deskriptif dan eksploratif yang transparan terhadap batas data pada periode pengamatan dengan kelengkapan tinggi (Â‚5-10-01\ s.d. Â‚6-11-18\).
 - **Rumusan Masalah:**
   1. Bagaimana distribusi durasi tidur tercatat serta pola waktu mulai dan bangun tidur pada periode pengamatan Â‚5-10-01\ s.d. Â‚6-11-18\?
   2. Bagaimana pola aktivitas harian (\step_count\ dan \ctive_time_minutes\) serta variasi pola tidur dan aktivitas antar hari dalam minggu dan antar kuartal?
@@ -4181,7 +4181,7 @@ _\*Catatan: Satuan `active_time_minutes` merupakan hasil konversi empiris dan ba
 
   2. **Semantik & Satuan Aktivitas:** Satuan `active_time_minutes` dan batas periode agregasi harian (`day_time`) belum terverifikasi ulang dari ekspor mentah.
 
-  3. **Bukan Ukuran Klinis & Sampel Tunggal ($N = 1$):** Data berasal dari satu pengguna perangkat wearable sehingga tidak dapat digeneralisasi ke populasi umum dan tidak merepresentasikan pengukuran tidur fisiologis klinis.
+  3. **Bukan Ukuran Klinis & Sampel Tunggal ($N = 1$):** Data berasal dari satu pengguna aplikasi Samsung Health di smartphone sehingga tidak dapat digeneralisasi ke populasi umum dan tidak merepresentasikan pengukuran tidur fisiologis klinis.
 
   4. **Non-Prediktif & Non-Kausal:** Analisis ini murni deskriptif dan eksploratif; tidak ada pemodelan regresi terawasi, klastering, ataupun klaim kausalitas.
 
@@ -4307,7 +4307,7 @@ Seluruh angka kunci diverifikasi silang antara reports/focused_analysis/focused_
 
 - Materi presentasi (presentations/narasi_presentasi.md, PPT-PlanUAS-DS.pptx, PPT-PlanUAS-DS.pdf) masih memuat narasi rencana regresi terawasi.
 
-- Seluruh keterbatasan metodologis tetap berlaku: sampel tunggal (N = 1), rekaman perangkat wearable (bukan laboratorium klinis), konsistensi aritmetis interval tidak membuktikan validitas fisiologis, satuan dan batas waktu agregasi active_time_minutes belum terverifikasi resmi, potensi bias seleksi periode utama, korelasi tidak membuktikan kausalitas maupun urutan temporal pada tanggal kalender yang sama, dan hasil tidak dapat digunakan untuk diagnosis/rekomendasi medis.
+- Seluruh keterbatasan metodologis tetap berlaku: sampel tunggal (N = 1), rekaman aplikasi Samsung Health di smartphone (bukan laboratorium klinis), konsistensi aritmetis interval tidak membuktikan validitas fisiologis, satuan dan batas waktu agregasi active_time_minutes belum terverifikasi resmi, potensi bias seleksi periode utama, korelasi tidak membuktikan kausalitas maupun urutan temporal pada tanggal kalender yang sama, dan hasil tidak dapat digunakan untuk diagnosis/rekomendasi medis.
 
 ### 7. File yang Diubah dan Tidak Diubah
 
