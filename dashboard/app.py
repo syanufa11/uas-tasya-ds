@@ -21,7 +21,11 @@ st.set_page_config(
 )
 
 from common import sidebar_controls  # noqa: E402
-from components import NavItem, build_sidebar_navigation  # noqa: E402
+from components import (  # noqa: E402
+    NavItem,
+    build_sidebar_navigation,
+    show_page_skeleton_on_transition,
+)
 from local_storage import (  # noqa: E402
     hydrate_preferences_from_local_storage,
     persist_preferences_to_local_storage,
@@ -102,5 +106,6 @@ inject_global_styles()
 sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")
+show_page_skeleton_on_transition(selected.url_path)
 selected.run()
 persist_preferences_to_local_storage()

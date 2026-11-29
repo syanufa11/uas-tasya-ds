@@ -29,6 +29,7 @@ class ColorTokens:
 
     # Surfaces
     background: str
+    container: str
     surface: str
     surface_muted: str
     surface_hover: str
@@ -56,66 +57,68 @@ class ColorTokens:
 
 
 LIGHT_COLORS = ColorTokens(
-    primary="#2563EB",
-    primary_soft="#3B82F6",
-    secondary="#475569",
-    accent_cyan="#0891B2",
-    accent_cyan_bright="#06B6D4",
-    background="#FFFFFF",
-    surface="#F8FAFC",
-    surface_muted="rgba(100, 116, 139, 0.08)",
-    surface_hover="rgba(59, 130, 246, 0.08)",
-    sidebar_bg="#F8FAFC",
-    text_primary="#0F172A",
-    text_secondary="#334155",
-    text_muted="#64748B",
-    border="#E2E8F0",
-    border_subtle="rgba(148, 163, 184, 0.25)",
-    success="#10B981",
+    primary="#18181B",
+    primary_soft="#3F3F46",
+    secondary="#52525B",
+    accent_cyan="#6366F1",
+    accent_cyan_bright="#818CF8",
+    background="#FAFAFA",
+    container="#F4F4F5",
+    surface="#FFFFFF",
+    surface_muted="rgba(24, 24, 27, 0.04)",
+    surface_hover="rgba(99, 102, 241, 0.06)",
+    sidebar_bg="#F4F4F5",
+    text_primary="#18181B",
+    text_secondary="#52525B",
+    text_muted="#71717A",
+    border="#E4E4E7",
+    border_subtle="rgba(24, 24, 27, 0.09)",
+    success="#059669",
     warning="#D97706",
-    danger="#E11D48",
-    info="#2563EB",
+    danger="#DC2626",
+    info="#4F46E5",
     violet="#7C3AED",
-    grid="rgba(100, 116, 139, 0.16)",
-    chart_series=("#3B82F6", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6"),
+    grid="rgba(24, 24, 27, 0.09)",
+    chart_series=("#6366F1", "#10B981", "#F59E0B", "#8B5CF6", "#EF4444", "#06B6D4"),
 )
 
 DARK_COLORS = ColorTokens(
-    primary="#3B82F6",
-    primary_soft="#60A5FA",
-    secondary="#94A3B8",
-    accent_cyan="#0891B2",
-    accent_cyan_bright="#22D3EE",
-    background="#090D16",
-    surface="#0D1321",
+    primary="#818CF8",
+    primary_soft="#A5B4FC",
+    secondary="#A1A1AA",
+    accent_cyan="#818CF8",
+    accent_cyan_bright="#A5B4FC",
+    background="#09090B",
+    container="#18181B",
+    surface="#18181B",
     surface_muted="rgba(255, 255, 255, 0.04)",
-    surface_hover="rgba(30, 41, 59, 0.55)",
-    sidebar_bg="#090D16",
-    text_primary="#F1F5F9",
-    text_secondary="#CBD5E1",
-    text_muted="#94A3B8",
-    border="#1E293B",
-    border_subtle="rgba(30, 41, 59, 0.80)",
+    surface_hover="rgba(129, 140, 248, 0.10)",
+    sidebar_bg="#09090B",
+    text_primary="#FAFAFA",
+    text_secondary="#D4D4D8",
+    text_muted="#A1A1AA",
+    border="#27272A",
+    border_subtle="rgba(255, 255, 255, 0.08)",
     success="#34D399",
     warning="#FBBF24",
-    danger="#FB7185",
-    info="#60A5FA",
-    violet="#C084FC",
-    grid="rgba(148, 163, 184, 0.16)",
-    chart_series=("#3B82F6", "#22D3EE", "#34D399", "#FBBF24", "#FB7185", "#A78BFA"),
+    danger="#F87171",
+    info="#818CF8",
+    violet="#A78BFA",
+    grid="rgba(255, 255, 255, 0.08)",
+    chart_series=("#818CF8", "#34D399", "#FBBF24", "#A78BFA", "#F87171", "#22D3EE"),
 )
 
 # Legacy-compatible named brand palette (used across charts and existing tests)
 BRAND_PALETTE: dict[str, str] = {
-    "navy": "#0B1120",
-    "navy_surface": "#131C31",
-    "indigo": "#4338CA",
+    "navy": "#09090B",
+    "navy_surface": "#18181B",
+    "indigo": "#6366F1",
     "indigo_soft": "#818CF8",
-    "cyan": "#0891B2",
-    "cyan_bright": "#22D3EE",
-    "amber": "#D97706",
-    "emerald": "#059669",
-    "rose": "#E11D48",
+    "cyan": "#6366F1",
+    "cyan_bright": "#818CF8",
+    "amber": "#F59E0B",
+    "emerald": "#10B981",
+    "rose": "#EF4444",
 }
 
 
@@ -123,8 +126,11 @@ BRAND_PALETTE: dict[str, str] = {
 class TypographyTokens:
     """Font families, size scale, and weight scale."""
 
-    font_sans: str = "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
-    font_mono: str = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
+    font_sans: str = (
+        "'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, "
+        "'Segoe UI', Roboto, sans-serif"
+    )
+    font_mono: str = "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 
     size_xs: str = "0.75rem"     # 12px
     size_sm: str = "0.875rem"    # 14px

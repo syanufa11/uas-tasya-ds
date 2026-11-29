@@ -16,7 +16,6 @@ from ui_components import (
     render_callout,
     render_data_table,
     render_toggle,
-    render_toolbar,
 )
 
 from src.samsung_health.metrics import (
@@ -29,7 +28,12 @@ RECOMMENDED_SLEEP_MIN = 420.0
 RECOMMENDED_SLEEP_H = 7.0
 
 
-def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+def render(
+    df: pd.DataFrame | None = None,
+    *,
+    embedded: bool = True,
+    show_ref: bool | None = None,
+) -> None:
     """Render sleep patterns section embedded within Stage 3."""
     _ = embedded
     frame = analysis_data() if df is None else df
@@ -41,16 +45,21 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         empty_state("Tidak ada observasi durasi tidur valid pada periode yang dipilih.")
         return
 
-    with render_toolbar(key="chart_sleep_patterns"):
-        show_ref = render_toggle(
-            "Tampilkan garis referensi 7 jam (420 menit)",
-            value=True,
-            key="sleep_patterns_ref_line",
-            help_text=(
-                "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
-                "sebagai pembanding visual."
-            ),
-        )
+    if show_ref is None:
+        with st.container(
+            horizontal=True,
+            horizontal_alignment="right",
+            vertical_alignment="center",
+        ):
+            show_ref = render_toggle(
+                "Tampilkan garis referensi 7 jam (420 menit)",
+                value=True,
+                key="sleep_patterns_ref_line",
+                help_text=(
+                    "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
+                    "sebagai pembanding visual."
+                ),
+            )
 
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):

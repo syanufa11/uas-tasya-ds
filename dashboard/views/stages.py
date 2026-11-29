@@ -60,19 +60,21 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
     import re
 
     from common import has_active_real_data
+    from theme.tokens import get_color_tokens
 
     info = STAGE_BY_NUMBER[stage_num]
     setup(info.title, subtitle)
     if not has_active_real_data():
         return
+    colors = get_color_tokens()
     status_upper = info.status.upper()
     if status_upper == "COMPLETED":
         pill_cls = "si-ref-status-completed"
-        icon_color = "#34d399"
+        icon_color = colors.success
         icon_svg = '<path d="M5 13l4 4L19 7"></path>'
     elif "PARTIAL" in status_upper:
         pill_cls = "si-ref-status-partial"
-        icon_color = "#fbbf24"
+        icon_color = colors.warning
         icon_svg = (
             '<circle cx="12" cy="12" r="10"></circle>'
             '<line x1="12" y1="8" x2="12" y2="12"></line>'
@@ -80,7 +82,7 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
         )
     else:
         pill_cls = "si-ref-status-other"
-        icon_color = "#94a3b8"
+        icon_color = colors.text_muted
         icon_svg = '<circle cx="12" cy="12" r="10"></circle>'
 
     status_icon = _svg_icon_img(icon_svg, color=icon_color, size=14)
@@ -102,9 +104,11 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
             {status_icon}
             <span>Status: {html.escape(info.status)}</span>
           </span>
-          <span style="color:#475569;">•</span>
+          <span style="color:{colors.text_muted};">•</span>
           <span>
-            <strong style="color:#e2e8f0;font-weight:500;">Bukti &amp; Sumber:</strong>
+            <strong style="color:{colors.text_primary};font-weight:500;">
+              Bukti &amp; Sumber:
+            </strong>
             {evidence_html}
           </span>
         </div>
@@ -155,10 +159,13 @@ def render_stage_1() -> None:
     )
 
     if tab.startswith("1.1"):
+        from theme.tokens import get_color_tokens
+
+        colors = get_color_tokens()
         flag_img = _svg_icon_img(
             '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>'
             '<line x1="4" x2="4" y1="22" y2="15"></line>',
-            color="#60a5fa",
+            color=colors.primary,
         )
         st.html(
             f"""
@@ -171,7 +178,7 @@ def render_stage_1() -> None:
         cards = [
             (
                 "si-ref-icon-blue",
-                "#60a5fa",
+                colors.primary,
                 '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>',
                 "Latar Belakang",
                 "Samsung Health merekam aktivitas fisik dan tidur secara berkala, namun "
@@ -179,7 +186,7 @@ def render_stage_1() -> None:
             ),
             (
                 "si-ref-icon-amber",
-                "#fbbf24",
+                colors.warning,
                 '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 '
                 '1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>'
                 '<line x1="12" x2="12" y1="9" y2="13"></line>'
@@ -191,7 +198,7 @@ def render_stage_1() -> None:
             ),
             (
                 "si-ref-icon-emerald",
-                "#34d399",
+                colors.success,
                 '<circle cx="12" cy="12" r="10"></circle>'
                 '<circle cx="12" cy="12" r="6"></circle>'
                 '<circle cx="12" cy="12" r="2"></circle>',
@@ -202,7 +209,7 @@ def render_stage_1() -> None:
             ),
             (
                 "si-ref-icon-purple",
-                "#d8b4fe",
+                colors.violet,
                 '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>'
                 '<circle cx="9" cy="7" r="4"></circle>'
                 '<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>'
@@ -229,7 +236,7 @@ def render_stage_1() -> None:
         st.html(f'<div class="si-ref-grid">{"".join(card_html_items)}</div>')
         shield_img = _svg_icon_img(
             '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
-            color="#60a5fa",
+            color=colors.primary,
         )
         st.html(
             f"""

@@ -61,10 +61,12 @@ def render() -> None:
         [
             KPIItem(
                 label="Rata-rata durasi tidur",
-                value=f"{mean_min:.1f} mnt" if not sleep_df.empty else "—",
+                value=f"{mean_min:.1f}" if not sleep_df.empty else "—",
+                unit="mnt" if not sleep_df.empty else "",
                 caption=f"{kpis['avg_duration_h']:.2f} jam · median {median_min:.0f} mnt",
                 chart_data=sleep_df["sleep_duration_minutes"].tail(30).tolist() or None,
                 chart_type="area",
+                accent="cyan",
                 help_text="Rata-rata durasi tidur utama pada hari dengan catatan tidur valid.",
             ),
             KPIItem(
@@ -73,14 +75,17 @@ def render() -> None:
                 caption=f"langkah/hari (n={int(df['step_count'].notna().sum())})",
                 chart_data=df["step_count"].dropna().tail(30).tolist() or None,
                 chart_type="bar",
+                accent="purple",
                 help_text="Rata-rata jumlah langkah harian pada periode filter aktif.",
             ),
             KPIItem(
                 label="Rata-rata waktu aktif",
-                value=f"{mean_active:.1f} mnt",
+                value=f"{mean_active:.1f}",
+                unit="mnt",
                 caption="konversi empiris*",
                 chart_data=df["active_time_minutes"].dropna().tail(30).tolist() or None,
                 chart_type="line",
+                accent="emerald",
                 help_text=(
                     "Rata-rata waktu aktif harian (hasil konversi empiris active_time / 60000)."
                 ),
@@ -90,6 +95,8 @@ def render() -> None:
                 value=f"{coverage_pct:.1f}%",
                 caption=f"{len(sleep_df)} / {len(df)} hari ({missing_sleep} hilang)",
                 help_text="Proporsi hari kalender dengan catatan tidur valid (tanpa imputasi).",
+                progress=coverage_pct / 100.0,
+                accent="cyan",
             ),
         ]
     )
@@ -98,7 +105,10 @@ def render() -> None:
     col_bg, col_obj = st.columns(2, gap="medium")
     with col_bg:
         with render_content_panel(
-            "Latar Belakang & Permasalahan", icon=":material/help_outline:"
+            "Latar Belakang & Permasalahan",
+            icon=":material/help_outline:",
+            accent="blue",
+            height="stretch",
         ):
             st.markdown(
                 "**Masalah Utama:** Catatan harian Samsung Health menyimpan banyak detail "
@@ -110,7 +120,12 @@ def render() -> None:
                 "regresi terawasi untuk memprediksi durasi tidur secara kronologis."
             )
     with col_obj:
-        with render_content_panel("Tujuan Penelitian", icon=":material/flag:"):
+        with render_content_panel(
+            "Tujuan Penelitian",
+            icon=":material/flag:",
+            accent="purple",
+            height="stretch",
+        ):
             st.markdown(
                 "1. **Dataset Terstruktur:** Membersihkan dan mengintegrasikan catatan tidur "
                 f"dan aktivitas menjadi tabel harian ({CANONICAL_AUDIT_FACTS['full_rows']} hari × "
@@ -118,7 +133,7 @@ def render() -> None:
                 "2. **Analisis Pola Tidur & Aktivitas:** Mengidentifikasi distribusi, ritme "
                 "jadwal tidur/bangun, perbedaan hari kerja vs akhir pekan, serta tren waktu.\n"
                 "3. **Evaluasi Hubungan & Benchmark Model:** Menguji asosiasi aktivitas–tidur "
-                "serta membandingkan *Dummy*, *Linear Regression*, dan *Random Forest*.\n"
+                "serta membandingkan `Dummy`, `Linear Regression`, dan `Random Forest`.\n"
                 "4. **Dashboard Interaktif:** Menyajikan temuan secara komunikatif dan mudah "
                 "dieksplorasi tanpa harus membaca kode notebook."
             )
@@ -135,30 +150,34 @@ def render() -> None:
         "Temuan Utama Penelitian (Periode Utama: 1 Okt 2025 – 18 Nov 2026)",
         "Ringkasan hasil aktual yang diverifikasi dari dataset kanonik. Gunakan menu di "
         "sidebar untuk melihat grafik detail pada setiap topik.",
-        icon=":material/insights:",
+        icon=":material/auto_awesome:",
     )
     f1, f2 = st.columns(2, gap="medium")
     with f1:
         render_insight_panel(
             "Pola Tidur & Aktivitas Fisik",
             [
-                "**Durasi Tidur:** Rata-rata **407,1 menit** (~6,79 jam; median 420 menit / 7 jam) "
-                "pada 413 malam valid. Tidur akhir pekan lebih panjang (**427,8 mnt**) dibanding "
-                "hari kerja (**398,9 mnt**), dengan jam bangun bergeser dari ~05:56 ke ~07:07.",
-                "**Aktivitas Fisik:** Rata-rata **1.874 langkah/hari** (median 1.694; waktu aktif "
-                "20,0 menit*) dengan sebaran condong kanan (*right-skewed*). Aktivitas hari kerja "
-                "(**2.058 langkah**) lebih tinggi dibanding akhir pekan (**1.415 langkah**).",
+                "**Durasi Tidur:** Rata-rata :blue[**407,1 menit**] (~6,79 jam; "
+                "median 420 menit / 7 jam) pada 413 malam valid. Tidur akhir pekan "
+                "lebih panjang (:blue[**427,8 mnt**]) dibanding hari kerja "
+                "(**398,9 mnt**), dengan jam bangun bergeser dari ~05:56 ke ~07:07.",
+                "**Aktivitas Fisik:** Rata-rata :blue[**1.874 langkah/hari**] "
+                "(median 1.694; waktu aktif 20,0 menit*) dengan sebaran condong kanan "
+                "(*right-skewed*). Aktivitas hari kerja (:blue[**2.058 langkah**]) "
+                "lebih tinggi dibanding akhir pekan (**1.415 langkah**).",
             ],
             icon=":material/bedtime:",
+            accent="cyan",
         )
     with f2:
         render_insight_panel(
             "Hubungan & Benchmark Prediksi Tidur",
             [
-                f"**Asosiasi Non-Kausal:** Korelasi langkah dengan durasi tidur pada hari yang "
-                f"sama bersifat **lemah negatif** (Pearson r = **{r_val:.4f}**, Spearman ρ = "
-                f"**{rho_val:.4f}**). Pola ini tidak membuktikan hubungan sebab-akibat dan "
-                "berpotensi dipengaruhi perbedaan jadwal hari kerja vs akhir pekan.",
+                "**Asosiasi Non-Kausal:** Korelasi langkah dengan durasi tidur pada hari yang "
+                f"sama bersifat :violet[**lemah negatif**] (Pearson r = **{r_val:.4f}**, "
+                f"Spearman ρ = **{rho_val:.4f}**). Pola ini tidak membuktikan hubungan "
+                "sebab-akibat dan berpotensi dipengaruhi perbedaan jadwal hari kerja vs akhir "
+                "pekan.",
                 "**Benchmark Regresi Kronologis:** Pada 419 observasi valid (335 latih / 84 uji), "
                 "`LinearRegression` meraih hasil terbaik (**Test MAE 72,28 mnt, R² = 0,0859**) "
                 "dibanding `RandomForestRegressor` (R² = 0,0108) dan `DummyRegressor` "
@@ -166,6 +185,7 @@ def render() -> None:
                 "tetap pada **analisis pola**.",
             ],
             icon=":material/query_stats:",
+            accent="purple",
         )
 
     render_callout(

@@ -38,6 +38,7 @@ from ui_components import (
     render_data_table,
     render_insight_panel,
     render_tabs,
+    render_toggle,
 )
 
 from views import activity, consistency, patterns, relationship, stages
@@ -57,16 +58,39 @@ def render_sleep_page() -> None:
         empty_state()
         return
 
-    tab = render_tabs(
-        ["Pola & Distribusi Tidur", "Konsistensi & Tren Mingguan"],
-        key="sleep_page_tab",
-        default="Pola & Distribusi Tidur",
-        label="Tampilan analisis tidur",
-    )
+    with st.container(
+        horizontal=True,
+        horizontal_alignment="distribute",
+        vertical_alignment="center",
+    ):
+        tab = render_tabs(
+            ["Pola & Distribusi Tidur", "Konsistensi & Tren Mingguan"],
+            key="sleep_page_tab",
+            default="Pola & Distribusi Tidur",
+            label="Tampilan analisis tidur",
+        )
+        show_ref = True
+        smooth_7d = False
+        if tab == "Pola & Distribusi Tidur":
+            show_ref = render_toggle(
+                "Tampilkan garis referensi 7 jam (420 menit)",
+                value=True,
+                key="sleep_patterns_ref_line",
+                help_text=(
+                    "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
+                    "sebagai pembanding visual."
+                ),
+            )
+        else:
+            smooth_7d = render_toggle(
+                "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
+                value=False,
+                key="sleep_consistency_smooth",
+            )
     if tab == "Pola & Distribusi Tidur":
-        patterns.render(df=df, embedded=True)
+        patterns.render(df=df, embedded=True, show_ref=show_ref)
     else:
-        consistency.render(df=df, embedded=True)
+        consistency.render(df=df, embedded=True, smooth_7d=smooth_7d)
 
 
 def render_activity_page() -> None:
@@ -395,14 +419,16 @@ def render_ten_stages_page() -> None:
     """3-column profile-style stage cards -> AdminCN-style profile detail view."""
     import html
 
+    from theme.tokens import get_color_tokens
+
+    colors = get_color_tokens()
+
     active_detail = st.session_state.get("ten_stages_open_detail")
     if isinstance(active_detail, int) and 1 <= active_detail <= len(STAGE_REGISTRY):
         info = STAGE_BY_NUMBER[active_detail]
         clean_title = info.title.split(". ", 1)[1] if ". " in info.title else info.title
         is_done = info.status.upper() == "COMPLETED"
-        pill_bg = "rgba(16,185,129,0.14)" if is_done else "rgba(245,158,11,0.14)"
-        pill_fg = "#34d399" if is_done else "#fbbf24"
-        pill_bd = "rgba(52,211,153,0.35)" if is_done else "rgba(251,191,36,0.35)"
+        badge_cls = "si-hero-badge-ok" if is_done else "si-hero-badge-warn"
 
         # Minimal AdminCN-style Breadcrumb Bar (no bulky Prev/Next buttons)
         bc_l, bc_r = st.columns([2.1, 9.9], vertical_alignment="center")
@@ -417,86 +443,16 @@ def render_ten_stages_page() -> None:
                 st.rerun()
         with bc_r:
             st.html(
-                f'<div style="font-size:0.84rem;color:#94a3b8;padding-top:2px;">'
-                f'<span style="margin-right:0.5rem;color:#475569;">›</span>'
-                f'<span style="color:#f1f5f9;font-weight:500;">{html.escape(info.title)}</span>'
-                f'</div>'
+                f'<div style="font-size:0.84rem;color:{colors.text_muted};padding-top:2px;">'
+                f'<span style="margin-right:0.5rem;color:{colors.text_muted};">›</span>'
+                f'<span style="color:{colors.text_primary};font-weight:500;">'
+                f"{html.escape(info.title)}</span>"
+                f"</div>"
             )
 
-        # Hero Profile Banner (AdminCN-style)
+        # Hero Profile Banner (AdminCN-style; CSS lives globally in theme/styles.py)
         st.html(
             f"""
-            <style>
-            .si-hero-wrap {{
-                border: 1px solid rgba(148,163,184,0.18);
-                border-radius: 14px;
-                overflow: hidden;
-                background: rgba(15,23,42,0.55);
-                margin-bottom: 1rem;
-            }}
-            .si-hero-banner {{
-                height: 86px;
-                background-color: rgba(15,23,42,0.85);
-                background-image:
-                    linear-gradient(rgba(148,163,184,0.07) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(148,163,184,0.07) 1px, transparent 1px);
-                background-size: 28px 28px;
-                border-bottom: 1px solid rgba(148,163,184,0.12);
-            }}
-            .si-hero-body {{
-                display: flex;
-                align-items: flex-end;
-                justify-content: space-between;
-                gap: 1rem;
-                padding: 0 1.4rem 1.15rem 1.4rem;
-                margin-top: -32px;
-                flex-wrap: wrap;
-            }}
-            .si-hero-left {{
-                display: flex;
-                align-items: flex-end;
-                gap: 1rem;
-            }}
-            .si-hero-avatar {{
-                width: 72px;
-                height: 72px;
-                border-radius: 14px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.65rem;
-                font-weight: 750;
-                color: #f8fafc;
-                background: linear-gradient(135deg, #4f46e5, #0891b2);
-                border: 3px solid #0f172a;
-                box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-                flex-shrink: 0;
-            }}
-            .si-hero-name {{
-                font-size: 1.35rem;
-                font-weight: 700;
-                color: #f8fafc;
-                margin: 0 0 0.2rem 0;
-                line-height: 1.2;
-            }}
-            .si-hero-meta {{
-                font-size: 0.82rem;
-                color: #94a3b8;
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.85rem;
-            }}
-            .si-hero-badge {{
-                font-size: 0.76rem;
-                font-weight: 600;
-                padding: 0.35rem 0.85rem;
-                border-radius: 9999px;
-                color: {pill_fg};
-                background: {pill_bg};
-                border: 1px solid {pill_bd};
-                white-space: nowrap;
-            }}
-            </style>
             <div class="si-hero-wrap">
               <div class="si-hero-banner"></div>
               <div class="si-hero-body">
@@ -513,7 +469,7 @@ def render_ten_stages_page() -> None:
                     </div>
                   </div>
                 </div>
-                <span class="si-hero-badge">{html.escape(info.status)}</span>
+                <span class="si-hero-badge {badge_cls}">{html.escape(info.status)}</span>
               </div>
             </div>
             """
@@ -529,19 +485,20 @@ def render_ten_stages_page() -> None:
                     <div style="display:flex;flex-direction:column;gap:0.65rem;">
                       <div>
                         <div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;
-                                    color:#64748b;margin-bottom:0.25rem;">
+                                    color:{colors.text_muted};margin-bottom:0.25rem;">
                           TENTANG TAHAP
                         </div>
-                        <div style="font-size:0.84rem;color:#cbd5e1;line-height:1.45;">
+                        <div style="font-size:0.84rem;color:{colors.text_secondary};
+                                    line-height:1.45;">
                           {html.escape(info.summary)}
                         </div>
                       </div>
-                      <div style="border-top:1px solid rgba(148,163,184,0.14);padding-top:0.6rem;">
+                      <div style="border-top:1px solid {colors.border};padding-top:0.6rem;">
                         <div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;
-                                    color:#64748b;margin-bottom:0.25rem;">
+                                    color:{colors.text_muted};margin-bottom:0.25rem;">
                           BUKTI &amp; ARTEFAK
                         </div>
-                        <div style="font-size:0.80rem;color:#94a3b8;line-height:1.4;
+                        <div style="font-size:0.80rem;color:{colors.text_muted};line-height:1.4;
                                     overflow-wrap:anywhere;word-break:break-word;">
                           {html.escape(info.evidence)}
                         </div>
@@ -559,58 +516,10 @@ def render_ten_stages_page() -> None:
                 st.session_state[sub_state_key] = info.substages[0]
             selected_sub = st.session_state[sub_state_key]
 
-            st.html(
-                """
-                <style>
-                .st-key-si_substage_nav [data-testid="stVerticalBlock"] {
-                    gap: 0.25rem !important;
-                }
-                .st-key-si_substage_nav button {
-                    display: flex !important;
-                    justify-content: flex-start !important;
-                    align-items: flex-start !important;
-                    text-align: left !important;
-                    padding: 0.48rem 0.7rem !important;
-                    border-radius: 10px !important;
-                    border: none !important;
-                    min-height: 0 !important;
-                    height: auto !important;
-                    width: 100% !important;
-                }
-                .st-key-si_substage_nav button > div,
-                .st-key-si_substage_nav button [data-testid="stMarkdownContainer"] {
-                    display: flex !important;
-                    justify-content: flex-start !important;
-                    text-align: left !important;
-                    width: 100% !important;
-                }
-                .st-key-si_substage_nav button p {
-                    white-space: normal !important;
-                    text-align: left !important;
-                    line-height: 1.35 !important;
-                    font-size: 0.84rem !important;
-                    width: 100% !important;
-                }
-                .st-key-si_substage_nav button[kind="secondary"] {
-                    background: rgba(148, 163, 184, 0.14) !important;
-                    color: #f8fafc !important;
-                    font-weight: 600 !important;
-                }
-                .st-key-si_substage_nav button[kind="tertiary"] {
-                    background: transparent !important;
-                    color: #94a3b8 !important;
-                }
-                .st-key-si_substage_nav button[kind="tertiary"]:hover {
-                    background: rgba(148, 163, 184, 0.08) !important;
-                    color: #e2e8f0 !important;
-                }
-                </style>
-                """
-            )
             with st.container(border=True, key="si_substage_nav"):
                 st.html(
-                    '<div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;'
-                    'color:#64748b;margin-bottom:0.2rem;">SUB-TAHAP</div>'
+                    f'<div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;'
+                    f'color:{colors.text_muted};margin-bottom:0.2rem;">SUB-TAHAP</div>'
                 )
                 for idx, sub in enumerate(info.substages):
                     is_active = sub == selected_sub
@@ -639,9 +548,13 @@ def render_ten_stages_page() -> None:
                     p_act = int(filtered_preview["step_count"].notna().sum())
                     st.html(
                         f"""
-                        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.5;
+                        <div style="font-size:0.78rem;color:{colors.text_muted};line-height:1.5;
                                     margin-bottom:0.5rem;">
-                          <div><strong style="color:#e2e8f0;">{p_start} – {p_end}</strong></div>
+                          <div>
+                            <strong style="color:{colors.text_primary};">
+                              {p_start} – {p_end}
+                            </strong>
+                          </div>
                           <div>
                             {len(filtered_preview)} hari · {p_sleep} tidur · {p_act} aktivitas
                           </div>
@@ -667,105 +580,6 @@ def render_ten_stages_page() -> None:
         "10 Tahap Data Science",
         "Dokumentasi terstruktur 10 tahapan Data Science (1.1 – 10.2). "
         "Klik tombol Lihat Detail pada masing-masing kartu untuk membuka halaman detailnya.",
-    )
-
-    st.html(
-        """
-        <style>
-        .si-stage-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 0.75rem 0.4rem 0.4rem 0.4rem;
-        }
-        .si-stage-avatar {
-            width: 58px;
-            height: 58px;
-            border-radius: 9999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            color: #e2e8f0;
-            background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(6,182,212,0.22));
-            border: 1px solid rgba(148,163,184,0.25);
-            margin-bottom: 0.75rem;
-        }
-        .si-stage-title {
-            font-size: 1.02rem;
-            font-weight: 650;
-            color: #f8fafc;
-            margin: 0 0 0.25rem 0;
-            line-height: 1.3;
-        }
-        .si-stage-sub {
-            font-size: 0.80rem;
-            color: #94a3b8;
-            margin: 0 0 0.75rem 0;
-            min-height: 2.4rem;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .si-stage-pills {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.4rem;
-            margin-bottom: 0.85rem;
-        }
-        .si-stage-pill {
-            font-size: 0.72rem;
-            font-weight: 500;
-            padding: 0.22rem 0.65rem;
-            border-radius: 9999px;
-            border: 1px solid rgba(148,163,184,0.25);
-            color: #cbd5e1;
-            background: rgba(15,23,42,0.45);
-        }
-        .si-stage-pill-ok {
-            color: #34d399;
-            border-color: rgba(52,211,153,0.35);
-            background: rgba(16,185,129,0.10);
-        }
-        .si-stage-pill-warn {
-            color: #fbbf24;
-            border-color: rgba(251,191,36,0.35);
-            background: rgba(245,158,11,0.10);
-        }
-        .si-stage-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            width: 100%;
-            padding: 0.55rem 0;
-            margin-bottom: 0.5rem;
-            border-top: 1px solid rgba(148,163,184,0.14);
-            border-bottom: 1px solid rgba(148,163,184,0.14);
-        }
-        .si-stage-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 0 0.25rem;
-        }
-        .si-stage-stat + .si-stage-stat {
-            border-left: 1px solid rgba(148,163,184,0.16);
-        }
-        .si-stage-stat-val {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #f1f5f9;
-        }
-        .si-stage-stat-lbl {
-            font-size: 0.70rem;
-            color: #94a3b8;
-        }
-        </style>
-        """
     )
 
     cols_per_row = 3

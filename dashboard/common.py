@@ -240,14 +240,17 @@ def render_realtime_watcher() -> None:
         source_label = active_data_source_label()
         refresh_count = int(st.session_state.get("data_refresh_count", 0))
         last_refresh = st.session_state.get("last_data_refresh_at", snap.checked_at)
+        from theme.tokens import get_color_tokens
+
+        colors = get_color_tokens()
         status_mode = f"Aktif ({interval}d)" if enabled else "Nonaktif"
-        status_color = "#34d399" if enabled else "#94a3b8"
+        status_color = colors.success if enabled else colors.text_muted
         st.html(
             f"""
             <div class="si-sync-meta">
               <div>
                 Status: <span style="color:{status_color};font-weight:500;">{status_mode}</span>
-                • Sumber: <span style="color:#cbd5e1;">{source_label}</span>
+                • Sumber: <span style="color:{colors.text_primary};">{source_label}</span>
               </div>
               <div class="si-sync-meta-row">
                 <span>Versi:</span>
@@ -379,7 +382,7 @@ def sidebar_controls() -> None:
 
     with st.sidebar:
         with render_expandable_panel(
-            ":blue[:material/description:]\u00a0\u00a0Sumber data (CSV)",
+            "Sumber data (CSV)",
             expanded=True,
         ):
             active_bytes = st.session_state.get("uploaded_csv_bytes")
@@ -458,7 +461,7 @@ def sidebar_controls() -> None:
                     st.caption(f"Aktif: **{saved_name}**")
 
         with render_expandable_panel(
-            ":blue[:material/settings:]\u00a0\u00a0Pengaturan & sync", expanded=True
+            "Pengaturan & sync", expanded=True
         ):
             render_toggle(
                 "Pembaruan otomatis",
@@ -483,22 +486,21 @@ def sidebar_controls() -> None:
                 st.rerun(scope="app")
             render_realtime_watcher()
 
-        from version import get_version_info
+    from version import get_version_info
 
-        ver = get_version_info().get("version", "1.2-alpha")
-        st.html(
-            f"""
-            <div class="si-sidebar-footer">
-              <div class="si-sidebar-avatar">DS</div>
-              <div class="si-sidebar-meta">
-                <span class="si-sidebar-meta-title">Samsung Health Pipeline</span>
-                <span class="si-sidebar-meta-ver">
-                  <span class="si-pulse-dot"></span>v{ver}
-                </span>
-              </div>
-            </div>
-            """
-        )
+    ver = get_version_info().get("version", "1.2-alpha")
+    st.html(
+        f"""
+        <div class="si-topbar-brand">
+          <div class="si-sidebar-meta">
+            <span class="si-sidebar-meta-title">Samsung Health Pipeline</span>
+            <span class="si-sidebar-meta-ver">
+              <span class="si-pulse-dot"></span>v{ver}
+            </span>
+          </div>
+        </div>
+        """
+    )
 
 
 def _empty_research_dataset() -> pd.DataFrame:

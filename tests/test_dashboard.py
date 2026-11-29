@@ -63,13 +63,13 @@ def test_research_dataset_loads_with_expected_schema_and_label() -> None:
 
 
 def test_theme_config_supports_dark_and_light_modes() -> None:
-    """Verify native Streamlit AdminCN/shadcn theme tokens for both dark and light modes."""
-    assert common.PALETTE["navy"] == "#0B1120"
-    assert common.PALETTE["indigo"] == "#4338CA"
-    assert common.PALETTE["cyan"] == "#0891B2"
+    """Verify native Streamlit AdminCN / shadcn-inspired theme tokens for both modes."""
+    assert common.PALETTE["navy"] == "#09090B"
+    assert common.PALETTE["indigo"] == "#6366F1"
+    assert common.PALETTE["cyan"] == "#6366F1"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
-    assert config["theme"]["light"]["backgroundColor"] == "#FFFFFF"
-    assert config["theme"]["dark"]["backgroundColor"] == "#090D16"
+    assert config["theme"]["light"]["backgroundColor"] == "#FAFAFA"
+    assert config["theme"]["dark"]["backgroundColor"] == "#09090B"
     assert config["theme"]["showWidgetBorder"] is True
     assert config["theme"]["showSidebarBorder"] is True
 

@@ -10,10 +10,7 @@ from common import PALETTE, analysis_data, empty_state, section_header
 from sot import iqr_outlier_count
 from ui_components import (
     render_filter_control,
-    render_insight_panel,
-    render_summary_card,
-    render_toolbar,
-    render_toolbar_columns,
+    render_select,
 )
 
 
@@ -27,22 +24,13 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     step_outliers = iqr_outlier_count(frame["step_count"])
 
-    with render_toolbar(key="chart_activity"):
-        ctrl1, ctrl2 = render_toolbar_columns([3, 2])
-        with ctrl1:
-            metric = render_filter_control(
-                "Metrik aktivitas",
-                options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)"],
-                default="Langkah (step_count)",
-                key="activity_metric",
-            )
-        with ctrl2:
-            granularity = render_filter_control(
-                "Agregasi periode",
-                options=["Harian", "Mingguan", "Bulanan"],
-                default="Harian",
-                key="activity_granularity",
-            )
+    metric = render_filter_control(
+        "Metrik aktivitas",
+        options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)"],
+        default="Langkah (step_count)",
+        key="activity_metric",
+        label_visibility="collapsed",
+    )
 
     column = "step_count" if metric.startswith("Langkah") else "active_time_minutes"
     unit = "langkah" if column == "step_count" else "mnt"
@@ -54,12 +42,22 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
     chart_col, insight_col = st.columns([8, 4], gap="medium")
 
     with chart_col, st.container(border=True):
-        section_header(
-            f"Tren aktivitas ({granularity.lower()})",
-            f"Pola {metric.lower()} sepanjang periode filter aktif.",
-            icon=":material/bar_chart:",
-        )
-        if granularity == "Harian":
+        hdr_l, hdr_r = st.columns([3, 1.3], vertical_alignment="center")
+        with hdr_r:
+            granularity = render_select(
+                "Agregasi periode",
+                options=["Semua periode", "Harian", "Mingguan", "Bulanan"],
+                index=0,
+                key="activity_granularity",
+                label_visibility="collapsed",
+            )
+        with hdr_l:
+            section_header(
+                f"Tren aktivitas ({granularity.lower()})",
+                f"Pola {metric.lower()} sepanjang periode filter aktif.",
+                icon=":material/bar_chart:",
+            )
+        if granularity in ("Semua periode", "Harian"):
             trend_chart = (
                 alt.Chart(plot_df)
                 .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
@@ -136,33 +134,37 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             "sesuai preprocessing non-destruktif."
         )
 
-        render_insight_panel(
-            "Ringkasan pola aktivitas",
-            bullets,
-            icon=":material/directions_walk:",
-            footnote=(
+        with st.expander("Ringkasan pola aktivitas", expanded=True):
+            for bullet in bullets:
+                st.markdown(f"- {bullet}")
+            st.caption(
                 "Nilai 0 dipertahankan apa adanya (dapat berarti tidak ada langkah tercatat "
                 "atau perangkat tidak dipakai penuh); satuan waktu aktif merupakan konversi "
                 "empiris*."
-            ),
-        )
+            )
 
         clean_col = frame[column].dropna()
         if not clean_col.empty:
-            render_summary_card(
-                "Statistik sebaran",
-                [
-                    ("Mean", f"{clean_col.mean():{fmt}} {unit}"),
-                    ("Median", f"{clean_col.median():{fmt}} {unit}"),
-                    ("SD", f"{clean_col.std():{fmt}} {unit}"),
-                    (
-                        "Q1 – Q3",
-                        f"{clean_col.quantile(0.25):{fmt}} – "
-                        f"{clean_col.quantile(0.75):{fmt}} {unit}",
-                    ),
-                ],
-                icon=":material/summarize:",
-            )
+            with st.expander("Statistik sebaran", expanded=False):
+                summary_df = pd.DataFrame(
+                    [
+                        ("Mean", f"{clean_col.mean():{fmt}} {unit}"),
+                        ("Median", f"{clean_col.median():{fmt}} {unit}"),
+                        ("SD", f"{clean_col.std():{fmt}} {unit}"),
+                        (
+                            "Q1 – Q3",
+                            f"{clean_col.quantile(0.25):{fmt}} – "
+                            f"{clean_col.quantile(0.75):{fmt}} {unit}",
+                        ),
+                    ],
+                    columns=["Metrik", "Nilai"],
+                )
+                st.dataframe(
+                    summary_df,
+                    hide_index=True,
+                    width="stretch",
+                    alt="Ringkasan statistik sebaran aktivitas",
+                )
 
     # Secondary Complementary Charts: Histogram + Box Plot
     dist_l, dist_r = st.columns(2, gap="medium")

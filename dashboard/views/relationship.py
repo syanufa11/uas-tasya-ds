@@ -31,8 +31,6 @@ from ui_components import (
     render_filter_control,
     render_insight_panel,
     render_toggle,
-    render_toolbar,
-    render_toolbar_columns,
 )
 
 
@@ -44,24 +42,27 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         empty_state()
         return
 
-    with render_toolbar(key="chart_relationship"):
-        ctrl1, ctrl2 = render_toolbar_columns([3, 2])
-        with ctrl1:
-            label = render_filter_control(
-                "Variabel aktivitas",
-                options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)*"],
-                default="Langkah (step_count)",
-                key="relationship_metric",
-            )
-        with ctrl2:
-            show_trend = render_toggle(
-                "Tampilkan garis tren linear (eksploratif)",
-                value=True,
-                key="relationship_trendline",
-                help_text=(
-                    "Menambahkan garis regresi linear OLS sederhana hanya sebagai panduan visual."
-                ),
-            )
+    with st.container(
+        horizontal=True,
+        horizontal_alignment="distribute",
+        vertical_alignment="center",
+    ):
+        label = render_filter_control(
+            "Variabel aktivitas",
+            options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)*"],
+            default="Langkah (step_count)",
+            key="relationship_metric",
+            full_width=False,
+            label_visibility="collapsed",
+        )
+        show_trend = render_toggle(
+            "Tampilkan garis tren linear (eksploratif)",
+            value=True,
+            key="relationship_trendline",
+            help_text=(
+                "Menambahkan garis regresi linear OLS sederhana hanya sebagai panduan visual."
+            ),
+        )
 
     column = "step_count" if label.startswith("Langkah") else "active_time_minutes"
     n, pearson_r, spearman_rho = _correlations(frame, column, "sleep_duration_minutes")

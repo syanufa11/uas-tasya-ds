@@ -16,8 +16,9 @@ from components.cards.cards import (
     render_statistics_card,
 )
 from components.inputs.controls import render_multi_select, render_search
-from components.layout.containers import render_section_header
+from components.layout.containers import render_card_header
 from components.layout.toolbar import render_toolbar, render_toolbar_columns
+from components.navigation.nav import render_pagination_bar
 from components.ui.badge import (
     BadgeVariant,
     render_badge,
@@ -76,6 +77,8 @@ def render_data_table(
     hide_index: bool = True,
     column_config: Mapping[str, Any] | None = None,
     empty_message: str = "Tidak ada data untuk ditampilkan.",
+    page_size: int = 10,
+    pagination_key: str = "data_table",
 ) -> None:
     """Render a standardized data table with empty-state handling and accessible alt text."""
     frame = df if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
@@ -117,13 +120,26 @@ def render_data_table(
                 color=[resolve_status_badge_color(v) for v in unique_vals],
                 width="medium",
             )
+    should_paginate = len(frame) > page_size
+    if should_paginate:
+        total_pages = max(1, (len(frame) + page_size - 1) // page_size)
+        page_state_key = f"{pagination_key}_page"
+        current_page = max(1, min(int(st.session_state.get(page_state_key, 1)), total_pages))
+        st.session_state[page_state_key] = current_page
+        start_idx = (current_page - 1) * page_size
+        end_idx = min(len(frame), start_idx + page_size)
+        visible_frame = frame.iloc[start_idx:end_idx]
+    else:
+        visible_frame = frame
     st.dataframe(
-        frame,
+        visible_frame,
         hide_index=hide_index,
         width="stretch",
         column_config=resolved_cfg,
         alt=alt,
     )
+    if should_paginate:
+        render_pagination_bar(len(frame), page_size=page_size, key=pagination_key)
 
 
 def render_data_explorer(
@@ -138,7 +154,12 @@ def render_data_explorer(
 ) -> None:
     """Interactive data exploration table with Global Toolbar, search, columns, and CSV export."""
     with st.container(border=True):
-        render_section_header(title, description, icon=":material/table_view:")
+        render_card_header(
+            title,
+            description=description,
+            icon=":material/calendar_today:",
+            accent="blue",
+        )
         if df.empty:
             render_empty_state("Tidak ada baris data untuk dieksplorasi.")
             return
@@ -190,7 +211,11 @@ def render_data_explorer(
             f":material/table_rows: Menampilkan **{len(view_df):,}** dari **{len(df):,}** baris "
             f"· **{len(cols_to_show)}** kolom aktif"
         )
-        render_data_table(view_df[cols_to_show], alt=alt)
+        render_data_table(
+            view_df[cols_to_show],
+            alt=alt,
+            pagination_key=f"{key_prefix}_data_table",
+        )
 
 
 def render_metric_summary(
@@ -230,9 +255,10 @@ def render_insight_panel(
     *,
     icon: str = ":material/lightbulb:",
     footnote: str = "",
+    accent: str | None = None,
 ) -> None:
     """Render an Insight Panel with structured bullet points."""
-    render_insight_card(title, bullets, icon=icon, footnote=footnote)
+    render_insight_card(title, bullets, icon=icon, footnote=footnote, accent=accent)
 
 
 def render_data_period_indicator(

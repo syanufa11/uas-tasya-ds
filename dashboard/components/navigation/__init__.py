@@ -7,6 +7,7 @@ from components.navigation.nav import (
     render_breadcrumb,
     render_nav_group,
     render_pagination,
+    render_pagination_bar,
     render_tabs,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "render_breadcrumb",
     "render_nav_group",
     "render_pagination",
+    "render_pagination_bar",
     "render_tabs",
 ]

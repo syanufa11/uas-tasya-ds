@@ -13,7 +13,7 @@ from common import (
     metric_cards,
     section_header,
 )
-from ui_components import KPIItem, render_callout, render_toggle, render_toolbar
+from ui_components import KPIItem, render_callout, render_toggle
 
 from src.samsung_health.metrics import (
     compute_consistency_metrics,
@@ -23,7 +23,12 @@ from src.samsung_health.metrics import (
 )
 
 
-def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
+def render(
+    df: pd.DataFrame | None = None,
+    *,
+    embedded: bool = True,
+    smooth_7d: bool | None = None,
+) -> None:
     """Render sleep consistency section embedded within Stage 3."""
     _ = embedded
     frame = analysis_data() if df is None else df
@@ -66,12 +71,17 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         ]
     )
 
-    with render_toolbar(key="chart_sleep_consistency"):
-        smooth_7d = render_toggle(
-            "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
-            value=False,
-            key="sleep_consistency_smooth",
-        )
+    if smooth_7d is None:
+        with st.container(
+            horizontal=True,
+            horizontal_alignment="right",
+            vertical_alignment="center",
+        ):
+            smooth_7d = render_toggle(
+                "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
+                value=False,
+                key="sleep_consistency_smooth",
+            )
 
     with st.container(border=True):
         section_header(

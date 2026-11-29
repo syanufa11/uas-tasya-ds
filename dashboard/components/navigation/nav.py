@@ -74,33 +74,107 @@ def render_pagination(
     current = max(1, min(current, total_pages))
     st.session_state[state_key] = current
 
-    c_prev, c_info, c_next = st.columns([1, 2, 1], vertical_alignment="center")
-    with c_prev:
-        if st.button(
-            "Sebelumnya",
-            key=f"{key}_prev",
-            icon=":material/chevron_left:",
-            disabled=current <= 1,
-            width="stretch",
-        ):
-            st.session_state[state_key] = current - 1
-            st.rerun()
-    with c_info:
-        st.caption(f"Halaman **{current}** dari **{total_pages}** ({total_items} item)")
-    with c_next:
-        if st.button(
-            "Berikutnya",
-            key=f"{key}_next",
-            icon=":material/chevron_right:",
-            disabled=current >= total_pages,
-            width="stretch",
-        ):
-            st.session_state[state_key] = current + 1
-            st.rerun()
+    start_idx = (current - 1) * page_size
+    end_idx = min(total_items, start_idx + page_size)
+    first_entry = start_idx + 1 if total_items else 0
+    page_slots = min(total_pages, 3)
+    window_start = max(1, min(current - 1, total_pages - page_slots + 1))
+    window_end = min(total_pages, window_start + page_slots - 1)
+    controls: list[tuple[str, int | None, str]] = [("‹ Previous", current - 1, "Previous")]
+    controls.extend(
+        (str(page), page, f"Page {page}") for page in range(window_start, window_end + 1)
+    )
+    controls.append(("Next ›", current + 1, "Next"))
+
+    # One horizontal toolbar: count on the left, compact pagination aligned right.
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key=f"{key}_bar"):
+        st.html(
+            f'<div class="si-pagination-info">Showing {first_entry:,} to {end_idx:,} '
+            f'of {total_items:,} entries</div>'
+        )
+        st.html('<div class="si-pagination-spacer"></div>')
+        for label, target_page, accessible_label in controls:
+            active = target_page == current
+            disabled = (label.startswith("‹") and current <= 1) or (
+                label.startswith("Next") and current >= total_pages
+            )
+            if st.button(
+                label,
+                key=f"{key}_page_{target_page}_{label}",
+                disabled=disabled,
+                help=accessible_label,
+                type="primary" if active else "secondary",
+                width="content",
+            ) and not active:
+                st.session_state[state_key] = target_page
+                st.rerun()
 
     start_idx = (current - 1) * page_size
     end_idx = min(total_items, start_idx + page_size)
     return current, start_idx, end_idx
+
+
+def render_pagination_bar(
+    total_items: int,
+    *,
+    page_size: int = 20,
+    key: str = "pagination",
+) -> None:
+    """Render the AdminCN-style entry count and page controls on one horizontal row."""
+    total_pages = max(1, math.ceil(total_items / max(1, page_size)))
+    state_key = f"{key}_page"
+    current = max(1, min(int(st.session_state.get(state_key, 1)), total_pages))
+    st.session_state[state_key] = current
+    start_idx = (current - 1) * page_size
+    end_idx = min(total_items, start_idx + page_size)
+    first_entry = start_idx + 1 if total_items else 0
+    page_slots = min(total_pages, 2)
+    window_start = max(1, min(current, total_pages - page_slots + 1))
+    window_end = min(total_pages, window_start + page_slots - 1)
+    controls: list[tuple[str, int | None, str]] = [("Previous", current - 1, "Previous")]
+    controls.extend(
+        (str(page), page, f"Page {page}") for page in range(window_start, window_end + 1)
+    )
+    if window_end < total_pages:
+        controls.append(("\u2026", None, "More pages"))
+    controls.append(("Next", current + 1, "Next"))
+
+    info_text = f"Showing {first_entry:,} to {end_idx:,} of {total_items:,} entries"
+    with st.container(
+        horizontal=True,
+        vertical_alignment="center",
+        gap="small",
+        key=f"si_pagination_controls_{key}",
+    ):
+        st.html(f'<div class="si-pagination-info">{info_text}</div>')
+        st.html('<div class="si-pagination-spacer"></div>')
+        for label, target_page, accessible_label in controls:
+            if target_page is None:
+                st.button(
+                    "…",
+                    key=f"{key}_more_pages",
+                    disabled=True,
+                    help=accessible_label,
+                    width="content",
+                )
+                continue
+            active = target_page == current
+            disabled = (label == "Previous" and current <= 1) or (
+                label == "Next" and current >= total_pages
+            )
+            if st.button(
+                label,
+                key=f"{key}_page_{target_page}_{label}",
+                disabled=disabled,
+                help=accessible_label,
+                type="primary" if active else "secondary",
+                width="content",
+                icon=(":material/chevron_left:" if label == "Previous" else
+                      ":material/chevron_right:" if label == "Next" else None),
+                icon_position="right" if label == "Next" else "left",
+            ) and not active:
+                st.session_state[state_key] = target_page
+                st.rerun()
 
 
 def render_nav_group(title: str, items: Sequence[tuple[str, str]], *, active: str = "") -> None:

@@ -252,6 +252,7 @@ def render_filter_control(
     help_text: str | None = None,
     on_change: Callable[..., Any] | None = None,
     full_width: bool = True,
+    label_visibility: LabelVisibility = "visible",
 ) -> str:
     """Render a segmented filter control (shadcn-style) with safe fallback to default."""
     fallback = default if default is not None else (options[0] if options else "")
@@ -264,6 +265,7 @@ def render_filter_control(
         help=help_text,
         on_change=on_change,
         width=width,
+        label_visibility=label_visibility,
     )
     return selected or fallback
 

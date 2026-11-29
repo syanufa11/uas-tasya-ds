@@ -29,12 +29,12 @@ def test_theme_tokens_and_global_css() -> None:
         get_color_tokens,
     )
 
-    assert LIGHT_COLORS.background == "#FFFFFF"
-    assert DARK_COLORS.background == "#090D16"
+    assert LIGHT_COLORS.background == "#FAFAFA"
+    assert DARK_COLORS.background == "#09090B"
     assert get_color_tokens("light") == LIGHT_COLORS
     assert get_color_tokens("dark") == DARK_COLORS
-    assert BRAND_PALETTE["indigo"] == "#4338CA"
-    assert "Plus Jakarta Sans" in TYPOGRAPHY.font_sans
+    assert BRAND_PALETTE["indigo"] == "#6366F1"
+    assert "IBM Plex Sans" in TYPOGRAPHY.font_sans
     assert SPACING.md == "0.75rem"
     assert RADIUS.lg == "0.75rem"
     assert SHADOWS.md
@@ -134,7 +134,7 @@ def test_global_components_exports_and_no_circular_imports() -> None:
     assert ui_components.resolve_badge_color("warning") == "orange"
     assert (
         charts.CHART_FONT == components.ChartConfig().hovermode
-        or "Plus Jakarta Sans" in charts.CHART_FONT
+        or "IBM Plex Sans" in charts.CHART_FONT
     )
 
 
