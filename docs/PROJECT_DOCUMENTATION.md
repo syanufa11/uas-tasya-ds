@@ -66,11 +66,11 @@ pipeline dataset; pipeline memakai ringkasan harian dan JSON hanya untuk
 
 rekonsiliasi agregat/bin. Maka bukti yang tersedia menunjukkan \*\*label tanggal
 
-kalender\*\* (740 label berturut-turut, 9 November 2024â€“18 November 2026 dalam
+kalender\*\* (740 label berturut-turut, 9 November 2024–18 November 2026 dalam
 
 artefak), bukan batas awal/akhir pengukuran yang terverifikasi. Tidak terbukti
 
-bahwa agregat selalu mencakup 00:00â€“23:59 UTC, waktu lokal, atau jendela rolling
+bahwa agregat selalu mencakup 00:00–23:59 UTC, waktu lokal, atau jendela rolling
 
 24 jam. Zona waktu label `day_time` juga belum ditetapkan.
 
@@ -136,7 +136,7 @@ terpanjang (seri: waktu mulai UTC paling awal), mencatat jumlah sesi tambahan,
 
 dan tidak menjumlahkan durasi. Ini aturan dataset deskriptif yang retrospektif,
 
-bukan definisi target prospective â€œsesi berikutnyaâ€�. Tidak ada dasar yang cukup
+bukan definisi target prospective “sesi berikutnya”. Tidak ada dasar yang cukup
 
 untuk menyebut sesi tambahan sebagai nap atau menetapkan sesi terpanjang sebagai
 
@@ -154,7 +154,7 @@ Aturan pairing yang dipertimbangkan:
 
 | Aktivitas tanggal bangun dikurangi satu | Mudah diturunkan dari target tanggal bangun. | Bisa mengabaikan tanggal aktivitas yang relevan dan tidak aman untuk sesi yang dimulai sebelum tengah malam; laporan lama mencatat aturan wake-minus-one beririsan dengan tanggal tidur pada 406/649 sesi. Jangan gunakan otomatis. |
 
-| Aturan konservatif `prior_activity_dates` proyek: D = tanggal UTC awal sesi âˆ’ 1 hari; minta akhir hari D (00:00 UTC D+1) â‰¤ awal sesi; lookup tanggal D | Mencegah label aktivitas hari yang masih berjalan saat sesi dimulai, menurut timestamp dan asumsi UTC dalam kode. Artefak task13 lama mencatat nol pelanggaran batas untuk 649 sesi. | Tetap bergantung pada asumsi zona waktu timestamp dan semantik label `day_time`; tidak membuktikan agregat telah difinalisasi/sinkron pada cutoff. Bisa melewatkan aktivitas hari yang sama yang memang sudah terjadi sebelum tidur. Bukan ketersediaan real-time yang terverifikasi. |
+| Aturan konservatif `prior_activity_dates` proyek: D = tanggal UTC awal sesi − 1 hari; minta akhir hari D (00:00 UTC D+1) ≤ awal sesi; lookup tanggal D | Mencegah label aktivitas hari yang masih berjalan saat sesi dimulai, menurut timestamp dan asumsi UTC dalam kode. Artefak task13 lama mencatat nol pelanggaran batas untuk 649 sesi. | Tetap bergantung pada asumsi zona waktu timestamp dan semantik label `day_time`; tidak membuktikan agregat telah difinalisasi/sinkron pada cutoff. Bisa melewatkan aktivitas hari yang sama yang memang sudah terjadi sebelum tidur. Bukan ketersediaan real-time yang terverifikasi. |
 
 | Rekonstruksi event aktivitas per timestamp dengan cutoff eksplisit | Secara prinsip dapat menjumlahkan hanya event sebelum prediksi dan mendefinisikan periode observasi tepat. | Data event mentah atau timestamp/ketersediaan lengkap tidak tersedia dalam workspace; kelengkapan dan finalisasi tetap memerlukan bukti. |
 
@@ -446,7 +446,7 @@ Jika seluruh prasyarat data lolos, rencana analisis terawasi adalah regresi
 
 untuk memperkirakan `sleep_duration_minutes` pada sesi tidur berikutnya.
 
-Sebelum pemodelan, definisi â€œsesi berikutnyaâ€�, waktu saat prediksi dibuat, dan
+Sebelum pemodelan, definisi “sesi berikutnya”, waktu saat prediksi dibuat, dan
 
 waktu ketersediaan setiap fitur harus ditetapkan. Hanya informasi yang sudah
 
@@ -740,7 +740,7 @@ seluruh baris kalender dataset kandidat.
 
 | **Total record** | **740** | **100,00%** |
 
-Snapshot mencakup tanggal 09/11/2024â€“18/11/2026. Record kosong meliputi hari
+Snapshot mencakup tanggal 09/11/2024–18/11/2026. Record kosong meliputi hari
 
 tanpa sesi tidur terpilih dan sesi dengan durasi sumber kosong. Record tersebut
 
@@ -752,7 +752,7 @@ namun tidak memenuhi syarat sebagai contoh berlabel.
 
 Pemeriksaan langsung pada CSV menunjukkan tipe kolom target `float64` dan 419
 
-nilai terisi dapat dibaca sebagai numerik. Nilai terisi berkisar 190â€“690 menit,
+nilai terisi dapat dibaca sebagai numerik. Nilai terisi berkisar 190–690 menit,
 
 dengan 50 nilai unik. Tidak ditemukan nilai negatif atau nol. Rentang ini
 
@@ -780,7 +780,7 @@ kolom target bukan bukti independen atas durasi tidur fisiologis. Validasi
 
 pipeline juga melaporkan interval positif dan paling lama 690 menit pada
 
-record terpilih serta tidak menemukan interval di luar pemeriksaan awal 3â€“12
+record terpilih serta tidak menemukan interval di luar pemeriksaan awal 3–12
 
 jam; aturan tersebut hanya pemeriksaan kewajaran, bukan validasi klinis.
 
@@ -864,7 +864,7 @@ Kunci hasil adalah `date` bertipe tanggal kalender. Untuk aktivitas, `day_time` 
 
 ### Agregasi sesi tidur
 
-Sebelum agregasi, sesi dengan interval tidak valid dikarantina dan sesi yang bertumpang tindihâ€”termasuk interval identikâ€”dikeluarkan agar durasi tidak dihitung ganda. Dari sesi yang layak pada setiap tanggal bangun lokal, dipilih satu sesi dengan interval terpanjang; jika durasinya sama, waktu mulai UTC paling awal menjadi pemecah seri yang deterministik. Sesi layak lain dihitung pada `secondary_sleep_session_count`, tetapi tidak dijumlahkan dan tidak otomatis disebut tidur siang. `sleep_duration_minutes` tetap berasal dari durasi tersimpan sumber, sedangkan `sleep_interval_minutes` dihitung dari selisih waktu akhir dan awal. Durasi sumber yang kosong tetap kosong; nilai turunan interval tidak dipakai untuk mengisi target.
+Sebelum agregasi, sesi dengan interval tidak valid dikarantina dan sesi yang bertumpang tindih—termasuk interval identik—dikeluarkan agar durasi tidak dihitung ganda. Dari sesi yang layak pada setiap tanggal bangun lokal, dipilih satu sesi dengan interval terpanjang; jika durasinya sama, waktu mulai UTC paling awal menjadi pemecah seri yang deterministik. Sesi layak lain dihitung pada `secondary_sleep_session_count`, tetapi tidak dijumlahkan dan tidak otomatis disebut tidur siang. `sleep_duration_minutes` tetap berasal dari durasi tersimpan sumber, sedangkan `sleep_interval_minutes` dihitung dari selisih waktu akhir dan awal. Durasi sumber yang kosong tetap kosong; nilai turunan interval tidak dipakai untuk mengisi target.
 
 ### Join kalender dan nilai yang tidak tercatat
 
@@ -956,51 +956,51 @@ relatif dalam inventaris audit; nama berkas spesifik dapat bervariasi.
 
 samsunghealth_<ekspor-lokal>/             # ekspor asli, privat, tidak diubah
 
-â”œâ”€â”€ csvs/
+├── csvs/
 
-â”‚   â”œâ”€â”€ com.samsung.shealth.activity.day_summary*.csv
+│   ├── com.samsung.shealth.activity.day_summary*.csv
 
-â”‚   â”œâ”€â”€ com.samsung.shealth.sleep*.csv
+│   ├── com.samsung.shealth.sleep*.csv
 
-â”‚   â””â”€â”€ ...                                # entitas CSV lainnya
+│   └── ...                                # entitas CSV lainnya
 
-â””â”€â”€ jsons/
+└── jsons/
 
-    â”œâ”€â”€ com.samsung.shealth.activity.day_summary/
+    ├── com.samsung.shealth.activity.day_summary/
 
-    â”‚   â””â”€â”€ ...                            # detail aktivitas yang dirujuk CSV
+    │   └── ...                            # detail aktivitas yang dirujuk CSV
 
-    â””â”€â”€ ...                                # entitas JSON dan metadata lainnya
+    └── ...                                # entitas JSON dan metadata lainnya
 
 
 
 data_audit/
 
-â”œâ”€â”€ audit_report.md                        # metode dan ringkasan inventaris
+├── audit_report.md                        # metode dan ringkasan inventaris
 
-â”œâ”€â”€ inventory.csv                          # daftar path relatif dan hash
+├── inventory.csv                          # daftar path relatif dan hash
 
-â”œâ”€â”€ sleep_data_dictionary.csv
+├── sleep_data_dictionary.csv
 
-â”œâ”€â”€ task11a_verification.json
+├── task11a_verification.json
 
-â””â”€â”€ task13_validation.json
+└── task13_validation.json
 
 
 
 data_processed/
 
-â”œâ”€â”€ samsung_health_merged.csv              # dataset harian hasil pipeline
+├── samsung_health_merged.csv              # dataset harian hasil pipeline
 
-â””â”€â”€ samsung_health_merged_pretty.xlsx      # salinan untuk peninjauan
+└── samsung_health_merged_pretty.xlsx      # salinan untuk peninjauan
 
 
 
 scripts/
 
-â”œâ”€â”€ audit_samsung_health.py                # audit baca-saja
+├── audit_samsung_health.py                # audit baca-saja
 
-â””â”€â”€ build_merged_dataset.py                # pembersihan dan integrasi
+└── build_merged_dataset.py                # pembersihan dan integrasi
 
 ```
 
@@ -1020,51 +1020,51 @@ setelah pemeriksaan. Dataset mentah tidak diubah.
 
 ## 3.2 Menganalisis Karakteristik Data Statistik
 
-Analisis deskriptif berikut dihitung dari dataset gabungan kandidat lokal `data_processed/samsung_health_merged.csv`, dengan 740 tanggal berurutan (9 November 2024â€“18 November 2026) dan 12 atribut termasuk tanggal. Untuk tidur, sebagian ringkasan memakai 649 hari dengan sesi terpilih, sedangkan durasi sumber tersedia pada 419 hari. Angka aktivitas tetap merupakan kandidat: batas hari aktivitas belum dikonfirmasi dan konversi menit aktif masih empiris. Missing tidur dipertahankan sebagai kosong, bukan nol.
+Analisis deskriptif berikut dihitung dari dataset gabungan kandidat lokal `data_processed/samsung_health_merged.csv`, dengan 740 tanggal berurutan (9 November 2024–18 November 2026) dan 12 atribut termasuk tanggal. Untuk tidur, sebagian ringkasan memakai 649 hari dengan sesi terpilih, sedangkan durasi sumber tersedia pada 419 hari. Angka aktivitas tetap merupakan kandidat: batas hari aktivitas belum dikonfirmasi dan konversi menit aktif masih empiris. Missing tidur dipertahankan sebagai kosong, bukan nol.
 
 ### Jumlah records dan atribut
 
-Dataset berisi **740 record Ã— 12 atribut**. Satu record mewakili tanggal kalender. Dua kolom waktu dan tanggal melengkapi metrik, fitur kalender, serta hitungan sesi tidur tambahan. Ada 649 tanggal dengan sesi tidur terpilih, 419 tanggal memiliki durasi tidur tersimpan, dan 321 tanggal tanpa durasi tersimpan. Aktivitas tercatat pada semua 740 tanggal, termasuk 0 langkah dan 0 menit aktif pada sejumlah hari; nilai nol tidak membuktikan perangkat dipakai atau pengukuran lengkap.
+Dataset berisi **740 record × 12 atribut**. Satu record mewakili tanggal kalender. Dua kolom waktu dan tanggal melengkapi metrik, fitur kalender, serta hitungan sesi tidur tambahan. Ada 649 tanggal dengan sesi tidur terpilih, 419 tanggal memiliki durasi tidur tersimpan, dan 321 tanggal tanpa durasi tersimpan. Aktivitas tercatat pada semua 740 tanggal, termasuk 0 langkah dan 0 menit aktif pada sejumlah hari; nilai nol tidak membuktikan perangkat dipakai atau pengukuran lengkap.
 
 ### Statistik deskriptif
 
-| Variabel | n | Rata-rata | Median | Q1â€“Q3 | Simpangan baku | Minâ€“maks |
+| Variabel | n | Rata-rata | Median | Q1–Q3 | Simpangan baku | Min–maks |
 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 
-| `step_count` | 740 | 1.784,90 | 1.611,50 | 801,75â€“2.429,75 | 1.431,01 | 0â€“9.887 |
+| `step_count` | 740 | 1.784,90 | 1.611,50 | 801,75–2.429,75 | 1.431,01 | 0–9.887 |
 
-| `active_time_minutes` | 740 | 19,09 | 17,29 | 8,75â€“26,13 | 14,94 | 0â€“100,46 |
+| `active_time_minutes` | 740 | 19,09 | 17,29 | 8,75–26,13 | 14,94 | 0–100,46 |
 
-| `sleep_duration_minutes` | 419 | 408,02 | 420,00 | 340â€“480 | 100,54 | 190â€“690 |
+| `sleep_duration_minutes` | 419 | 408,02 | 420,00 | 340–480 | 100,54 | 190–690 |
 
 Variasi relatif cukup besar untuk aktivitas (CV sekitar 0,80 untuk langkah dan 0,78 untuk menit aktif), sedangkan CV durasi tidur sekitar 0,25. Rata-rata durasi tidur lebih rendah daripada median, menunjukkan sebaran durasi tidak simetris sempurna. `active_time_minutes` adalah satuan kandidat dari pipeline dan perlu dibaca dengan keterbatasan validasi yang disebutkan di atas.
 
 ### Distribusi aktivitas dan durasi tidur
 
-Histogram dan boxplot berikut memperlihatkan distribusi pada skala asli. Jumlah langkah serta waktu aktif terkonsentrasi pada nilai relatif rendah dengan ekor ke nilai tinggi. Durasi tidur lebih terkonsentrasi sekitar 340â€“480 menit. Boxplot memakai satuan dan rentang sumbu masing-masing sebagaimana data asli.
+Histogram dan boxplot berikut memperlihatkan distribusi pada skala asli. Jumlah langkah serta waktu aktif terkonsentrasi pada nilai relatif rendah dengan ekor ke nilai tinggi. Durasi tidur lebih terkonsentrasi sekitar 340–480 menit. Boxplot memakai satuan dan rentang sumbu masing-masing sebagaimana data asli.
 
 ![Histogram langkah, waktu aktif, durasi tidur, dan boxplot](../artifacts/modeling/activity_distribution.png)
 
-Aturan 1,5Ã—IQR menandai **24 hari outlier atas** untuk `step_count` dan **24 hari outlier atas** untuk `active_time_minutes`; tidak ada outlier durasi tidur menurut aturan tersebut. Batas atas langkah sekitar 4.871,75 dan menit aktif sekitar 52,21. Ini adalah flag statistik untuk diperiksa, bukan alasan menghapus nilai: nilai maksimum yang tercatat masing-masing 9.887 langkah dan 100,46 menit aktif. Langkah dan menit aktif hampir redundan (Pearson r=0,998), kemungkinan karena keduanya berasal dari ringkasan aktivitas yang sama.
+Aturan 1,5×IQR menandai **24 hari outlier atas** untuk `step_count` dan **24 hari outlier atas** untuk `active_time_minutes`; tidak ada outlier durasi tidur menurut aturan tersebut. Batas atas langkah sekitar 4.871,75 dan menit aktif sekitar 52,21. Ini adalah flag statistik untuk diperiksa, bukan alasan menghapus nilai: nilai maksimum yang tercatat masing-masing 9.887 langkah dan 100,46 menit aktif. Langkah dan menit aktif hampir redundan (Pearson r=0,998), kemungkinan karena keduanya berasal dari ringkasan aktivitas yang sama.
 
 ### Waktu mulai dan akhir tidur
 
 ![Distribusi jam lokal mulai tidur dan bangun](../artifacts/modeling/sleep_distribution.png)
 
-Untuk 649 sesi terpilih, `bedtime_hour` memiliki median **21,33** (sekitar 21:20), namun rerata aritmetiknya 14,51 tidak representatif karena jam melingkar dan observasi melewati tengah malam. Rerata melingkar mulai tidur sekitar **22,08** (22:05). Waktu bangun (`wake_hour`) memiliki median dan rerata **6,33** (sekitar 06:20), dengan simpangan baku 1,56 jam serta rentang 00:20â€“13:00. Rentang yang lebar menunjukkan catatan dengan jadwal berbeda atau nilai yang perlu ditinjau; ringkasan ini tidak menetapkan penyebab. Jam lokal bersumber dari atribusi pipeline Asia/Jakarta.
+Untuk 649 sesi terpilih, `bedtime_hour` memiliki median **21,33** (sekitar 21:20), namun rerata aritmetiknya 14,51 tidak representatif karena jam melingkar dan observasi melewati tengah malam. Rerata melingkar mulai tidur sekitar **22,08** (22:05). Waktu bangun (`wake_hour`) memiliki median dan rerata **6,33** (sekitar 06:20), dengan simpangan baku 1,56 jam serta rentang 00:20–13:00. Rentang yang lebar menunjukkan catatan dengan jadwal berbeda atau nilai yang perlu ditinjau; ringkasan ini tidak menetapkan penyebab. Jam lokal bersumber dari atribusi pipeline Asia/Jakarta.
 
 ### Pola aktivitas dan tidur menurut hari dalam minggu
 
 ![Rata-rata aktivitas dan durasi tidur per hari dalam minggu](../artifacts/modeling/day_patterns.png)
 
-Rata-rata langkah paling tinggi pada **Jumat (2.083,91)** dan paling rendah pada **Minggu (1.265,17)**. Menit aktif mengikuti pola serupa: tertinggi Jumat (**22,33 menit**) dan terendah Minggu (**13,27 menit**). Rata-rata tidur terendah pada **Senin (359,68 menit; n=60 durasi)** dan tertinggi pada **Sabtu (434,72 menit; n=60)**. Setiap hari kalender memiliki 105â€“106 records; jumlah durasi tidur valid per hari hanya 59â€“60. Perbedaan ini bersifat deskriptif dan tidak mengendalikan kelengkapan pencatatan atau faktor lain.
+Rata-rata langkah paling tinggi pada **Jumat (2.083,91)** dan paling rendah pada **Minggu (1.265,17)**. Menit aktif mengikuti pola serupa: tertinggi Jumat (**22,33 menit**) dan terendah Minggu (**13,27 menit**). Rata-rata tidur terendah pada **Senin (359,68 menit; n=60 durasi)** dan tertinggi pada **Sabtu (434,72 menit; n=60)**. Setiap hari kalender memiliki 105–106 records; jumlah durasi tidur valid per hari hanya 59–60. Perbedaan ini bersifat deskriptif dan tidak mengendalikan kelengkapan pencatatan atau faktor lain.
 
 ### Hubungan aktivitas dengan durasi tidur
 
 ![Scatter plot aktivitas dan durasi tidur pada tanggal berlabel sama](../artifacts/modeling/correlations.png)
 
-Pada 419 pasangan tanggal lengkap, langkah dengan durasi tidur menunjukkan Pearson r=âˆ’0,131, dan menit aktif dengan durasi tidur r=?0,135; keduanya asosiasi linear negatif lemah. Scatter memperlihatkan sebaran yang lebar, bukan hubungan yang kuat. Karena sesi tidur diatribusikan ke tanggal bangun sementara aktivitas adalah ringkasan tanggal kalender, pasangan tanggal sama tidak memastikan aktivitas terjadi sebelum tidur. Tidak ada interpretasi sebab-akibat.
+Pada 419 pasangan tanggal lengkap, langkah dengan durasi tidur menunjukkan Pearson r=−0,131, dan menit aktif dengan durasi tidur r=?0,135; keduanya asosiasi linear negatif lemah. Scatter memperlihatkan sebaran yang lebar, bukan hubungan yang kuat. Karena sesi tidur diatribusikan ke tanggal bangun sementara aktivitas adalah ringkasan tanggal kalender, pasangan tanggal sama tidak memastikan aktivitas terjadi sebelum tidur. Tidak ada interpretasi sebab-akibat.
 
 ### Pola berdasarkan urutan waktu
 
@@ -1088,7 +1088,7 @@ Analisis berikut dijalankan dengan pandas pada `data_processed/samsung_health_me
 
 | `sleep_duration_minutes` | `float64` | Numerik kontinu, durasi tersimpan (menit) | 321 |
 
-| `sleep_interval_minutes` | `float64` | Numerik kontinu, selisih waktu akhirâ€“awal (menit) | 91 |
+| `sleep_interval_minutes` | `float64` | Numerik kontinu, selisih waktu akhir–awal (menit) | 91 |
 
 | `sleep_start_local` | `datetime64[ns, +07:00]` (parse ISO 8601) | Timestamp waktu mulai lokal | 91 |
 
@@ -1104,7 +1104,7 @@ Analisis berikut dijalankan dengan pandas pada `data_processed/samsung_health_me
 
 | `secondary_sleep_session_count` | `float64` | Hitungan sesi tambahan; float karena missing | 91 |
 
-| `day_of_week` | `int64` | Kategorikal ordinal berkode: Senin=0 â€¦ Minggu=6 | 0 |
+| `day_of_week` | `int64` | Kategorikal ordinal berkode: Senin=0 … Minggu=6 | 0 |
 
 | `is_weekend` | `int64` | Kategorikal biner: 0=hari kerja, 1=akhir pekan | 0 |
 
@@ -1112,65 +1112,65 @@ Variabel numerik utama adalah metrik aktivitas, durasi/jam tidur dan jumlah sesi
 
 ### Ringkasan numerik
 
-| Variabel | n | Rata-rata | Median | Simpangan baku | Minâ€“maks |
+| Variabel | n | Rata-rata | Median | Simpangan baku | Min–maks |
 
 | --- | ---: | ---: | ---: | ---: | ---: |
 
-| `sleep_duration_minutes` | 419 | 408.02 | 420.00 | 100.54 | 190â€“690 |
+| `sleep_duration_minutes` | 419 | 408.02 | 420.00 | 100.54 | 190–690 |
 
-| `step_count` | 740 | 1,784.90 | 1,611.50 | 1,431.01 | 0â€“9,887 |
+| `step_count` | 740 | 1,784.90 | 1,611.50 | 1,431.01 | 0–9,887 |
 
-| `active_time_minutes` | 740 | 19.09 | 17.29 | 14.94 | 0â€“100.46 |
+| `active_time_minutes` | 740 | 19.09 | 17.29 | 14.94 | 0–100.46 |
 
-| `bedtime_hour` | 649 | 14.51\* | 21.33 | 10.13 | 0â€“23.83 |
+| `bedtime_hour` | 649 | 14.51\* | 21.33 | 10.13 | 0–23.83 |
 
-| `wake_hour` | 649 | 6.33 | 6.33 | 1.56 | 0.33â€“13.00 |
+| `wake_hour` | 649 | 6.33 | 6.33 | 1.56 | 0.33–13.00 |
 
 \*Rata-rata `bedtime_hour` kurang representatif karena jam bersifat melingkar: mulai tidur pukul 23:50 dan 00:10 berdekatan dalam waktu tetapi jauh pada skala angka mentah. Median serta asosiasi jam di bawah juga perlu dibaca dengan batasan tersebut.
 
 ### Relasi aktivitas dan tidur
 
-| Pasangan / pendekatan | n | Pearson r | Spearman Ï� | Interpretasi |
+| Pasangan / pendekatan | n | Pearson r | Spearman ρ | Interpretasi |
 
 | --- | ---: | ---: | ---: | --- |
 
-| `step_count` â€“ `sleep_duration_minutes` pada tanggal sama | 419 | -0.131 | -0.175 | Asosiasi negatif lemah: pada data ini, hari dengan langkah lebih tinggi cenderung berpasangan dengan durasi tersimpan sedikit lebih rendah. |
+| `step_count` – `sleep_duration_minutes` pada tanggal sama | 419 | -0.131 | -0.175 | Asosiasi negatif lemah: pada data ini, hari dengan langkah lebih tinggi cenderung berpasangan dengan durasi tersimpan sedikit lebih rendah. |
 
-| `active_time_minutes` â€“ `sleep_duration_minutes` pada tanggal sama | 419 | -0.135 | -0.174 | Asosiasi negatif lemah, konsisten arahnya dengan hitungan langkah. Kuartil langkah dari terendah ke tertinggi memiliki median durasi 450, 420, 395, dan 400 menit; untuk waktu aktif, 450, 420, 400, dan 400 menit. Pola bukan penurunan monoton sempurna. |
+| `active_time_minutes` – `sleep_duration_minutes` pada tanggal sama | 419 | -0.135 | -0.174 | Asosiasi negatif lemah, konsisten arahnya dengan hitungan langkah. Kuartil langkah dari terendah ke tertinggi memiliki median durasi 450, 420, 395, dan 400 menit; untuk waktu aktif, 450, 420, 400, dan 400 menit. Pola bukan penurunan monoton sempurna. |
 
-| Aktivitas hari sebelumnya: `step_count` â€“ durasi tidur tanggal berikutnya | 419 | 0.002 | 0.019 | Hampir tidak ada asosiasi monotonik/linear pada pasangan tanggal yang tersedia. |
+| Aktivitas hari sebelumnya: `step_count` – durasi tidur tanggal berikutnya | 419 | 0.002 | 0.019 | Hampir tidak ada asosiasi monotonik/linear pada pasangan tanggal yang tersedia. |
 
-| Aktivitas hari sebelumnya: `active_time_minutes` â€“ durasi tidur tanggal berikutnya | 419 | 0.007 | 0.019 | Hampir tidak ada asosiasi pada pendekatan lag satu hari. |
+| Aktivitas hari sebelumnya: `active_time_minutes` – durasi tidur tanggal berikutnya | 419 | 0.007 | 0.019 | Hampir tidak ada asosiasi pada pendekatan lag satu hari. |
 
 Perbandingan tanggal sama hanya eksplorasi: sesi tidur yang diatribusikan ke tanggal bangun dapat dimulai sebelum atau pada tanggal sebelumnya, sedangkan label aktivitas adalah hari sumber. Lag satu hari memberi pembanding temporal sederhana, tetapi batas hari aktivitas dan cutoff ketersediaan aktivitas belum tervalidasi; hasil ini bukan pengukuran pasti aktivitas sebelum tidur. Durasi sumber kosong dikeluarkan dari perhitungan, tidak diimputasi.
 
 ### Hubungan waktu mulai, waktu bangun, dan durasi
 
-| Pasangan | n | Pearson r | Spearman Ï� | Interpretasi |
+| Pasangan | n | Pearson r | Spearman ρ | Interpretasi |
 
 | --- | ---: | ---: | ---: | --- |
 
-| `bedtime_hour` â€“ `wake_hour` | 649 | -0.363 | -0.190 | Asosiasi negatif lemah hingga sedang pada jam angka mentah; jam mulai melewati tengah malam membuat korelasi biasa kurang sesuai untuk waktu melingkar. |
+| `bedtime_hour` – `wake_hour` | 649 | -0.363 | -0.190 | Asosiasi negatif lemah hingga sedang pada jam angka mentah; jam mulai melewati tengah malam membuat korelasi biasa kurang sesuai untuk waktu melingkar. |
 
-| `bedtime_hour` â€“ `sleep_duration_minutes` | 419 | 0.485 | 0.218 | Pearson menunjukkan asosiasi positif sedang, tetapi Spearman lebih lemah. Perbedaan ini dan sifat melingkar jam membatasi kesimpulan bahwa tidur lebih larut selalu berhubungan dengan durasi lebih panjang. |
+| `bedtime_hour` – `sleep_duration_minutes` | 419 | 0.485 | 0.218 | Pearson menunjukkan asosiasi positif sedang, tetapi Spearman lebih lemah. Perbedaan ini dan sifat melingkar jam membatasi kesimpulan bahwa tidur lebih larut selalu berhubungan dengan durasi lebih panjang. |
 
-| `wake_hour` â€“ `sleep_duration_minutes` | 419 | 0.283 | 0.286 | Asosiasi positif lemah: waktu bangun lebih larut cenderung berpasangan dengan durasi lebih panjang dalam catatan ini. |
+| `wake_hour` – `sleep_duration_minutes` | 419 | 0.283 | 0.286 | Asosiasi positif lemah: waktu bangun lebih larut cenderung berpasangan dengan durasi lebih panjang dalam catatan ini. |
 
-| `sleep_interval_minutes` â€“ `sleep_duration_minutes` | 419 | 1.000 | 1.000 | Kedua metrik identik pada pasangan yang memiliki durasi sumber; interval adalah turunan selisih waktu dan pipeline memvalidasi kesesuaiannya. Korelasi ini bersifat tautologis, bukan bukti hubungan empiris antarvariabel independen. |
+| `sleep_interval_minutes` – `sleep_duration_minutes` | 419 | 1.000 | 1.000 | Kedua metrik identik pada pasangan yang memiliki durasi sumber; interval adalah turunan selisih waktu dan pipeline memvalidasi kesesuaiannya. Korelasi ini bersifat tautologis, bukan bukti hubungan empiris antarvariabel independen. |
 
 ### Hubungan `step_count` dan `active_time_minutes`
 
-| Pasangan | n | Pearson r | Spearman Ï� | Interpretasi |
+| Pasangan | n | Pearson r | Spearman ρ | Interpretasi |
 
 | --- | ---: | ---: | ---: | --- |
 
-| `step_count` â€“ `active_time_minutes` | 740 | 0.998 | 0.999 | Hubungan positif sangat kuat: hari dengan langkah lebih banyak hampir selalu memiliki waktu aktif lebih tinggi. Keduanya berasal dari ringkasan aktivitas yang sama dan karena itu tidak dapat dianggap sebagai bukti dua pengukuran independen. |
+| `step_count` – `active_time_minutes` | 740 | 0.998 | 0.999 | Hubungan positif sangat kuat: hari dengan langkah lebih banyak hampir selalu memiliki waktu aktif lebih tinggi. Keduanya berasal dari ringkasan aktivitas yang sama dan karena itu tidak dapat dianggap sebagai bukti dua pengukuran independen. |
 
 Secara keseluruhan, aktivitas tanggal sama hanya menunjukkan asosiasi negatif lemah dengan durasi tidur, sementara aktivitas hari sebelumnya nyaris tidak berkorelasi. Hasil deskriptif satu pengguna ini dipengaruhi oleh missing, pemilihan satu sesi tidur terpanjang per tanggal, pencatatan aktivitas nol, asumsi zona waktu, dan definisi kandidat menit aktif. Korelasi tidak membuktikan hubungan sebab-akibat; tidak ada uji inferensial atau klaim populasi yang dibuat.
 
 ## 3.3 Laporan Telaah Data Statistik
 
-Telaah ini menyatukan hasil subtask 3.1 (tipe dan relasi variabel) dan 3.2 (karakteristik deskriptif) dari snapshot kandidat `data_processed/samsung_health_merged.csv`. Dataset memiliki 740 record harian dan 12 kolom, mencakup tanggal 9 November 2024â€“18 November 2026. Satu record mewakili tanggal kalender; data aktivitas tersedia pada seluruh tanggal, sesi tidur terpilih pada 649 tanggal, dan durasi tidur tersimpan pada 419 tanggal. Nilai durasi kosong dipertahankan sebagai missing, bukan nol.
+Telaah ini menyatukan hasil subtask 3.1 (tipe dan relasi variabel) dan 3.2 (karakteristik deskriptif) dari snapshot kandidat `data_processed/samsung_health_merged.csv`. Dataset memiliki 740 record harian dan 12 kolom, mencakup tanggal 9 November 2024–18 November 2026. Satu record mewakili tanggal kalender; data aktivitas tersedia pada seluruh tanggal, sesi tidur terpilih pada 649 tanggal, dan durasi tidur tersimpan pada 419 tanggal. Nilai durasi kosong dipertahankan sebagai missing, bukan nol.
 
 ### Tipe dan karakteristik variabel
 
@@ -1178,13 +1178,13 @@ Kolom mencakup tanggal kalender, timestamp mulai dan selesai lokal, metrik numer
 
 ### Statistik deskriptif dan pola aktivitas
 
-Pada 740 hari, rata-rata langkah adalah 1.784,90 (median 1.611,50; rentang 0â€“9.887), sementara `active_time_minutes` rata-rata 19,09 (median 17,29; rentang 0â€“100,46). Pada 419 durasi terisi, durasi tersimpan rata-rata 408,02 menit dan median 420 menit (rentang 190â€“690). Distribusi aktivitas memiliki ekor atas dan masing-masing 24 hari ditandai aturan 1,5Ã—IQR; tanda ini bukan alasan penghapusan otomatis.
+Pada 740 hari, rata-rata langkah adalah 1.784,90 (median 1.611,50; rentang 0–9.887), sementara `active_time_minutes` rata-rata 19,09 (median 17,29; rentang 0–100,46). Pada 419 durasi terisi, durasi tersimpan rata-rata 408,02 menit dan median 420 menit (rentang 190–690). Distribusi aktivitas memiliki ekor atas dan masing-masing 24 hari ditandai aturan 1,5×IQR; tanda ini bukan alasan penghapusan otomatis.
 
-Perbedaan menurut hari kalender terlihat dalam ringkasan 3.2: langkah dan menit aktif tertinggi pada Jumat (2.083,91 langkah; 22,33 menit) dan terendah pada Minggu (1.265,17 langkah; 13,27 menit). Nilai tengah langkah dan menit aktif pada Sabtu juga lebih rendah daripada reratanya, sehingga rerata akhir pekan perlu dibaca bersama sebaran. Perbandingan ini bersifat deskriptif, dengan jumlah hari aktivitas 105â€“106 per hari dalam minggu.
+Perbedaan menurut hari kalender terlihat dalam ringkasan 3.2: langkah dan menit aktif tertinggi pada Jumat (2.083,91 langkah; 22,33 menit) dan terendah pada Minggu (1.265,17 langkah; 13,27 menit). Nilai tengah langkah dan menit aktif pada Sabtu juga lebih rendah daripada reratanya, sehingga rerata akhir pekan perlu dibaca bersama sebaran. Perbandingan ini bersifat deskriptif, dengan jumlah hari aktivitas 105–106 per hari dalam minggu.
 
 ### Pola tidur
 
-Jam mulai tidur memiliki median 21,33 (sekitar 21:20); rata-rata aritmetik 14,51 tidak mewakili waktu melingkar, sementara ringkasan sirkular pada 3.2 adalah sekitar 22,08. Jam bangun memiliki rata-rata dan median 6,33 (sekitar 06:20), simpangan baku 1,56 jam, dan rentang 00:20â€“13:00. Durasi menurut hari berkisar dari rerata terendah pada Senin (359,68 menit; n=60) hingga tertinggi pada Sabtu (434,72 menit; n=60). Hanya 59â€“60 durasi valid per kelompok hari, lebih sedikit daripada catatan aktivitas; keterbatasan cakupan ini membatasi perbandingan.
+Jam mulai tidur memiliki median 21,33 (sekitar 21:20); rata-rata aritmetik 14,51 tidak mewakili waktu melingkar, sementara ringkasan sirkular pada 3.2 adalah sekitar 22,08. Jam bangun memiliki rata-rata dan median 6,33 (sekitar 06:20), simpangan baku 1,56 jam, dan rentang 00:20–13:00. Durasi menurut hari berkisar dari rerata terendah pada Senin (359,68 menit; n=60) hingga tertinggi pada Sabtu (434,72 menit; n=60). Hanya 59–60 durasi valid per kelompok hari, lebih sedikit daripada catatan aktivitas; keterbatasan cakupan ini membatasi perbandingan.
 
 ### Hubungan antarvariabel dan visualisasi
 
@@ -1202,7 +1202,7 @@ _Rata-rata aktivitas dan durasi tersimpan menurut kode hari (Senin=0 hingga Ming
 
 ![Korelasi deskriptif](../artifacts/modeling/correlations.png)
 
-_Matriks Pearson dari pasangan lengkap. Korelasi tidurâ€“langkah (r=âˆ’0,131) dan tidurâ€“menit aktif (r=âˆ’0,135) pada tanggal berlabel sama lemah dan negatif. Aktivitas hari sebelumnya hampir tidak berkorelasi dengan durasi tanggal berikutnya (Pearson r=0,002 untuk langkah dan 0,007 untuk menit aktif; hasil rinci pada 3.1). Sebaliknya, langkah dan menit aktif sangat berkorelasi (r=0,998), sehingga keduanya bukan indikator independen yang kuat untuk ditafsirkan terpisah._
+_Matriks Pearson dari pasangan lengkap. Korelasi tidur–langkah (r=−0,131) dan tidur–menit aktif (r=−0,135) pada tanggal berlabel sama lemah dan negatif. Aktivitas hari sebelumnya hampir tidak berkorelasi dengan durasi tanggal berikutnya (Pearson r=0,002 untuk langkah dan 0,007 untuk menit aktif; hasil rinci pada 3.1). Sebaliknya, langkah dan menit aktif sangat berkorelasi (r=0,998), sehingga keduanya bukan indikator independen yang kuat untuk ditafsirkan terpisah._
 
 Relasi pada tanggal sama bukan bukti bahwa aktivitas terjadi sebelum sesi tidur: tidur diatribusikan ke tanggal bangun, sedangkan aktivitas memakai label hari sumber. Lag satu hari pun hanya pembanding kalender dan belum memvalidasi batas hari atau waktu ketersediaan aktivitas. Korelasi interval dengan durasi bernilai sempurna karena interval adalah turunan selisih timestamp yang identik pada pasangan lengkap, bukan hubungan dua ukuran independen.
 
@@ -1222,7 +1222,7 @@ Dengan demikian, 3.1 menjelaskan struktur variabel dan kehati-hatian dalam memba
 
 ## 4.1 Melakukan Pengecekan Kelengkapan Data
 
-Pemeriksaan dilakukan secara read-only pada snapshot `data_processed/samsung_health_merged.csv` (740 baris, 12 kolom; tanggal kalender 09/11/2024â€“18/11/2026). Nilai kosong dihitung per kolom sebagai missing, tanpa imputasi dan tanpa mengubah nilai nol yang tercatat. Angka target yang diinformasikan di awal terverifikasi: tersedia pada **419 dari 740 baris** dan kosong pada **321 baris** (56,62% dan 43,38%).
+Pemeriksaan dilakukan secara read-only pada snapshot `data_processed/samsung_health_merged.csv` (740 baris, 12 kolom; tanggal kalender 09/11/2024–18/11/2026). Nilai kosong dihitung per kolom sebagai missing, tanpa imputasi dan tanpa mengubah nilai nol yang tercatat. Angka target yang diinformasikan di awal terverifikasi: tersedia pada **419 dari 740 baris** dan kosong pada **321 baris** (56,62% dan 43,38%).
 
 ### Pemeriksaan missing per kolom
 
@@ -1262,23 +1262,23 @@ Pemeriksaan dilakukan secara read-only pada snapshot `data_processed/samsung_hea
 
 | Target tidur | 419 terisi; 321 kosong dari 740 | Klaim awal terverifikasi. Missing tidak dianggap durasi nol. |
 
-| `step_count` | 740 terisi; 0 kosong | 30 hari bernilai nol; rentang 0â€“9.887 langkah, tanpa nilai negatif atau pecahan. Nol dipertahankan sebagai catatan, bukan diperlakukan sebagai missing. |
+| `step_count` | 740 terisi; 0 kosong | 30 hari bernilai nol; rentang 0–9.887 langkah, tanpa nilai negatif atau pecahan. Nol dipertahankan sebagai catatan, bukan diperlakukan sebagai missing. |
 
-| `active_time_minutes` | 740 terisi; 0 kosong | 30 hari bernilai nol; rentang 0â€“100,46 menit, tanpa nilai negatif atau nilai di atas 1.440 menit/hari. Nilai pecahan ada pada 710 baris dan wajar untuk hasil konversi durasi. |
+| `active_time_minutes` | 740 terisi; 0 kosong | 30 hari bernilai nol; rentang 0–100,46 menit, tanpa nilai negatif atau nilai di atas 1.440 menit/hari. Nilai pecahan ada pada 710 baris dan wajar untuk hasil konversi durasi. |
 
-| Tanggal | 740 terisi; 0 kosong | 740 tanggal unik; duplikasi tanggal 0. Rentang 09/11/2024â€“18/11/2026. |
+| Tanggal | 740 terisi; 0 kosong | 740 tanggal unik; duplikasi tanggal 0. Rentang 09/11/2024–18/11/2026. |
 
 | Waktu mulai/akhir tidur | Masing-masing 649 terisi dan 91 kosong | Missing mulai dan akhir berpasangan pada 91 baris. Dari 649 pasangan, akhir sesudah mulai pada seluruhnya; interval terhitung dari timestamp sama dengan `sleep_interval_minutes` pada 649 baris. |
 
-| Durasi dan interval tidur | Interval: 649 terisi; durasi: 419 terisi | Tidak ada nilai negatif/nol pada keduanya; rentang masing-masing 190â€“690 menit. Tidak ada yang di luar rentang tinjauan 180â€“720 menit. Pada 419 pasangan dengan durasi tersimpan, 3 berbeda dari interval kurang dari 1 menit (maksimum 0,286 menit); tidak ada selisih â‰¥1 menit. |
+| Durasi dan interval tidur | Interval: 649 terisi; durasi: 419 terisi | Tidak ada nilai negatif/nol pada keduanya; rentang masing-masing 190–690 menit. Tidak ada yang di luar rentang tinjauan 180–720 menit. Pada 419 pasangan dengan durasi tersimpan, 3 berbeda dari interval kurang dari 1 menit (maksimum 0,286 menit); tidak ada selisih ≥1 menit. |
 
 | Jam tidur turunan | `bedtime_hour` dan `wake_hour`: masing-masing 649 terisi | Seluruh nilai terisi berada pada rentang [0,24), dan sesuai dengan jam lokal dari timestamp masing-masing. |
 
-| Sesi tidur tambahan | 649 terisi; 91 kosong | Rentang 0â€“1; tidak ditemukan nilai negatif. Kosong sejalan dengan baris tanpa sesi tidur terpilih. |
+| Sesi tidur tambahan | 649 terisi; 91 kosong | Rentang 0–1; tidak ditemukan nilai negatif. Kosong sejalan dengan baris tanpa sesi tidur terpilih. |
 
 | Satuan/rentang aktivitas | Aktivitas tercatat harian pada 740 tanggal | `step_count` berupa hitungan bulat, sedangkan `active_time_minutes` memiliki pecahan. Rentang yang tampak masuk akal secara numerik, tetapi konversi sumber `active_time` menjadi menit dan batas hari aktivitas masih asumsi pipeline yang belum diverifikasi terhadap kontrak sumber. |
 
-Ambang 180â€“720 menit pada tabel hanya penanda tinjauan kewajaran sesi tidur, bukan batas klinis atau aturan untuk menghapus data. Konsistensi interval membuktikan bahwa kolom turunan cocok dengan selisih timestamp, tetapi tidak membuktikan durasi fisiologis tidur. Timestamp memiliki offset `+07:00`; tanggal tidur diatribusikan menurut tanggal bangun lokal, sementara label hari aktivitas masih perlu dikonfirmasi batas waktunya. Karena itu kelengkapan kolom aktivitas tidak dengan sendirinya membuktikan cakupan pengukuran penuh sepanjang hari. Dataset tidak diubah selama pemeriksaan ini.
+Ambang 180–720 menit pada tabel hanya penanda tinjauan kewajaran sesi tidur, bukan batas klinis atau aturan untuk menghapus data. Konsistensi interval membuktikan bahwa kolom turunan cocok dengan selisih timestamp, tetapi tidak membuktikan durasi fisiologis tidur. Timestamp memiliki offset `+07:00`; tanggal tidur diatribusikan menurut tanggal bangun lokal, sementara label hari aktivitas masih perlu dikonfirmasi batas waktunya. Karena itu kelengkapan kolom aktivitas tidak dengan sendirinya membuktikan cakupan pengukuran penuh sepanjang hari. Dataset tidak diubah selama pemeriksaan ini.
 
 ## 4.2 Membuat Rekomendasi Kelengkapan Data
 
@@ -1316,7 +1316,7 @@ Tidak direkomendasikan menghapus baris atau mengimputasi kolom secara otomatis p
 
 ### Kelayakan target dan fitur
 
-Target `sleep_duration_minutes` **belum layak dinyatakan siap untuk supervised regression**. Secara teknis terdapat 419 label (56,62%), rentang tercatat 190â€“690 menit, dan pada pasangan berlabel selisih terhadap interval kurang dari satu menit; namun 321 baris tidak berlabel. Lebih penting, definisi target masih merupakan durasi tersimpan untuk sesi terpilih secara retrospektif per tanggal bangun, bukan definisi prospektif â€œsesi berikutnyaâ€� dengan waktu prediksi yang ditentukan. Keberadaan dan kewajaran rentang saja tidak membuktikan kesesuaian semantik target. Regresi hanya dapat dipertimbangkan setelah target prospektif, aturan seleksi sesi, urutan waktu, serta ukuran dan variasi data pada split temporal tervalidasi.
+Target `sleep_duration_minutes` **belum layak dinyatakan siap untuk supervised regression**. Secara teknis terdapat 419 label (56,62%), rentang tercatat 190–690 menit, dan pada pasangan berlabel selisih terhadap interval kurang dari satu menit; namun 321 baris tidak berlabel. Lebih penting, definisi target masih merupakan durasi tersimpan untuk sesi terpilih secara retrospektif per tanggal bangun, bukan definisi prospektif “sesi berikutnya” dengan waktu prediksi yang ditentukan. Keberadaan dan kewajaran rentang saja tidak membuktikan kesesuaian semantik target. Regresi hanya dapat dipertimbangkan setelah target prospektif, aturan seleksi sesi, urutan waktu, serta ukuran dan variasi data pada split temporal tervalidasi.
 
 `step_count` dan `active_time_minutes` **lengkap secara kolom tetapi kelayakannya sebagai fitur prediksi masih bersyarat**. Kelengkapan 740/740 dan tidak adanya nilai negatif adalah bukti kualitas dasar, bukan bukti bahwa data aktivitas mencakup hari penuh atau tersedia sebelum waktu prediksi. Perlu verifikasi satuan sumber `active_time`, batas hari, zona/atribusi tanggal, dan cutoff ketersediaan. Aktivitas pada tanggal yang sama dengan tanggal bangun tidur berpotensi terjadi setelah sesi tidur dimulai atau selesai; karena itu fitur tanggal sama tidak boleh dipakai tanpa definisi waktu prediksi yang memastikan tidak ada kebocoran. Lag aktivitas hari sebelumnya dapat menjadi kandidat untuk diuji, tetapi tetap membutuhkan verifikasi timestamp dan semantik hari. Sampai syarat tersebut terpenuhi, kedua kolom dapat dipakai untuk EDA deskriptif sesuai batasan pada 4.1, tetapi belum dapat disahkan sebagai fitur regresi.
 
@@ -1670,7 +1670,7 @@ Target ini adalah kandidat saja: dataset saat ini menyimpan sesi terpanjang
 
 secara retrospektif menurut tanggal bangun, sehingga belum membuktikan unit
 
-observasi â€œsesi berikutnyaâ€� ataupun waktu cutoff yang dapat direproduksi.
+observasi “sesi berikutnya” ataupun waktu cutoff yang dapat direproduksi.
 
 Karena itu, fitur regresi final belum ditetapkan dan model belum boleh
 
@@ -1686,7 +1686,7 @@ satuan, dan ketersediaannya sebelum cutoff juga tervalidasi.
 
 | --- | ---: | --- |
 
-| Dataset gabungan sebelum seleksi | 740 | Satu record per tanggal kalender kontinu, 09/11/2024â€“18/11/2026; 12 kolom; tidak ada tanggal duplikat. |
+| Dataset gabungan sebelum seleksi | 740 | Satu record per tanggal kalender kontinu, 09/11/2024–18/11/2026; 12 kolom; tidak ada tanggal duplikat. |
 
 | EDA kalender/aktivitas | 740 | Pertahankan seluruh kalender, termasuk missing tidur dan nilai aktivitas nol yang tercatat; jangan tafsirkan missing tidur sebagai durasi nol. |
 
@@ -1742,7 +1742,7 @@ tersebut diselesaikan.
 
   adalah ringkasan retrospektif untuk EDA, bukan dengan sendirinya definisi
 
-  label â€œsesi tidur berikutnyaâ€�.
+  label “sesi tidur berikutnya”.
 
 - Untuk regresi, satu baris harus merepresentasikan satu target sesi tidur
 
@@ -2012,7 +2012,7 @@ Rincian hitungan pemeriksaan disimpan dalam
 
 | Tanggal dan waktu | Tanggal dibaca dengan format eksplisit `%d/%m/%Y`; 0 tanggal gagal parse. Timestamp lokal ISO 8601 dengan offset diperiksa; 0 timestamp gagal parse. |
 
-| Durasi tidur | Tidak ditemukan durasi tersimpan atau interval â‰¤0 maupun >1.440 menit. Tidak ada urutan waktu mulai/akhir terbalik. Rentang durasi tersimpan aktual 190â€“690 menit. |
+| Durasi tidur | Tidak ditemukan durasi tersimpan atau interval ≤0 maupun >1.440 menit. Tidak ada urutan waktu mulai/akhir terbalik. Rentang durasi tersimpan aktual 190–690 menit. |
 
 | Aktivitas fisik | Tidak ditemukan langkah negatif/pecahan, atau menit aktif negatif/>1.440. Nilai nol aktivitas dipertahankan; terdapat 30 hari bernilai nol. |
 
@@ -2020,7 +2020,7 @@ Rincian hitungan pemeriksaan disimpan dalam
 
 | Outlier | Tidak ada penghapusan berdasarkan IQR atau ekstrem statistik. Maksimum 9.887 langkah dan 100,46 menit aktif dipertahankan karena bukti validasi tidak menyatakan nilai tersebut keliru. |
 
-| Agregasi tidur | Selisih durasi interval terhadap `end-start` kurang dari 1 menit pada seluruh pasangan valid; 0 inkonsistensi â‰¥1 menit dan 0 pola missing mulai/interval yang tidak selaras. Tahap kandidat sebelumnya mengarantina dua baris overlap dan tidak menjumlahkan sesi sekunder. |
+| Agregasi tidur | Selisih durasi interval terhadap `end-start` kurang dari 1 menit pada seluruh pasangan valid; 0 inkonsistensi ≥1 menit dan 0 pola missing mulai/interval yang tidak selaras. Tahap kandidat sebelumnya mengarantina dua baris overlap dan tidak menjumlahkan sesi sekunder. |
 
 Hasil pembersihan aktual tetap **740 baris dan 12 kolom**, tanpa penghapusan
 
@@ -2086,7 +2086,7 @@ tidur nol dan tidak ada dasar untuk menebak label. Tidak dilakukan pemangkasan
 
 outlier statistik: nilai maksimum aktivitas 9.887 langkah dan 100,46 menit,
 
-serta durasi tidur 190â€“690 menit dipertahankan karena pemeriksaan tidak
+serta durasi tidur 190–690 menit dipertahankan karena pemeriksaan tidak
 
 membuktikan nilai tersebut salah. Satuan tidak diskalakan ulang agar tidak
 
@@ -2164,13 +2164,13 @@ Metrik dilaporkan dalam konteks satuan target, yaitu menit:
 
   satuannya menit dan galat besar mendapat bobot lebih besar.
 
-- **RÃ‚Â² (koefisien determinasi):** membandingkan galat model dengan baseline
+- **R² (koefisien determinasi):** membandingkan galat model dengan baseline
 
   prediksi rata-rata target pada data uji. Nilai lebih tinggi umumnya lebih
 
   baik; nilai negatif menunjukkan performa di bawah baseline tersebut.
 
-MAE, RMSE, dan RÃ‚Â² belum dihitung karena model belum dilatih. Tidak ada klaim
+MAE, RMSE, dan R² belum dihitung karena model belum dilatih. Tidak ada klaim
 
 performa atau keberhasilan prediksi sebelum pelatihan dan evaluasi kronologis
 
@@ -2276,7 +2276,7 @@ tren waktu memang menjadi prediktor yang disengaja dan valid secara prospektif.
 
 besaran numerik kontinu. Gunakan one-hot encoding dengan urutan kategori
 
-Seninâ€“Minggu yang tetap, atau encoding siklik bila kontinuitas hari berdekatan
+Senin–Minggu yang tetap, atau encoding siklik bila kontinuitas hari berdekatan
 
 memang sesuai tujuan. `is_weekend` dapat dipertahankan sebagai indikator
 
@@ -2288,7 +2288,7 @@ prediksi, hari harus dihitung dari tanggal yang memang diketahui pada cutoff.
 
 ### Fitur aktivitas dengan rentang berbeda
 
-`step_count` (0â€“9.887 pada snapshot) dan `active_time_minutes` (0â€“100,46)
+`step_count` (0–9.887 pada snapshot) dan `active_time_minutes` (0–100,46)
 
 memiliki skala berbeda. Pertahankan nilai asli untuk interpretasi dan EDA;
 
@@ -2430,9 +2430,9 @@ indikator akhir pekan tidak missing. Missing tidak diisi nol.
 
 `data_transformed/samsung_health_model_split.csv` menyimpan kandidat mentah
 
-dengan penanda split kronologis: 592 baris pertama (2024-11-09â€“2026-06-23)
+dengan penanda split kronologis: 592 baris pertama (2024-11-09–2026-06-23)
 
-untuk train dan 148 baris terakhir (2026-06-24â€“2026-11-18) untuk test.
+untuk train dan 148 baris terakhir (2026-06-24–2026-11-18) untuk test.
 
 Split ini hanya menetapkan batas urutan waktu. Tidak ada imputasi, encoding
 
@@ -2464,7 +2464,7 @@ Bagian ini merangkum konstruksi dataset dari kandidat gabungan harian yang dibah
 
 ### Struktur sebelum konstruksi
 
-Snapshot aktual berisi **740 baris Ã— 12 kolom**, satu baris per tanggal dari 2024-11-09 sampai 2026-11-18. Kolomnya adalah `date`, `step_count`, `active_time_minutes`, `day_of_week`, `is_weekend`, `sleep_duration_minutes`, `sleep_interval_minutes`, `sleep_start_local`, `sleep_end_local`, `bedtime_hour`, `wake_hour`, dan `secondary_sleep_session_count`. Aktivitas serta kalender lengkap; target durasi tidur memiliki 419 nilai terisi dan 321 missing, sedangkan masing-masing dari lima ringkasan sesi/interval tidur memiliki 91 missing. Nilai nol aktivitas tetap merupakan nilai tercatat.
+Snapshot aktual berisi **740 baris × 12 kolom**, satu baris per tanggal dari 2024-11-09 sampai 2026-11-18. Kolomnya adalah `date`, `step_count`, `active_time_minutes`, `day_of_week`, `is_weekend`, `sleep_duration_minutes`, `sleep_interval_minutes`, `sleep_start_local`, `sleep_end_local`, `bedtime_hour`, `wake_hour`, dan `secondary_sleep_session_count`. Aktivitas serta kalender lengkap; target durasi tidur memiliki 419 nilai terisi dan 321 missing, sedangkan masing-masing dari lima ringkasan sesi/interval tidur memiliki 91 missing. Nilai nol aktivitas tetap merupakan nilai tercatat.
 
 ### Teknik, alasan, dan parameter
 
@@ -2480,7 +2480,7 @@ Konstruksi mempertahankan kolom sumber dan missing. Teknik deterministik menamba
 
 | `step_count_log1p` | `ln(1 + step_count)` (`numpy.log1p`) | Menyediakan representasi alternatif untuk hitungan yang dapat menceng; `step_count` asli tetap ada. |
 
-| `bedtime_hour_sin`, `bedtime_hour_cos` | Jam lokal `sleep_start_local` dikonversi ke `Asia/Jakarta`; `sin/cos(2Ï€ Ã— jam/24)` | Jam 23:xx dan 00:xx berdekatan secara siklik, tidak diperlakukan sebagai ujung skala yang berjauhan. |
+| `bedtime_hour_sin`, `bedtime_hour_cos` | Jam lokal `sleep_start_local` dikonversi ke `Asia/Jakarta`; `sin/cos(2π × jam/24)` | Jam 23:xx dan 00:xx berdekatan secara siklik, tidak diperlakukan sebagai ujung skala yang berjauhan. |
 
 | `wake_hour_sin`, `wake_hour_cos` | Rumus sama untuk `sleep_end_local` | Menyediakan representasi siklik waktu bangun. |
 
@@ -2488,15 +2488,15 @@ Jam desimal dihitung dari jam + menit/60 + detik/3600. Timestamp sumber tetap di
 
 ### Perbandingan aktual sebelum dan sesudah
 
-| Keluaran | Baris Ã— kolom | Perubahan dan kondisi |
+| Keluaran | Baris × kolom | Perubahan dan kondisi |
 
 |---|---:|---|
 
-| Kandidat sumber sebelum konstruksi | 740 Ã— 12 | Satu record harian; rentang tanggal 2024-11-09â€“2026-11-18. |
+| Kandidat sumber sebelum konstruksi | 740 × 12 | Satu record harian; rentang tanggal 2024-11-09–2026-11-18. |
 
-| Dataset EDA `samsung_health_eda.csv` | 740 Ã— 22 | 12 kolom sumber dipertahankan dan 10 atribut di atas ditambahkan; tidak ada baris dihapus atau missing yang diisi. |
+| Dataset EDA `samsung_health_eda.csv` | 740 × 22 | 12 kolom sumber dipertahankan dan 10 atribut di atas ditambahkan; tidak ada baris dihapus atau missing yang diisi. |
 
-| Dataset split `samsung_health_model_split.csv` | 740 Ã— 13 | 12 kolom sumber ditambah penanda `split`; 592 baris train dan 148 test. Ini kandidat berlabel campuran, bukan matriks fitur yang telah disetujui atau data yang sudah siap dilatih. |
+| Dataset split `samsung_health_model_split.csv` | 740 × 13 | 12 kolom sumber ditambah penanda `split`; 592 baris train dan 148 test. Ini kandidat berlabel campuran, bukan matriks fitur yang telah disetujui atau data yang sudah siap dilatih. |
 
 Dataset EDA mempertahankan missing: 321 pada `sleep_duration_minutes` dan 91 pada masing-masing kolom tidur/interval yang disebutkan di atas. Atribut waktu turunan dari timestamp yang hilang juga tetap kosong. Jadi konstruksi menambah representasi, bukan observasi; tidak mengubah jumlah sampel maupun cakupan label.
 
@@ -2506,7 +2506,7 @@ Dataset EDA mempertahankan missing: 321 pada `sleep_duration_minutes` dan 91 pad
 
 ### Struktur untuk supervised regression
 
-`samsung_health_model_split.csv` menyimpan kolom kandidat sumber tanpa transformasi fitted, diurutkan kronologis, ditambah `split`. 80% pertama (592; 2024-11-09â€“2026-06-23) ditandai `train`, 20% terakhir (148; 2026-06-24â€“2026-11-18) ditandai `test`. Kolom `sleep_duration_minutes` merupakan kandidat target tersimpan, tetapi 321 baris tanpa label tidak menjadi contoh berlabel. Dataset ini belum menetapkan target prospektif atau fitur prediksi yang disahkan. Status readiness masih **BLOCKED**, sehingga jumlah sampel regresi yang disetujui saat ini **0**; split hanya artefak persiapan kronologis, bukan bukti model layak dilatih.
+`samsung_health_model_split.csv` menyimpan kolom kandidat sumber tanpa transformasi fitted, diurutkan kronologis, ditambah `split`. 80% pertama (592; 2024-11-09–2026-06-23) ditandai `train`, 20% terakhir (148; 2026-06-24–2026-11-18) ditandai `test`. Kolom `sleep_duration_minutes` merupakan kandidat target tersimpan, tetapi 321 baris tanpa label tidak menjadi contoh berlabel. Dataset ini belum menetapkan target prospektif atau fitur prediksi yang disahkan. Status readiness masih **BLOCKED**, sehingga jumlah sampel regresi yang disetujui saat ini **0**; split hanya artefak persiapan kronologis, bukan bukti model layak dilatih.
 
 ### Pencegahan data leakage
 
@@ -2546,7 +2546,7 @@ Definisi tersebut menjelaskan label observasi retrospektif pada dataset
 
 kandidat, tetapi belum cukup untuk menetapkannya sebagai label prospektif
 
-â€œsesi tidur berikutnyaâ€�. Pemilihan sesi terpanjang per tanggal bangun dan
+“sesi tidur berikutnya”. Pemilihan sesi terpanjang per tanggal bangun dan
 
 atribusi tanggal belum membuktikan bahwa setiap record adalah unit sesi target
 
@@ -2556,7 +2556,7 @@ aktivitas juga masih memiliki asumsi yang belum seluruhnya diverifikasi.
 
 ### Kelengkapan dan ketersediaan label
 
-Pada snapshot 740 record harian (9 November 2024â€“18 November 2026),
+Pada snapshot 740 record harian (9 November 2024–18 November 2026),
 
 `sleep_duration_minutes` bertipe numerik (`float64` pada tabel hasil), dengan
 
@@ -2602,7 +2602,7 @@ diperlukan adalah verifikasi definisi dan lineage label, penetapan unit sesi
 
 target serta cutoff prospektif, dan penanganan missing sesuai metode tanpa
 
-mengada-adakan nilai. Tidak dibuat kelas seperti â€œtidur baik/burukâ€�, tidak
+mengada-adakan nilai. Tidak dibuat kelas seperti “tidur baik/buruk”, tidak
 
 dilakukan pelabelan kategori tidur manual, dan tidak dibuat target sintetis.
 
@@ -2620,7 +2620,7 @@ setiap tanggal bangun lokal Asia/Jakarta. Karena itu target saat ini merupakan
 
 label observasional retrospektif pada record tanggal bangun, bukan label kelas
 
-dan belum terbukti sebagai durasi â€œsesi tidur berikutnyaâ€� yang ditetapkan
+dan belum terbukti sebagai durasi “sesi tidur berikutnya” yang ditetapkan
 
 sebelum prediksi.
 
@@ -2726,9 +2726,9 @@ generalisasi yang kuat, dan tidak mengatasi bias satu subjek maupun missing
 
 menghasilkan **335 sampel train dan 84 sampel test** (pembulatan ke bilangan
 
-bulat dengan total tetap 419). Ukuran test 84 memungkinkan MAE/RMSE/RÂ² awal,
+bulat dengan total tetap 419). Ukuran test 84 memungkinkan MAE/RMSE/R² awal,
 
-tetapi hasil RÂ² dapat tidak stabil pada rentang waktu dan variasi target yang
+tetapi hasil R² dapat tidak stabil pada rentang waktu dan variasi target yang
 
 terbatas. Pelaporan tetap deskriptif dan eksploratif.
 
@@ -2844,11 +2844,11 @@ Laporkan semua metrik pada **test kronologis yang sama**, dalam satuan menit:
 
 - **RMSE** untuk memberi penalti lebih besar pada galat besar;
 
-- **RÂ²** sebagai perbandingan terhadap baseline rata-rata target test; nilai
+- **R²** sebagai perbandingan terhadap baseline rata-rata target test; nilai
 
   negatif berarti lebih buruk dari baseline tersebut.
 
-Cantumkan jumlah sampel test dan rentang tanggal, serta interpretasikan RÂ²
+Cantumkan jumlah sampel test dan rentang tanggal, serta interpretasikan R²
 
 dengan hati-hati karena hanya satu subjek dan 84 sampel test rencana. Metrik
 
@@ -2864,7 +2864,7 @@ belum dihitung.
 
 | Model/parameter | Linear Regression dan Random Forest dengan parameter pada tabel di atas | Belum digunakan; belum ada training atau tuning |
 
-| Evaluasi | MAE, RMSE, RÂ² pada test yang sama | Belum dihitung; tidak ada klaim performa |
+| Evaluasi | MAE, RMSE, R² pada test yang sama | Belum dihitung; tidak ada klaim performa |
 
 ## 9.2 Menggunakan Tools Pemodelan
 
@@ -2874,7 +2874,7 @@ belum dihitung.
 
 Pemeriksaan ulang mengacu pada dataset kandidat lokal
 
-`data_processed/samsung_health_merged.csv` (740 tanggal, 9 November 2024â€“18
+`data_processed/samsung_health_merged.csv` (740 tanggal, 9 November 2024–18
 
 November 2026) dan catatan transformasi/audit. Ada 419 nilai kandidat
 
@@ -2926,7 +2926,7 @@ konfigurasi ini **tidak dijalankan**:
 
 | Random Forest Regressor | `n_estimators=200`, `max_depth=3`, `min_samples_leaf=5`, `random_state=42`, `n_jobs=-1` | Tidak di-fit |
 
-| Metrik | MAE, RMSE, dan RÂ² pada test kronologis yang sama | Tidak dihitung; tidak ada hasil perbandingan |
+| Metrik | MAE, RMSE, dan R² pada test kronologis yang sama | Tidak dihitung; tidak ada hasil perbandingan |
 
 Tanpa fitur dan label yang lolos gate, melakukan prediksi atau menghitung
 
@@ -2962,7 +2962,7 @@ yang sudah ada disimpan lokal di `artifacts/modeling/` dan
 
 `reports/model_evaluation.md` (keduanya dikecualikan dari Git). \*\*Tidak ada
 
-file model (`.pkl`/`.joblib`) maupun hasil prediksi/MAE/RMSE/RÂ² untuk eksperimen
+file model (`.pkl`/`.joblib`) maupun hasil prediksi/MAE/RMSE/R² untuk eksperimen
 
 ini.\*\* Project dilanjutkan melalui EDA deskriptif dan dashboard; dashboard
 
@@ -2974,7 +2974,7 @@ publik tetap menggunakan data demo sintetis.
 
 **Prediksi pada data testing tidak dapat dilaksanakan.** Hasil readiness terakhir masih `BLOCKED`: tidak ada fitur dan label yang disahkan untuk supervised training (0 sampel), definisi sesi target prospektif belum ditetapkan, dan waktu ketersediaan fitur serta beberapa batas zona waktu belum terverifikasi. Artefak `samsung_health_model_split.csv` yang membagi 592 tanggal train dan 148 tanggal test hanya split kalender persiapan; ini bukan split sampel berlabel yang sah. Menggunakannya untuk melatih atau mengevaluasi model akan memberi kesan validitas yang tidak didukung kontrak data.
 
-Akibatnya tidak ada model terbaik, model fit, atau prediksi test yang dapat dilaporkan. Nilai aktual dan prediksi, metrik MAE/RMSE/RÂ², serta residual tidak dihitung. Tidak dibuat berkas hasil prediksi. Data testing tidak digunakan untuk melatih ulang model. Status dan alasan ini sejalan dengan evaluasi di bagian 9.2 dan audit kesiapan pada [`transformation_summary.json`](../data_transformed/transformation_summary.json).
+Akibatnya tidak ada model terbaik, model fit, atau prediksi test yang dapat dilaporkan. Nilai aktual dan prediksi, metrik MAE/RMSE/R², serta residual tidak dihitung. Tidak dibuat berkas hasil prediksi. Data testing tidak digunakan untuk melatih ulang model. Status dan alasan ini sejalan dengan evaluasi di bagian 9.2 dan audit kesiapan pada [`transformation_summary.json`](../data_transformed/transformation_summary.json).
 
 ### Alternatif output: pola deskriptif
 
@@ -3032,17 +3032,17 @@ tidak merupakan train/test berlabel yang valid.
 
 | RMSE | Belum dihitung | Tidak tersedia; galat besar tidak dapat dibandingkan. |
 
-| RÂ² | Belum dihitung | Tidak tersedia; kemampuan menjelaskan variasi pada periode baru tidak diketahui. |
+| R² | Belum dihitung | Tidak tersedia; kemampuan menjelaskan variasi pada periode baru tidak diketahui. |
 
 | Linear Regression | Belum dilatih | Tidak ada dasar untuk menilai kecocokan linear, koefisien, atau performanya. |
 
 | Random Forest Regressor | Belum dilatih | Tidak ada dasar untuk menilai pola nonlinier, feature importance, atau apakah model overfit. |
 
-Dengan demikian, MAE, RMSE, dan RÂ² kedua kandidat **tidak dapat dibandingkan**,
+Dengan demikian, MAE, RMSE, dan R² kedua kandidat **tidak dapat dibandingkan**,
 
-dan tidak ada model terbaik. Konfigurasi yang dijelaskan pada bagian 9.1â€“9.2
+dan tidak ada model terbaik. Konfigurasi yang dijelaskan pada bagian 9.1–9.2
 
-adalah rancangan, bukan hasil eksperimen. RÂ² yang tidak tersedia juga tidak
+adalah rancangan, bukan hasil eksperimen. R² yang tidak tersedia juga tidak
 
 boleh ditafsirkan sebagai nol. Evaluasi performa baru bermakna setelah kedua
 
@@ -3054,11 +3054,11 @@ fitur yang sah dan preprocessing yang dipelajari hanya dari data latih.
 
 EDA tetap menjawab sebagian tujuan deskriptif. Pada 419 tanggal dengan durasi
 
-tersimpan, median durasi adalah 420 menit dan rentang yang tercatat 190â€“690
+tersimpan, median durasi adalah 420 menit dan rentang yang tercatat 190–690
 
 menit. Pada pasangan tanggal yang sama, korelasi Pearson durasi dengan langkah
 
-adalah âˆ’0,131 dan dengan menit aktif âˆ’0,135, yaitu asosiasi linear lemah.
+adalah −0,131 dan dengan menit aktif −0,135, yaitu asosiasi linear lemah.
 
 Untuk aktivitas hari sebelumnya terhadap durasi tanggal berikutnya,
 
@@ -3072,7 +3072,7 @@ Temuan ini mendeskripsikan catatan yang ada; tidak menunjukkan bahwa aktivitas
 
 fisik menyebabkan perubahan durasi tidur.
 
-Dashboard menyajikan status kesiapan, metrik model sebagai â€œBelum tersediaâ€�,
+Dashboard menyajikan status kesiapan, metrik model sebagai “Belum tersedia”,
 
 serta keterangan bahwa plot aktual-vs-prediksi, residual, dan feature
 
@@ -3112,7 +3112,7 @@ Keterbatasan utama yang menentukan kesimpulan ini adalah:
 
 1. **Definisi target dan urutan kejadian:** sesi terpanjang per tanggal bangun
 
-   dipilih retrospektif; ia belum menjadi label â€œsesi berikutnyaâ€� pada cutoff
+   dipilih retrospektif; ia belum menjadi label “sesi berikutnya” pada cutoff
 
    yang ditetapkan.
 
@@ -3166,7 +3166,7 @@ aktivitas. Setelah itu, susun sampel berlabel tanpa kebocoran, gunakan baseline
 
 naif bersama Linear Regression dan Random Forest, lakukan validasi
 
-rolling-origin di periode train, lalu laporkan MAE, RMSE, dan RÂ² pada satu test
+rolling-origin di periode train, lalu laporkan MAE, RMSE, dan R² pada satu test
 
 kronologis yang sama beserta rentang tanggal dan jumlah sampel. Jika data
 
@@ -3192,13 +3192,13 @@ Audit membaca seluruh 13 cell `notebooks/samsung_health_modeling.ipynb`, termasu
 
 - Diagnostik membedakan 419 pasangan retrospektif kandidat dari 0 sampel training yang disetujui. Aturan tanggal UTC sebelum tidur dijelaskan sebagai diagnostik, bukan bukti ketersediaan fitur pada waktu prediksi.
 
-- Kode modeling hanya membangun pipeline `DummyRegressor`, `LinearRegression`, dan `RandomForestRegressor`. `require_ready` menolak training berdasarkan blocker. Tidak ada kode split, validasi temporal, tuning, prediksi, atau perhitungan MAE, RMSE, dan RÂ² yang dijalankan; output tersimpan tidak memuat metrik evaluasi rekaan.
+- Kode modeling hanya membangun pipeline `DummyRegressor`, `LinearRegression`, dan `RandomForestRegressor`. `require_ready` menolak training berdasarkan blocker. Tidak ada kode split, validasi temporal, tuning, prediksi, atau perhitungan MAE, RMSE, dan R² yang dijalankan; output tersimpan tidak memuat metrik evaluasi rekaan.
 
 ### Belum diimplementasikan dan belum aman dijalankan
 
 Supervised regression prospektif belum diimplementasikan sebagai eksperimen: definisi sesi berikutnya dan cutoff prediksi belum ditetapkan, fitur final belum dibentuk, sampel berlabel yang disahkan belum disusun, dan split/validasi kronologis belum dijalankan. Split 80/20 dan purge di markdown adalah rancangan bersyarat. Training Linear Regression dan Random Forest belum aman atau diizinkan oleh kontrak proyek saat ini. Ini bukan kesalahan algoritme dan bukan dasar untuk mengubah `BLOCKED`.
 
-Tanpa training dan prediksi pada test temporal yang sah, MAE, RMSE, dan RÂ² belum dapat dilaporkan. Ketiadaan metrik tepat dan konsisten dengan dokumentasi.
+Tanpa training dan prediksi pada test temporal yang sah, MAE, RMSE, dan R² belum dapat dilaporkan. Ketiadaan metrik tepat dan konsisten dengan dokumentasi.
 
 ### Kesalahan dan ketidaksesuaian
 
@@ -3220,7 +3220,7 @@ Path input notebook (`data_processed/samsung_health_merged.csv`) berbeda dari ar
 
 4. **Setelah blocker selesai:** bentuk fitur yang tersedia pada cutoff, singkirkan fitur sesi target yang membocorkan label, susun sampel berlabel, audit overlap, lalu tentukan split kronologis dan purge/embargo. Fit imputasi dan scaler hanya pada fold train.
 
-5. **Evaluasi terakhir:** bandingkan baseline median, Linear Regression, dan Random Forest pada test temporal identik setelah validasi temporal di train. Laporkan MAE, RMSE, dan RÂ² hanya dari prediksi yang benar-benar dihasilkan pada split sah.
+5. **Evaluasi terakhir:** bandingkan baseline median, Linear Regression, dan Random Forest pada test temporal identik setelah validasi temporal di train. Laporkan MAE, RMSE, dan R² hanya dari prediksi yang benar-benar dihasilkan pada split sah.
 
 **Kesimpulan audit:** notebook konsisten dengan dokumentasi bahwa proyek saat ini berada pada EDA dan readiness, bukan hasil supervised regression. Notebook belum siap dilanjutkan ke training; status tetap **`BLOCKED`** sampai kontrak target prospektif, lineage/ketersediaan fitur, satuan-waktu, dan kecukupan split temporal tervalidasi dengan bukti. Audit ini tidak mengklaim metrik model.
 
@@ -3240,15 +3240,15 @@ Audit read-only ini memeriksa inventaris file aktual, membaca CSV kandidat untuk
 
 | `samsunghealth_*` pada root | Tidak ditemukan direktori ekspor pada workspace. | File CSV/JSON ekspor tidak tersedia untuk pembacaan ulang. | Dokumentasi dan artefak audit terdahulu mengidentifikasi ekspor Samsung Health lokal sebagai sumber awal, namun klaim tingkat-record tidak dapat direproduksi dari file mentah di snapshot ini. |
 
-| `data_processed/samsung_health_merged.csv` | CSV, 84.249 byte; 740 Ã— 12. | Tanggal 09/11/2024â€“18/11/2026; target terisi 419, kosong 321. | Dataset gabungan harian kandidat yang digunakan notebook dan sumber script cleaning serta transformasi. |
+| `data_processed/samsung_health_merged.csv` | CSV, 84.249 byte; 740 × 12. | Tanggal 09/11/2024–18/11/2026; target terisi 419, kosong 321. | Dataset gabungan harian kandidat yang digunakan notebook dan sumber script cleaning serta transformasi. |
 
 | `data_processed/samsung_health_merged_pretty.xlsx` | XLSX, 72.678 byte. | File tersedia; isinya tidak digunakan notebook. | Salinan presentasi/format; kesamaan nilai dengan CSV belum dibandingkan. |
 
-| `data_cleaned/samsung_health_cleaned.csv` | CSV, 85.303 byte; 740 Ã— 12. | Skema sama dengan merged CSV; target 419/321. | Salinan hasil parse dan validasi cleaning. Bukti cleaning menyebut input `data_processed/samsung_health_merged.csv`; tidak ada baris dibuang, imputasi, filter outlier, perubahan satuan, atau pengisian target. Kesamaan seluruh nilai tidak dibuktikan dalam audit ini. |
+| `data_cleaned/samsung_health_cleaned.csv` | CSV, 85.303 byte; 740 × 12. | Skema sama dengan merged CSV; target 419/321. | Salinan hasil parse dan validasi cleaning. Bukti cleaning menyebut input `data_processed/samsung_health_merged.csv`; tidak ada baris dibuang, imputasi, filter outlier, perubahan satuan, atau pengisian target. Kesamaan seluruh nilai tidak dibuktikan dalam audit ini. |
 
-| `data_transformed/samsung_health_eda.csv` | CSV, 163.669 byte; 740 Ã— 22. | 12 kolom dasar dan 10 fitur turunan; target 419/321. | Representasi EDA yang dibuat `scripts/transform_samsung_health.py` dari merged CSV. |
+| `data_transformed/samsung_health_eda.csv` | CSV, 163.669 byte; 740 × 22. | 12 kolom dasar dan 10 fitur turunan; target 419/321. | Representasi EDA yang dibuat `scripts/transform_samsung_health.py` dari merged CSV. |
 
-| `data_transformed/samsung_health_model_split.csv` | CSV, 89.601 byte; 740 Ã— 13. | 12 kolom kandidat dan flag split; target 419/321; 592 train dan 148 test kalender. | Salinan kronologis persiapan, tanpa preprocessing fitted dan bukan dataset training yang disetujui. |
+| `data_transformed/samsung_health_model_split.csv` | CSV, 89.601 byte; 740 × 13. | 12 kolom kandidat dan flag split; target 419/321; 592 train dan 148 test kalender. | Salinan kronologis persiapan, tanpa preprocessing fitted dan bukan dataset training yang disetujui. |
 
 | `data_transformed/transformation_summary.json` | JSON, 1.480 byte. | Mencatat sumber merged CSV, 740 baris, tanggal, keluaran dan status `BLOCKED`. | Metadata proses yang diperiksa; bukan bukti independen kesamaan isi file. |
 
@@ -3500,7 +3500,7 @@ Bagian ini menilai apakah snapshot Samsung Health mendukung supervised regressio
 
 ### Pemeriksaan perubahan artefak sejak audit
 
-Dataset kanonik adalah `data_processed/samsung_health_merged.csv` (740 baris, 12 kolom; 9 November 2024â€“18 November 2026). `data_transformed/transformation_summary.json` menyebut 740 baris sumber/EDA, split kalender kronologis 592/148, status `BLOCKED`, dan tanpa fitting preprocessing atau model. `src/modeling/readiness.py` tetap mengembalikan nol sampel training efektif dan menolak training karena blocker provenance. Waktu modifikasi dataset adalah 18 November 2026; keluaran transformasi/verifikasi dan dokumentasi bertanggal 28 November 2026. Artefak audit sumber terdahulu bertanggal 18 November, sedangkan laporan verifikasi notebook/dataset bertanggal 28 November.
+Dataset kanonik adalah `data_processed/samsung_health_merged.csv` (740 baris, 12 kolom; 9 November 2024–18 November 2026). `data_transformed/transformation_summary.json` menyebut 740 baris sumber/EDA, split kalender kronologis 592/148, status `BLOCKED`, dan tanpa fitting preprocessing atau model. `src/modeling/readiness.py` tetap mengembalikan nol sampel training efektif dan menolak training karena blocker provenance. Waktu modifikasi dataset adalah 18 November 2026; keluaran transformasi/verifikasi dan dokumentasi bertanggal 28 November 2026. Artefak audit sumber terdahulu bertanggal 18 November, sedangkan laporan verifikasi notebook/dataset bertanggal 28 November.
 
 Pemeriksaan status perubahan Git tidak tersedia karena Git menolak repo akibat perbedaan kepemilikan direktori (`dubious ownership`); bagian ini tidak mengklaim diff Git. Waktu file dan isi artefak menunjukkan keluaran transformasi/verifikasi lebih baru daripada CSV kanonik, tetapi tidak cukup untuk membuktikan apakah byte dataset berubah setelah audit sumber. Tidak tersedia checksum historis yang dapat dibandingkan. Ekspor Samsung Health mentah juga tidak tersedia untuk mengulang lineage. Dengan demikian, perubahan byte dataset sejak audit **tidak dapat diverifikasi secara independen**.
 
@@ -3510,7 +3510,7 @@ Pemeriksaan status perubahan Git tidak tersedia karena Git menolak repo akibat p
 - Tiga dari 419 target non-missing tidak memiliki timestamp mulai/akhir untuk mengidentifikasi sesi. Paling banyak 416 target memiliki timestamp sesi lengkap pada CSV; itu pun belum berarti sampel prospektif yang sah.
 - `step_count` dan `active_time_minutes` tersedia pada 740/740 baris, tetapi batas hari agregasi, zona waktu label, waktu finalisasi dan sinkronisasi tidak terverifikasi. Satuan menit aktif masih empiris.
 - Skenario konseptual adalah memperkirakan durasi sesi tidur berikutnya sebelum sesi dimulai. Waktu prediksi operasional dan definisi target yang dapat ditetapkan sebelum hasil diketahui belum ada. CSV memilih sesi terpanjang per tanggal bangun secara retrospektif.
-- Audit tanggal menemukan 419 kandidat pasangan aktivitas bagi target berlabel, tetapi **0 pasangan lolos verifikasi temporal dan ketersediaan fitur final**. Semua 419 belum terverifikasiâ€”bukan terbukti valid atau terbukti gagal. Nol pelanggaran aritmetika cutoff pada timestamp asumsi tidak membuktikan agregat tersedia saat cutoff.
+- Audit tanggal menemukan 419 kandidat pasangan aktivitas bagi target berlabel, tetapi **0 pasangan lolos verifikasi temporal dan ketersediaan fitur final**. Semua 419 belum terverifikasi—bukan terbukti valid atau terbukti gagal. Nol pelanggaran aritmetika cutoff pada timestamp asumsi tidak membuktikan agregat tersedia saat cutoff.
 - Audit fitur menemukan 0 `ELIGIBLE`, 3 `CONDITIONAL` (tanggal/kalender), 6 `INELIGIBLE` (informasi sesi target/retrospektif), dan 2 `UNKNOWN` (fitur aktivitas). Belum ada fitur final yang disetujui.
 - Split ekspor 592/148 membagi kalender lengkap, bukan sampel target valid. Hitungan itu tidak membuktikan ukuran train/test cukup. Readiness menyetujui **0** sampel training. Kecukupan evaluasi performa baru bisa dinilai setelah sampel prospektif valid direkonstruksi.
 
@@ -3768,7 +3768,7 @@ Bagian ini mendokumentasikan audit cakupan waktu, pola missingness, investigasi 
 
 | --- | --- | --- |
 
-| Tanggal pertama â€“ terakhir | `2024-11-09` s.d. `2026-11-18` | Rentang pengamatan penuh |
+| Tanggal pertama – terakhir | `2024-11-09` s.d. `2026-11-18` | Rentang pengamatan penuh |
 
 | Jumlah hari kalender | 740 hari | Kontinu tanpa celah kalender |
 
@@ -3778,17 +3778,17 @@ Bagian ini mendokumentasikan audit cakupan waktu, pola missingness, investigasi 
 
 | Record dengan target `sleep_duration_minutes` kosong | 321 tanggal (43,38%) | Ada baris tanggal, tetapi nilai target kosong |
 
-| Periode aktif `sleep_duration_minutes` | `2025-09-25` s.d. `2026-11-18` (n=419) | 2 blok kontinu: `2025-09-25`â€“`2026-10-27` (398 hari) dan `2026-10-29`â€“`2026-11-18` (21 hari) |
+| Periode aktif `sleep_duration_minutes` | `2025-09-25` s.d. `2026-11-18` (n=419) | 2 blok kontinu: `2025-09-25`–`2026-10-27` (398 hari) dan `2026-10-29`–`2026-11-18` (21 hari) |
 
-| Periode aktif `sleep_start_local` & `sleep_end_local` | `2025-02-02` s.d. `2026-11-18` (n=649) | 6 blok kontinu; blok terpanjang `2025-03-18`â€“`2026-10-27` (589 hari) |
+| Periode aktif `sleep_start_local` & `sleep_end_local` | `2025-02-02` s.d. `2026-11-18` (n=649) | 6 blok kontinu; blok terpanjang `2025-03-18`–`2026-10-27` (589 hari) |
 
 | Periode aktif aktivitas (non-null) | `2024-11-09` s.d. `2026-11-18` (n=740) | `step_count` dan `active_time_minutes` 100% terisi |
 
 | Periode aktif aktivitas (non-zero) | `2024-12-06` s.d. `2026-11-18` (n=710) | 4 blok kontinu; 30 tanggal bernilai nol keduanya |
 
-| Periode pencatatan lengkap (5 variabel fokus) | 419 hari (56,62%) | `2025-09-25`â€“`2026-10-27` (398 hari) & `2026-10-29`â€“`2026-11-18` (21 hari) |
+| Periode pencatatan lengkap (5 variabel fokus) | 419 hari (56,62%) | `2025-09-25`–`2026-10-27` (398 hari) & `2026-10-29`–`2026-11-18` (21 hari) |
 
-| Periode pencatatan tidak lengkap | 321 hari (43,38%) | `2024-11-09`â€“`2025-09-24` (320 hari) & `2026-10-28` (1 hari) |
+| Periode pencatatan tidak lengkap | 321 hari (43,38%) | `2024-11-09`–`2025-09-24` (320 hari) & `2026-10-28` (1 hari) |
 
 **Perbedaan penting:** seluruh 740 hari kalender memiliki baris record (`no_record_dates = 0`). Kekosongan data yang muncul bukan karena tanggal tidak tercatat di tabel, melainkan karena nilai variabel tidur kosong pada baris tanggal yang sudah ada (321 tanggal untuk `sleep_duration_minutes`, 91 tanggal untuk `sleep_start_local` dan `sleep_end_local`).
 
@@ -3802,9 +3802,9 @@ Bagian ini mendokumentasikan audit cakupan waktu, pola missingness, investigasi 
 
 | --- | ---: | ---: | ---: | ---: | --- |
 
-| `sleep_duration_minutes` | 419 | 321 | 56,62% | 43,38% | `2024-11-09`â€“`2025-09-24` (320 hari); `2026-10-28` (1 hari) |
+| `sleep_duration_minutes` | 419 | 321 | 56,62% | 43,38% | `2024-11-09`–`2025-09-24` (320 hari); `2026-10-28` (1 hari) |
 
-| `sleep_start_local` | 649 | 91 | 87,70% | 12,30% | `2024-11-09`â€“`2025-02-01` (85 hari); `2025-02-03` (1); `2025-02-25` (1); `2025-03-08`â€“`09` (2); `2025-03-17` (1); `2026-10-28` (1) |
+| `sleep_start_local` | 649 | 91 | 87,70% | 12,30% | `2024-11-09`–`2025-02-01` (85 hari); `2025-02-03` (1); `2025-02-25` (1); `2025-03-08`–`09` (2); `2025-03-17` (1); `2026-10-28` (1) |
 
 | `sleep_end_local` | 649 | 91 | 87,70% | 12,30% | Identik dengan `sleep_start_local` |
 
@@ -3818,24 +3818,24 @@ Bagian ini mendokumentasikan audit cakupan waktu, pola missingness, investigasi 
 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 
-| 2024 (`Novâ€“Des`) | 53 | 0 (0,00%) | 0 (0,00%) | 0 (0,00%) | 53 (100,00%) | 27 |
+| 2024 (`Nov–Des`) | 53 | 0 (0,00%) | 0 (0,00%) | 0 (0,00%) | 53 (100,00%) | 27 |
 
-| 2025 (`Janâ€“Des`) | 365 | 98 (26,85%) | 98 (26,85%) | 328 (89,86%) | 365 (100,00%) | 2 |
+| 2025 (`Jan–Des`) | 365 | 98 (26,85%) | 98 (26,85%) | 328 (89,86%) | 365 (100,00%) | 2 |
 
-| 2026 (`Janâ€“Nov`) | 322 | 321 (99,69%) | 321 (99,69%) | 321 (99,69%) | 322 (100,00%) | 1 |
+| 2026 (`Jan–Nov`) | 322 | 321 (99,69%) | 321 (99,69%) | 321 (99,69%) | 322 (100,00%) | 1 |
 
 #### c. Pola Berdasarkan Bulan, Hari dalam Minggu, dan Hubungan Antarvariabel
 
-- **Perubahan kelengkapan bulanan:** terjadi dalam tiga fase tegas (_step-change_). Fase 1 (`2024-11` s.d. `2025-01`): 0% kelengkapan tidur. Fase 2 (`2025-02` s.d. `2025-09`): timestamp `sleep_start_local` dan `sleep_end_local` meningkat ke 89,29%â€“100%, namun `sleep_duration_minutes` tetap 0% hingga `2025-09-24` (mulai terisi 6 hari di akhir September 2025). Fase 3 (`2025-10` s.d. `2026-11`): seluruh 5 variabel mencapai kelengkapan 100% setiap bulan, kecuali `2026-10` sebesar 96,77% akibat 1 hari missing (`2026-10-28`).
+- **Perubahan kelengkapan bulanan:** terjadi dalam tiga fase tegas (_step-change_). Fase 1 (`2024-11` s.d. `2025-01`): 0% kelengkapan tidur. Fase 2 (`2025-02` s.d. `2025-09`): timestamp `sleep_start_local` dan `sleep_end_local` meningkat ke 89,29%–100%, namun `sleep_duration_minutes` tetap 0% hingga `2025-09-24` (mulai terisi 6 hari di akhir September 2025). Fase 3 (`2025-10` s.d. `2026-11`): seluruh 5 variabel mencapai kelengkapan 100% setiap bulan, kecuali `2026-10` sebesar 96,77% akibat 1 hari missing (`2026-10-28`).
 
-- **Per hari dalam minggu (Seninâ€“Minggu):** tingkat kelengkapan sangat seragam antarhariâ€”`sleep_duration_minutes` berada di rentang 55,66%â€“57,14% dan `sleep_start/end_local` di rentang 86,79%â€“88,57%. Tidak ditemukan konsentrasi missingness pada hari tertentu dalam seminggu.
+- **Per hari dalam minggu (Senin–Minggu):** tingkat kelengkapan sangat seragam antarhari—`sleep_duration_minutes` berada di rentang 55,66%–57,14% dan `sleep_start/end_local` di rentang 86,79%–88,57%. Tidak ditemukan konsentrasi missingness pada hari tertentu dalam seminggu.
 
 - **Hubungan missingness antarvariabel:** hanya terdapat 3 pola kombinasi eksak pada variabel tidur:
   1. Ketiganya terisi (`duration` + `start` + `end`): **419 hari**.
 
-  2. Hanya `sleep_duration_minutes` kosong, sementara `sleep_start_local` & `sleep_end_local` terisi: **230 hari** (`2025-02-02`â€“`2025-09-24`).
+  2. Hanya `sleep_duration_minutes` kosong, sementara `sleep_start_local` & `sleep_end_local` terisi: **230 hari** (`2025-02-02`–`2025-09-24`).
 
-  3. Ketiganya kosong bersamaan: **91 hari** (85 hari beruntun di awal hingga `2025-02-01`, 5 hari tersebar di Febâ€“Mar 2025, dan 1 hari `2026-10-28`).
+  3. Ketiganya kosong bersamaan: **91 hari** (85 hari beruntun di awal hingga `2025-02-01`, 5 hari tersebar di Feb–Mar 2025, dan 1 hari `2026-10-28`).
 
 - **Keterbatasan klasifikasi mekanisme missingness:** mekanisme MCAR, MAR, atau MNAR **tidak diklaim** karena tidak ada bukti log perangkat/ekspor maupun pengujian formal yang memadai. Secara deskriptif, missingness jelas terstruktur menurut periode kalender (berkelompok/blok).
 
@@ -3861,7 +3861,7 @@ Terdapat tepat **30 tanggal** ketika `step_count == 0` dan `active_time_minutes 
 - **Hubungan dengan missingness tidur:** 29 dari 30 tanggal nol aktivitas memiliki `sleep_duration_minutes` missing (27 hari blok awal 2024 juga missing `sleep_start/end_local`). Pada `2025-03-06` dan `2025-07-06`, timestamp tidur tetap tercatat meski durasi tidur missing. Hanya `2026-01-01` yang memiliki seluruh variabel tidur lengkap.
 
 - **Pola 7 hari sebelum dan sesudah:**
-  - Setelah blok 27 hari (`2024-11-09`â€“`2024-12-05`), median `step_count` 7 hari sesudahnya langsung mencapai 2.197 langkah, menandakan dimulainya pencatatan aktivitas non-nol pada `2024-12-06`.
+  - Setelah blok 27 hari (`2024-11-09`–`2024-12-05`), median `step_count` 7 hari sesudahnya langsung mencapai 2.197 langkah, menandakan dimulainya pencatatan aktivitas non-nol pada `2024-12-06`.
 
   - Sekitar `2025-03-06`: median 7 hari sebelum 680 langkah, sesudah 1.058 langkah.
 
@@ -3869,13 +3869,13 @@ Terdapat tepat **30 tanggal** ketika `step_count == 0` dan `active_time_minutes 
 
   - Sekitar `2026-01-01`: median 7 hari sebelum 1.972 langkah, sesudah 1.150 langkah; pencatatan tidur tetap 7/7 sebelum dan sesudah.
 
-- **Interpretasi & batas:** tidak disimpulkan bahwa pengguna tidak melakukan aktivitas fisik. Blok 27 hari di awal dataset konsisten dengan periode sebelum pelacakan aktivitas aktif atau pengisian nilai default 0 pada pipeline, sedangkan 3 kejadian tunggal dapat mencerminkan perangkat tidak dipakai, gangguan sinkronisasi, atau aktivitas sangat rendahâ€”memerlukan verifikasi log sumber.
+- **Interpretasi & batas:** tidak disimpulkan bahwa pengguna tidak melakukan aktivitas fisik. Blok 27 hari di awal dataset konsisten dengan periode sebelum pelacakan aktivitas aktif atau pengisian nilai default 0 pada pipeline, sedangkan 3 kejadian tunggal dapat mencerminkan perangkat tidak dipakai, gangguan sinkronisasi, atau aktivitas sangat rendah—memerlukan verifikasi log sumber.
 
 ![Timeline periode nol aktivitas](assets/visualizations/temporal-periode-nol-aktivitas.png)
 
 ### 4. Evaluasi Representativitas Data
 
-- **Cakupan tidak merata antarperiode:** 419 observasi `sleep_duration_minutes` hanya mencakup 56,62% rentang kalender dan seluruhnya terkonsentrasi pada `2025-09-25`â€“`2026-11-18`. Periode `2024Q4`, `2025Q1`, `2025Q2` (0 observasi) dan `2025Q3` (hanya 6 observasi) tidak terwakili.
+- **Cakupan tidak merata antarperiode:** 419 observasi `sleep_duration_minutes` hanya mencakup 56,62% rentang kalender dan seluruhnya terkonsentrasi pada `2025-09-25`–`2026-11-18`. Periode `2024Q4`, `2025Q1`, `2025Q2` (0 observasi) dan `2025Q3` (hanya 6 observasi) tidak terwakili.
 
 - **Perubahan statistik deskriptif durasi tidur antarperiode:**
   - Keseluruhan (n=419): mean 408,02 menit, median 420,0, SD 100,54, IQR 140,0.
@@ -3892,7 +3892,7 @@ Terdapat tepat **30 tanggal** ketika `step_count == 0` dan `active_time_minutes 
 
 - **Potensi bias complete-case:** pada 419 tanggal dengan durasi tidur teramati, aktivitas tercatat lebih tinggi dibandingkan 321 tanggal dengan durasi tidur missing (`step_count` median 1.683 vs 1.497; mean 1.865,06 vs 1.680,26; hanya 1 hari nol aktivitas vs 29 hari nol aktivitas pada periode missing).
 
-- **Dampak missingness berkelompok:** analisis yang hanya memakai complete-case (n=419) berisiko bias seleksi temporal dan tidak dapat digeneralisasi ke seluruh rentang 2024â€“2026. Untuk analisis deret waktu, blok missing 320 hari di awal memutus kesinambungan historis.
+- **Dampak missingness berkelompok:** analisis yang hanya memakai complete-case (n=419) berisiko bias seleksi temporal dan tidak dapat digeneralisasi ke seluruh rentang 2024–2026. Untuk analisis deret waktu, blok missing 320 hari di awal memutus kesinambungan historis.
 
 ### 5. Rekomendasi Periode Analisis Deskriptif
 
@@ -3900,9 +3900,9 @@ Terdapat tepat **30 tanggal** ketika `step_count == 0` dan `active_time_minutes 
 
 - **Kriteria pemilihan:** kelengkapan >=99% pada seluruh 5 variabel fokus, kontinuitas temporal tinggi (hanya 1 celah 1 hari pada `2026-10-28`), dan terbebas dari blok awal 27 hari nol aktivitas serta blok 320 hari missing target.
 
-- **Jumlah observasi & variabel tersedia (`2025-10-01`â€“`2026-11-18`):** 414 tanggal kalender, dengan **413 observasi lengkap** (99,76%) untuk `sleep_duration_minutes`, `sleep_start_local`, `sleep_end_local`, `step_count`, dan `active_time_minutes` (hanya 1 tanggal nol aktivitas: `2026-01-01`).
+- **Jumlah observasi & variabel tersedia (`2025-10-01`–`2026-11-18`):** 414 tanggal kalender, dengan **413 observasi lengkap** (99,76%) untuk `sleep_duration_minutes`, `sleep_start_local`, `sleep_end_local`, `step_count`, dan `active_time_minutes` (hanya 1 tanggal nol aktivitas: `2026-01-01`).
 
-- **Batasan penggunaan:** periode `2024-11-09`â€“`2025-09-30` **tidak dihapus** dari dataset. Periode rekomendasi hanya berlaku untuk analisis deskriptif pada jendela pengamatan tersebut bagi satu individu, dan **tidak** diklaim mewakili populasi umum maupun kondisi tahun 2024â€“awal 2025.
+- **Batasan penggunaan:** periode `2024-11-09`–`2025-09-30` **tidak dihapus** dari dataset. Periode rekomendasi hanya berlaku untuk analisis deskriptif pada jendela pengamatan tersebut bagi satu individu, dan **tidak** diklaim mewakili populasi umum maupun kondisi tahun 2024–awal 2025.
 
 ### 6. Artefak yang Dihasilkan
 
@@ -3927,61 +3927,61 @@ Terdapat tepat **30 tanggal** ketika `step_count == 0` dan `active_time_minutes 
 
 ### 1. Dasar Keputusan dan Ringkasan Fakta Audit
 
-Penetapan ruang lingkup akhir ini didasarkan pada seluruh audit read-only yang telah dilakukan terhadap dataset kanonik \data_processed/samsung_health_merged.csv\ dan artefak pipeline terkait.
+Penetapan ruang lingkup akhir ini didasarkan pada seluruh audit read-only yang telah dilakukan terhadap dataset kanonik `data_processed/samsung_health_merged.csv` dan artefak pipeline terkait.
 
 **Fakta terverifikasi:**
 
-- **Cakupan dataset kanonik:** 740 baris kalender unik (Â‚4-11-09\ s.d. Â‚6-11-18\) Ã— 12 kolom, 0 duplikasi tanggal, tanpa imputasi.
-- **Kelengkapan variabel tidur:** \sleep_duration_minutes\ terisi pada **419/740** tanggal (56,62%) dan missing pada **321/740** tanggal (43,38%). Timestamp tidur (\sleep_start_local\, \sleep_end_local\) dan \sleep_interval_minutes\ terisi pada **649/740** tanggal (87,70%) dan missing pada **91/740** tanggal (12,30%). Seluruh 419 nilai durasi terisi konsisten dengan \sleep_interval_minutes\ dalam toleransi <1 menit (selisih absolut maksimum 0,2852 menit).
-- **Kelengkapan variabel aktivitas:** \step_count\ dan \ctive_time_minutes\ terisi pada **740/740** tanggal (100%), namun terdapat **30 tanggal nol aktivitas** (\step_count == 0\ dan \ctive_time_minutes == 0\), termasuk blok awal 27 hari berturut-turut (Â‚4-11-09\ s.d. Â‚4-12-05\).
-- **Missingness berkelompok:** 320 dari 321 tanggal missing \sleep_duration_minutes\ membentuk blok kontinu di awal rentang (Â‚4-11-09\ s.d. Â‚5-09-24\). Setelah Â‚5-09-25\, kelengkapan mencapai >99% dengan hanya 1 celah 1 hari (Â‚6-10-28\).
-- **Status kelayakan temporal dan provenance:** Ekspor mentah \samsunghealth\_\*\ tidak tersedia di workspace. Pemilihan sesi tidur terpanjang per tanggal bangun bersifat **retrospektif**. Batas periode agregasi harian (\day_time\), zona waktu sumber, satuan resmi \ctive_time_minutes\, dan waktu finalisasi/sinkronisasi aktivitas berstatus **UNKNOWN / NOT VERIFIABLE**. Akibatnya, terdapat **0 pasangan prospektif terverifikasi**, **0 fitur final \ELIGIBLE\*\*, dan status supervised regression adalah **\BLOCKED\*\* (0 sampel training disetujui).
+- **Cakupan dataset kanonik:** 740 baris kalender unik (`2024-11-09` s.d. `2026-11-18`) × 12 kolom, 0 duplikasi tanggal, tanpa imputasi.
+- **Kelengkapan variabel tidur:** `sleep_duration_minutes` terisi pada **419/740** tanggal (56,62%) dan missing pada **321/740** tanggal (43,38%). Timestamp tidur (`sleep_start_local`, `sleep_end_local`) dan `sleep_interval_minutes` terisi pada **649/740** tanggal (87,70%) dan missing pada **91/740** tanggal (12,30%). Seluruh 419 nilai durasi terisi konsisten dengan `sleep_interval_minutes` dalam toleransi <1 menit (selisih absolut maksimum 0,2852 menit).
+- **Kelengkapan variabel aktivitas:** `step_count` dan `active_time_minutes` terisi pada **740/740** tanggal (100%), namun terdapat **30 tanggal nol aktivitas** (`step_count == 0` dan `active_time_minutes == 0`), termasuk blok awal 27 hari berturut-turut (`2024-11-09` s.d. `2024-12-05`).
+- **Missingness berkelompok:** 320 dari 321 tanggal missing `sleep_duration_minutes` membentuk blok kontinu di awal rentang (`2024-11-09` s.d. `2025-09-24`). Setelah `2025-09-25`, kelengkapan mencapai >99% dengan hanya 1 celah 1 hari (`2026-10-28`).
+- **Status kelayakan temporal dan provenance:** Ekspor mentah `samsunghealth_*` tidak tersedia di workspace. Pemilihan sesi tidur terpanjang per tanggal bangun bersifat **retrospektif**. Batas periode agregasi harian (`day_time`), zona waktu sumber, satuan resmi `active_time_minutes`, dan waktu finalisasi/sinkronisasi aktivitas berstatus **UNKNOWN / NOT VERIFIABLE**. Akibatnya, terdapat **0 pasangan prospektif terverifikasi**, **0 fitur final `ELIGIBLE`**, dan status supervised regression adalah **`BLOCKED`** (0 sampel training disetujui).
 
 ### 2. Evaluasi dan Perbandingan Tiga Pendekatan Ruang Lingkup
 
 | Aspek                        | A. Descriptive Data Science                                                                                           | B. Exploratory Relationship Analysis                                                                                   | C. Supervised Regression                                                                                            |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **Pertanyaan inti**          | Distribusi durasi tidur, pola waktu mulai/bangun, pola aktivitas harian, dan perubahan antarperiode.                  | Asosiasi statistik aktivitas harian dan durasi tidur tercatat (Pearson vs Spearman) serta konsistensinya antarperiode. | Prediksi durasi sesi tidur berikutnya menggunakan informasi yang tersedia sebelum sesi dimulai.                     |
-| **Dukungan data saat ini**   | **Didukung penuh** pada tingkat record kalender tercatat.                                                             | **Didukung secara terbatas** sebagai asosiasi non-kausal pada label tanggal yang sama.                                 | **Tidak didukung (\BLOCKED\)**.                                                                                     |
-| **Syarat temporal / cutoff** | Tidak memerlukan cutoff prediksi prospektif; cukup transparansi definisi kolom.                                       | Tidak mengklaim urutan sebab-akibat; wajib menegaskan join tanggal sama â‰  aktivitas sebelum tidur.                   | Wajib cutoff operasional pra-sesi, fitur bebas leakage, dan waktu finalisasi terverifikasi (semua belum terpenuhi). |
-| **Jumlah observasi valid**   | 740 hari kalender (penuh); 413 hari lengkap pada periode kandidat Â‚5-10-01\â€“Â‚6-11-18\.                            | 419 pasangan lengkap (penuh); 413 pasangan lengkap (periode kandidat).                                                 | **0 sampel prospektif valid** (0 sampel training disetujui).                                                        |
+| **Dukungan data saat ini**   | **Didukung penuh** pada tingkat record kalender tercatat.                                                             | **Didukung secara terbatas** sebagai asosiasi non-kausal pada label tanggal yang sama.                                 | **Tidak didukung (`BLOCKED`)**.                                                                                     |
+| **Syarat temporal / cutoff** | Tidak memerlukan cutoff prediksi prospektif; cukup transparansi definisi kolom.                                       | Tidak mengklaim urutan sebab-akibat; wajib menegaskan join tanggal sama ≠ aktivitas sebelum tidur.                   | Wajib cutoff operasional pra-sesi, fitur bebas leakage, dan waktu finalisasi terverifikasi (semua belum terpenuhi). |
+| **Jumlah observasi valid**   | 740 hari kalender (penuh); 413 hari lengkap pada periode kandidat `2025-10-01`–`2026-11-18`.                            | 419 pasangan lengkap (penuh); 413 pasangan lengkap (periode kandidat).                                                 | **0 sampel prospektif valid** (0 sampel training disetujui).                                                        |
 | **Risiko metodologis**       | Bias representativitas jika mengabaikan blok missing awal; kesalahan interpretasi rata-rata linear pada jam sirkular. | Salah tafsir korelasi sebagai kausalitas atau mendahului tidur; sensitivitas terhadap outlier dan distribusi miring.   | Kebocoran data (data leakage) parah, target retrospektif, dan validitas prediksi tidak dapat dibuktikan.            |
 | **Keputusan**                | **DIREKOMENDASIKAN (Utama)**                                                                                          | **DIREKOMENDASIKAN (Pendukung, Non-Kausal)**                                                                           | **DITOLAK / TERBLOKIR**                                                                                             |
 
-**Penegasan metodologis untuk Pendekatan B:** Kesamaan label \date\ pada \samsung_health_merged.csv\ semata-mata merupakan penggabungan berbasis tanggal kalender, **bukan bukti bahwa aktivitas fisik terjadi sebelum sesi tidur dimulai**, dan **tidak membuktikan hubungan kausal**.
+**Penegasan metodologis untuk Pendekatan B:** Kesamaan label `date` pada `samsung_health_merged.csv` semata-mata merupakan penggabungan berbasis tanggal kalender, **bukan bukti bahwa aktivitas fisik terjadi sebelum sesi tidur dimulai**, dan **tidak membuktikan hubungan kausal**.
 
 ### 3. Evaluasi Periode Analisis: Kandidat vs Seluruh Periode
 
-Perbandingan langsung pada \data_processed/samsung_health_merged.csv\ (tanpa imputasi dan tanpa menghapus baris):
+Perbandingan langsung pada `data_processed/samsung_health_merged.csv` (tanpa imputasi dan tanpa menghapus baris):
 
-| Metrik                                                            |      Seluruh Periode (Â‚4-11-09\ â€“ Â‚6-11-18\) |     Periode Kandidat (Â‚5-10-01\ â€“ Â‚6-11-18\) |
+| Metrik                                                            |      Seluruh Periode (`2024-11-09` – `2026-11-18`) |     Periode Kandidat (`2025-10-01` – `2026-11-18`) |
 | ----------------------------------------------------------------- | -----------------------------------------------: | -----------------------------------------------: |
 | Jumlah hari kalender                                              |                                              740 |                                              414 |
 | Observasi lengkap (6 variabel fokus)                              |                                     419 (56,62%) |                                     413 (99,76%) |
-| Missing \sleep_duration_minutes\                                  |                                     321 (43,38%) |                            1 (0,24%, Â‚6-10-28\) |
-| Missing \sleep_start/end_local\ & interval                        |                                      91 (12,30%) |                            1 (0,24%, Â‚6-10-28\) |
-| Hari nol aktivitas (\step=0\ & \ctive=0\)                         |                  30 (termasuk blok 27 hari awal) |                                   1 (Â‚6-01-01\) |
-| \sleep_duration_minutes\ mean Â± SD (menit)                       |                         408,02 Â± 100,54 (n=419) |                         407,14 Â± 100,23 (n=413) |
-| \sleep_duration_minutes\ median / IQR (menit)                     |              420,00 / 140,00 (rentang 190â€“690) |              420,00 / 140,00 (rentang 190â€“690) |
-| \step_count\ mean Â± SD / median (langkah)                        |          1.784,90 Â± 1.431,01 / 1.611,50 (n=740) |          1.874,49 Â± 1.434,28 / 1.694,00 (n=414) |
-| \ctive_time_minutes\ mean Â± SD / median (menit)                  |                   19,09 Â± 14,94 / 17,29 (n=740) |                   20,03 Â± 14,90 / 18,22 (n=414) |
-| Konsistensi timestamp (interval â‰¤ 0 / maks beda durasi)         |                         0 / 0,2852 menit (n=419) |                         0 / 0,2852 menit (n=413) |
-| Korelasi \step_count\ vs durasi (Pearson r / Spearman Ï�)         | r = -0,1309 (p=0,0073) / Ï� = -0,1747 (p=0,0003) | r = -0,1353 (p=0,0059) / Ï� = -0,1806 (p=0,0002) |
-| Korelasi \ctive_time_minutes\ vs durasi (Pearson r / Spearman Ï�) | r = -0,1354 (p=0,0055) / Ï� = -0,1738 (p=0,0004) | r = -0,1399 (p=0,0044) / Ï� = -0,1793 (p=0,0002) |
+| Missing `sleep_duration_minutes`                                  |                                     321 (43,38%) |                            1 (0,24%, `2026-10-28`) |
+| Missing `sleep_start/end_local` & interval                        |                                      91 (12,30%) |                            1 (0,24%, `2026-10-28`) |
+| Hari nol aktivitas (`step=0` & `active=0`)                         |                  30 (termasuk blok 27 hari awal) |                                   1 (`2026-01-01`) |
+| `sleep_duration_minutes` mean ± SD (menit)                       |                         408,02 ± 100,54 (n=419) |                         407,14 ± 100,23 (n=413) |
+| `sleep_duration_minutes` median / IQR (menit)                     |              420,00 / 140,00 (rentang 190–690) |              420,00 / 140,00 (rentang 190–690) |
+| `step_count` mean ± SD / median (langkah)                        |          1.784,90 ± 1.431,01 / 1.611,50 (n=740) |          1.874,49 ± 1.434,28 / 1.694,00 (n=414) |
+| `active_time_minutes` mean ± SD / median (menit)                  |                   19,09 ± 14,94 / 17,29 (n=740) |                   20,03 ± 14,90 / 18,22 (n=414) |
+| Konsistensi timestamp (interval ≤ 0 / maks beda durasi)         |                         0 / 0,2852 menit (n=419) |                         0 / 0,2852 menit (n=413) |
+| Korelasi `step_count` vs durasi (Pearson r / Spearman ρ)         | r = -0,1309 (p=0,0073) / ρ = -0,1747 (p=0,0003) | r = -0,1353 (p=0,0059) / ρ = -0,1806 (p=0,0002) |
+| Korelasi `active_time_minutes` vs durasi (Pearson r / Spearman ρ) | r = -0,1354 (p=0,0055) / ρ = -0,1738 (p=0,0004) | r = -0,1399 (p=0,0044) / ρ = -0,1793 (p=0,0002) |
 
 **Rekomendasi periode:**
 
-- **Periode utama analisis:** Â‚5-10-01\ s.d. Â‚6-11-18\ (414 hari kalender; 413 observasi lengkap = 99,76%).
-- **Alasan pemilihan:** Memenuhi kelengkapan â‰¥99% pada seluruh variabel tidur dan aktivitas, memiliki kontinuitas temporal tinggi (hanya 1 celah 1 hari), terbebas dari blok 320 hari missing durasi tidur serta blok 27 hari nol aktivitas di awal rekaman, dan menggunakan batas bulan penuh yang bersih untuk perbandingan antarperiode (kuartalan/bulanan).
-- **Dampak pengecualian tanggal tidak lengkap:** Pengecualian 1 tanggal tidak lengkap (Â‚6-10-28\) pada periode kandidat berdampak sangat kecil (0,24%). Enam observasi lengkap pada Â‚5-09-25\â€“Â‚5-09-30\ tidak masuk batas bulan penuh, namun perbandingan dengan n=419 menunjukkan distribusi target dan arah/besaran korelasi tetap sangat konsisten.
+- **Periode utama analisis:** `2025-10-01` s.d. `2026-11-18` (414 hari kalender; 413 observasi lengkap = 99,76%).
+- **Alasan pemilihan:** Memenuhi kelengkapan ≥99% pada seluruh variabel tidur dan aktivitas, memiliki kontinuitas temporal tinggi (hanya 1 celah 1 hari), terbebas dari blok 320 hari missing durasi tidur serta blok 27 hari nol aktivitas di awal rekaman, dan menggunakan batas bulan penuh yang bersih untuk perbandingan antarperiode (kuartalan/bulanan).
+- **Dampak pengecualian tanggal tidak lengkap:** Pengecualian 1 tanggal tidak lengkap (`2026-10-28`) pada periode kandidat berdampak sangat kecil (0,24%). Enam observasi lengkap pada `2025-09-25`–`2025-09-30` tidak masuk batas bulan penuh, namun perbandingan dengan n=419 menunjukkan distribusi target dan arah/besaran korelasi tetap sangat konsisten.
 - **Pelaporan konteks penuh:** Seluruh 740 hari kalender **tetap dipertahankan dalam dataset** dan dilaporkan dalam konteks audit kualitas data serta cakupan temporal; tidak ada baris yang dihapus atau diimputasi.
-- **Keterbatasan generalisasi:** Hasil hanya mencerminkan pola rekaman **satu individu** pada jendela Oktober 2025â€“November 2026, tidak mewakili kondisi akhir 2024â€“September 2025, dan tidak dapat digeneralisasi ke populasi umum.
+- **Keterbatasan generalisasi:** Hasil hanya mencerminkan pola rekaman **satu individu** pada jendela Oktober 2025–November 2026, tidak mewakili kondisi akhir 2024–September 2025, dan tidak dapat digeneralisasi ke populasi umum.
 
 ### 4. Penetapan Unit Analisis
 
 | Kandidat Unit                                      | Evaluasi dan Konsekuensi                                                                                                                                                                                                                                                                                                                     | Keputusan                               |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Hari kalender (record harian terpilih)**         | Sesuai langsung dengan struktur 1 baris per tanggal pada \samsung_health_merged.csv\ (1 sesi tidur terpanjang per tanggal bangun + 1 ringkasan aktivitas harian). Konsekuensi: sesi tidur sekunder (maksimal 1 per tanggal pada beberapa hari) tidak dianalisis terpisah, dan atribusi tanggal mengikuti aturan tanggal bangun Asia/Jakarta. | **DIPILIH sebagai unit analisis utama** |
+| **Hari kalender (record harian terpilih)**         | Sesuai langsung dengan struktur 1 baris per tanggal pada `samsung_health_merged.csv` (1 sesi tidur terpanjang per tanggal bangun + 1 ringkasan aktivitas harian). Konsekuensi: sesi tidur sekunder (maksimal 1 per tanggal pada beberapa hari) tidak dianalisis terpisah, dan atribusi tanggal mengikuti aturan tanggal bangun Asia/Jakarta. | **DIPILIH sebagai unit analisis utama** |
 | **Sesi tidur individual**                          | Memerlukan seluruh sesi mentah termasuk sesi sekunder yang saat ini tidak tersimpan sebagai baris terpisah dan tidak memiliki ekspor mentah untuk verifikasi ulang.                                                                                                                                                                          | Tidak dipilih                           |
 | **Pasangan aktivitas dan sesi tidur (prospektif)** | Memerlukan bukti urutan waktu aktivitas mendahului tidur dan waktu finalisasi agregasi. Saat ini 0 pasangan lolos verifikasi temporal.                                                                                                                                                                                                       | **Tidak dipilih / Terblokir**           |
 
@@ -3991,38 +3991,38 @@ Seluruh analisis pada penelitian ini menggunakan **unit observasi hari kalender 
 
 **Metode yang layak dilakukan:**
 
-1. **Statistik deskriptif:** Ukuran pemusatan dan penyebaran (mean, SD, median, IQR, minimumâ€“maksimum) untuk durasi tidur tercatat dan aktivitas harian; pendekatan sirkular/distribusi histogram untuk waktu mulai (\edtime_hour\) dan bangun tidur (\wake_hour\).
+1. **Statistik deskriptif:** Ukuran pemusatan dan penyebaran (mean, SD, median, IQR, minimum–maksimum) untuk durasi tidur tercatat dan aktivitas harian; pendekatan sirkular/distribusi histogram untuk waktu mulai (`bedtime_hour`) dan bangun tidur (`wake_hour`).
 2. **Visualisasi eksploratif:** Distribusi (histogram/boxplot), tren temporal bulanan/kuartalan, perbandingan hari kerja vs akhir pekan, serta scatter plot asosiasi deskriptif.
-3. **Analisis asosiasi eksploratif (Pearson dan Spearman):** Membandingkan korelasi linear (Pearson) dan monotonik berbasis peringkat (Spearman) antara \step_count\ / \ctive_time_minutes\ dan \sleep_duration_minutes\ pada periode kandidat (n=413) serta uji konsistensi pada seluruh observasi lengkap (n=419), tanpa klaim kausalitas.
-4. **Analisis perbandingan antarperiode:** Perbandingan deskriptif antar kuartal (Â‚5Q4\ s.d. Â‚6Q4\ parsial) dan antar hari dalam minggu.
+3. **Analisis asosiasi eksploratif (Pearson dan Spearman):** Membandingkan korelasi linear (Pearson) dan monotonik berbasis peringkat (Spearman) antara `step_count` / `active_time_minutes` dan `sleep_duration_minutes` pada periode kandidat (n=413) serta uji konsistensi pada seluruh observasi lengkap (n=419), tanpa klaim kausalitas.
+4. **Analisis perbandingan antarperiode:** Perbandingan deskriptif antar kuartal (`2025Q4` s.d. `2026Q4` parsial) dan antar hari dalam minggu.
 
 **Metode yang tidak direkomendasikan / terblokir:**
 
-- **Supervised Regression:** **TERBLOKIR (\BLOCKED\)** hingga ekspor mentah, definisi cutoff operasional pra-sesi, semantik batas hari/finalisasi aktivitas, dan target non-retrospektif terverifikasi.
-- **K-Means Clustering:** **TIDAK DIREKOMENDASIKAN** pada tahap ini karena tidak ada pertanyaan segmentasi yang mendesak/disepakati serta masih terdapat keterbatasan semantik pada fitur aktivitas (\ctive_time_minutes\ konversi empiris, batas hari belum terverifikasi).
+- **Supervised Regression:** **TERBLOKIR (`BLOCKED`)** hingga ekspor mentah, definisi cutoff operasional pra-sesi, semantik batas hari/finalisasi aktivitas, dan target non-retrospektif terverifikasi.
+- **K-Means Clustering:** **TIDAK DIREKOMENDASIKAN** pada tahap ini karena tidak ada pertanyaan segmentasi yang mendesak/disepakati serta masih terdapat keterbatasan semantik pada fitur aktivitas (`active_time_minutes` konversi empiris, batas hari belum terverifikasi).
 
 ### 6. Rumusan Tujuan dan Pertanyaan Penelitian Akhir
 
-- **Judul Penelitian:** _Analisis Deskriptif dan Eksploratif Pola Durasi Tidur serta Aktivitas Harian Berbasis Data Rekaman Samsung Health (Periode Oktober 2025â€“November 2026)_
-- **Latar Belakang Singkat:** Aplikasi kesehatan pada smartphone seperti Samsung Health menghasilkan rekaman longitudinal tidur dan aktivitas harian yang berpotensi menggambarkan kebiasaan individu. Namun, audit menyeluruh terhadap dataset Samsung Health lokal (740 hari kalender) menunjukkan adanya missingness berkelompok pada awal periode (320 hari), ketiadaan ekspor mentah untuk verifikasi provenance, serta ketidakpastian batas waktu agregasi dan finalisasi aktivitas yang memblokir pemodelan prediksi prospektif. Oleh karena itu, pendekatan yang paling valid secara ilmiah adalah analisis deskriptif dan eksploratif yang transparan terhadap batas data pada periode pengamatan dengan kelengkapan tinggi (Â‚5-10-01\ s.d. Â‚6-11-18\).
+- **Judul Penelitian:** _Analisis Deskriptif dan Eksploratif Pola Durasi Tidur serta Aktivitas Harian Berbasis Data Rekaman Samsung Health (Periode Oktober 2025–November 2026)_
+- **Latar Belakang Singkat:** Aplikasi kesehatan pada smartphone seperti Samsung Health menghasilkan rekaman longitudinal tidur dan aktivitas harian yang berpotensi menggambarkan kebiasaan individu. Namun, audit menyeluruh terhadap dataset Samsung Health lokal (740 hari kalender) menunjukkan adanya missingness berkelompok pada awal periode (320 hari), ketiadaan ekspor mentah untuk verifikasi provenance, serta ketidakpastian batas waktu agregasi dan finalisasi aktivitas yang memblokir pemodelan prediksi prospektif. Oleh karena itu, pendekatan yang paling valid secara ilmiah adalah analisis deskriptif dan eksploratif yang transparan terhadap batas data pada periode pengamatan dengan kelengkapan tinggi (`2025-10-01` s.d. `2026-11-18`).
 - **Rumusan Masalah:**
-  1. Bagaimana distribusi durasi tidur tercatat serta pola waktu mulai dan bangun tidur pada periode pengamatan Â‚5-10-01\ s.d. Â‚6-11-18\?
-  2. Bagaimana pola aktivitas harian (\step_count\ dan \ctive_time_minutes\) serta variasi pola tidur dan aktivitas antar hari dalam minggu dan antar kuartal?
+  1. Bagaimana distribusi durasi tidur tercatat serta pola waktu mulai dan bangun tidur pada periode pengamatan `2025-10-01` s.d. `2026-11-18`?
+  2. Bagaimana pola aktivitas harian (`step_count` dan `active_time_minutes`) serta variasi pola tidur dan aktivitas antar hari dalam minggu dan antar kuartal?
   3. Bagaimana hubungan statistik (Pearson dan Spearman) antara aktivitas harian dan durasi tidur tercatat pada tanggal kalender yang sama, serta sejauh mana konsistensinya dibandingkan seluruh periode pengamatan?
 - **Tujuan Penelitian:**
-  1. Mendeskripsikan karakteristik distribusi durasi tidur, waktu mulai tidur, waktu bangun tidur, dan aktivitas harian pada periode pengamatan utama (Â‚5-10-01\ s.d. Â‚6-11-18\).
+  1. Mendeskripsikan karakteristik distribusi durasi tidur, waktu mulai tidur, waktu bangun tidur, dan aktivitas harian pada periode pengamatan utama (`2025-10-01` s.d. `2026-11-18`).
   2. Mengidentifikasi variasi pola deskriptif tidur dan aktivitas antar hari dalam minggu (hari kerja vs akhir pekan) serta antar periode kuartalan.
   3. Mengevaluasi asosiasi statistik non-kausal antara aktivitas harian dan durasi tidur tercatat menggunakan korelasi Pearson dan Spearman serta menguji konsistensinya terhadap seluruh observasi lengkap.
 - **Variabel Penelitian (Unit: Hari Kalender Terpilih):**
-  - Identitas waktu: \date\, \day_of_week\, \is_weekend\.
-  - Variabel tidur tercatat: \sleep_duration_minutes\ (menit kandidat), \sleep_interval_minutes\ (pembanding), \sleep_start_local\, \sleep_end_local\, \edtime_hour\, \wake_hour\, \secondary_sleep_session_count\.
-  - Variabel aktivitas harian tercatat: \step_count\ (langkah), \ctive_time_minutes\ (menit konversi empiris \ctive_time / 60000\).
+  - Identitas waktu: `date`, `day_of_week`, `is_weekend`.
+  - Variabel tidur tercatat: `sleep_duration_minutes` (menit kandidat), `sleep_interval_minutes` (pembanding), `sleep_start_local`, `sleep_end_local`, `bedtime_hour`, `wake_hour`, `secondary_sleep_session_count`.
+  - Variabel aktivitas harian tercatat: `step_count` (langkah), `active_time_minutes` (menit konversi empiris `active_time / 60000`).
 - **Metode Analisis:** Statistik deskriptif (parametrik dan non-parametrik), visualisasi eksploratif, perbandingan antarperiode (kuartal dan hari dalam minggu), serta analisis korelasi Pearson dan Spearman pada pasangan lengkap tanpa imputasi.
 - **Batasan Penelitian:**
   1. Data berasal dari satu individu; hasil tidak dapat digeneralisasi ke populasi umum.
-  2. Periode utama Â‚5-10-01\â€“Â‚6-11-18\ tidak merepresentasikan kondisi akhir 2024â€“September 2025 yang memiliki missingness tinggi.
-  3. \sleep_duration_minutes\ merupakan durasi interval tercatat dari sesi terpanjang terpilih per tanggal bangun, bukan ukuran tidur fisiologis tervalidasi klinis.
-  4. Satuan \ctive_time_minutes\ merupakan konversi empiris dan batas periode agregasi harian (\day_time\) belum dapat diverifikasi ulang tanpa ekspor mentah.
+  2. Periode utama `2025-10-01`–`2026-11-18` tidak merepresentasikan kondisi akhir 2024–September 2025 yang memiliki missingness tinggi.
+  3. `sleep_duration_minutes` merupakan durasi interval tercatat dari sesi terpanjang terpilih per tanggal bangun, bukan ukuran tidur fisiologis tervalidasi klinis.
+  4. Satuan `active_time_minutes` merupakan konversi empiris dan batas periode agregasi harian (`day_time`) belum dapat diverifikasi ulang tanpa ekspor mentah.
   5. Penelitian ini **tidak melakukan prediksi durasi tidur** dan **tidak menyimpulkan hubungan kausal** antara aktivitas dan tidur.
 
 ---
@@ -4031,7 +4031,7 @@ Seluruh analisis pada penelitian ini menggunakan **unit observasi hari kalender 
 
 Bagian ini mendokumentasikan implementasi analisis deskriptif dan eksploratif sesuai ruang lingkup penelitian yang telah disetujui pada bagian _Analytical Scope Refinement_.
 
-- **Judul Penelitian:** _Analisis Deskriptif dan Eksploratif Pola Durasi Tidur serta Aktivitas Harian Berbasis Data Rekaman Samsung Health (Periode Oktober 2025â€“November 2026)_
+- **Judul Penelitian:** _Analisis Deskriptif dan Eksploratif Pola Durasi Tidur serta Aktivitas Harian Berbasis Data Rekaman Samsung Health (Periode Oktober 2025–November 2026)_
 
 - **Dataset Kanonik (Read-Only):** `data_processed/samsung_health_merged.csv` (SHA-256: `FAB3EBC8A5AF6A1211DDA65BC2563FC13D5B8DA88213F2931A03BF541650332E`, tidak dimodifikasi).
 
@@ -4076,7 +4076,7 @@ Bagian ini mendokumentasikan implementasi analisis deskriptif dan eksploratif se
 
 | `sleep_duration_minutes` (menit kandidat) | 413 | 407,14 | 100,23 | 190,0 | 340,0 | 420,0 | 480,0 | 140,0 | 690,0 | 0 |
 
-| `sleep_interval_minutes` (menit startâ€“end) | 413 | 407,14 | 100,23 | 190,0 | 340,0 | 420,0 | 480,0 | 140,0 | 690,0 | 0 |
+| `sleep_interval_minutes` (menit start–end) | 413 | 407,14 | 100,23 | 190,0 | 340,0 | 420,0 | 480,0 | 140,0 | 690,0 | 0 |
 
 **Statistik Sirkular Waktu Tidur dan Bangun (`n = 413`):**
 
@@ -4102,37 +4102,37 @@ _\*Catatan: Satuan `active_time_minutes` merupakan hasil konversi empiris dan ba
 
 #### Tabel 3. Perbandingan Hari Kerja dan Akhir Pekan (Periode Utama)
 
-| Kelompok Hari | Total Hari | Sleep n | Sleep Mean Â± SD (menit) | Sleep Median (IQR) | Bedtime Circ. Mean | Wake Circ. Mean | Step n | Step Mean | Step Median (IQR) | Active Mean | Active Median (IQR) |
+| Kelompok Hari | Total Hari | Sleep n | Sleep Mean ± SD (menit) | Sleep Median (IQR) | Bedtime Circ. Mean | Wake Circ. Mean | Step n | Step Mean | Step Median (IQR) | Active Mean | Active Median (IQR) |
 
 | --- | ---: | ---: | ---: | ---: | :---: | :---: | ---: | ---: | ---: | ---: | ---: |
 
-| Hari Kerja (Seninâ€“Jumat) | 296 | 295 | 398,88 Â± 98,20 | 400,0 (140,0) | 23:16 | 05:56 | 296 | 2.057,57 | 1.877,0 (1.292,5) | 22,09 | 20,02 (13,82) |
+| Hari Kerja (Senin–Jumat) | 296 | 295 | 398,88 ± 98,20 | 400,0 (140,0) | 23:16 | 05:56 | 296 | 2.057,57 | 1.877,0 (1.292,5) | 22,09 | 20,02 (13,82) |
 
-| Akhir Pekan (Sabtuâ€“Minggu) | 118 | 118 | 427,78 Â± 102,68 | 440,0 (115,0) | 23:53 | 07:07 | 118 | 1.415,24 | 447,0 (1.748,25) | 14,86 | 4,97 (19,04) |
+| Akhir Pekan (Sabtu–Minggu) | 118 | 118 | 427,78 ± 102,68 | 440,0 (115,0) | 23:53 | 07:07 | 118 | 1.415,24 | 447,0 (1.748,25) | 14,86 | 4,97 (19,04) |
 
 **Pola per Hari dalam Minggu (`reports/focused_analysis/table_4_by_day_of_week.csv`):**
 
-- Durasi tidur rata-rata terendah tercatat pada **Senin** (`360,69 Â± 104,28` menit, median `350,0`, `n = 59`) dengan circular mean waktu mulai tidur `23:57` dan bangun `05:59`.
+- Durasi tidur rata-rata terendah tercatat pada **Senin** (`360,69 ± 104,28` menit, median `350,0`, `n = 59`) dengan circular mean waktu mulai tidur `23:57` dan bangun `05:59`.
 
-- Durasi tidur rata-rata tertinggi tercatat pada **Sabtu** (`433,44 Â± 114,58` menit, median `440,0`, `n = 59`) dan **Minggu** (`422,12 Â± 89,85` menit, median `430,0`, `n = 59`), dengan waktu bangun lebih siang (`06:42` dan `07:33`).
+- Durasi tidur rata-rata tertinggi tercatat pada **Sabtu** (`433,44 ± 114,58` menit, median `440,0`, `n = 59`) dan **Minggu** (`422,12 ± 89,85` menit, median `430,0`, `n = 59`), dengan waktu bangun lebih siang (`06:42` dan `07:33`).
 
 - Aktivitas tertinggi tercatat pada **Jumat** (`step_count` mean `2.183,02`, median `2.076,0`) dan terendah pada **Minggu** (mean `1.158,54`, median `412,0`).
 
 #### Tabel 4. Perbandingan Antar Kuartal (Periode Utama)
 
-| Kuartal | Total Hari | Sleep n | Sleep Mean Â± SD (menit) | Sleep Median (IQR) | Step Mean | Step Median (IQR) | Active Mean | Active Median (IQR) | Hari Nol Langkah |
+| Kuartal | Total Hari | Sleep n | Sleep Mean ± SD (menit) | Sleep Median (IQR) | Step Mean | Step Median (IQR) | Active Mean | Active Median (IQR) | Hari Nol Langkah |
 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 
-| `2025Q4` | 92 | 92 | 424,13 Â± 101,71 | 450,0 (120,0) | 1.418,08 | 1.153,0 (1.046,75) | 15,27 | 12,53 (11,58) | 0 |
+| `2025Q4` | 92 | 92 | 424,13 ± 101,71 | 450,0 (120,0) | 1.418,08 | 1.153,0 (1.046,75) | 15,27 | 12,53 (11,58) | 0 |
 
-| `2026Q1` | 90 | 90 | 384,56 Â± 115,38 | 395,0 (165,0) | 1.625,72 | 1.365,0 (1.294,25) | 17,34 | 15,02 (13,93) | 1 |
+| `2026Q1` | 90 | 90 | 384,56 ± 115,38 | 395,0 (165,0) | 1.625,72 | 1.365,0 (1.294,25) | 17,34 | 15,02 (13,93) | 1 |
 
-| `2026Q2` | 91 | 91 | 394,95 Â± 87,88 | 410,0 (110,0) | 2.251,75 | 2.117,0 (1.651,50) | 23,74 | 22,28 (18,15) | 0 |
+| `2026Q2` | 91 | 91 | 394,95 ± 87,88 | 410,0 (110,0) | 2.251,75 | 2.117,0 (1.651,50) | 23,74 | 22,28 (18,15) | 0 |
 
-| `2026Q3` | 92 | 92 | 428,58 Â± 91,42 | 425,0 (140,0) | 1.965,68 | 1.857,0 (1.669,50) | 21,06 | 19,69 (17,81) | 0 |
+| `2026Q3` | 92 | 92 | 428,58 ± 91,42 | 425,0 (140,0) | 1.965,68 | 1.857,0 (1.669,50) | 21,06 | 19,69 (17,81) | 0 |
 
-| `2026Q4` (parsial s.d. 18 Nov) | 49 | 48 | 398,96 Â± 95,14 | 400,0 (137,5) | 2.316,51 | 2.232,0 (1.295,00) | 25,04 | 24,45 (14,89) | 0 |
+| `2026Q4` (parsial s.d. 18 Nov) | 49 | 48 | 398,96 ± 95,14 | 400,0 (137,5) | 2.316,51 | 2.232,0 (1.295,00) | 25,04 | 24,45 (14,89) | 0 |
 
 ---
 
@@ -4144,17 +4144,17 @@ _\*Catatan: Satuan `active_time_minutes` merupakan hasil konversi empiris dan ba
 
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 
-| `step_count` vs `sleep_duration_minutes` | Periode Utama (`2025-10-01`â€“`2026-11-18`) | 413 | -0,1353 | 0,0059 | -0,1806 | 0,0002 |
+| `step_count` vs `sleep_duration_minutes` | Periode Utama (`2025-10-01`–`2026-11-18`) | 413 | -0,1353 | 0,0059 | -0,1806 | 0,0002 |
 
-| `step_count` vs `sleep_duration_minutes` | Seluruh Periode (`2024-11-09`â€“`2026-11-18`) | 419 | -0,1309 | 0,0073 | -0,1747 | 0,0003 |
+| `step_count` vs `sleep_duration_minutes` | Seluruh Periode (`2024-11-09`–`2026-11-18`) | 419 | -0,1309 | 0,0073 | -0,1747 | 0,0003 |
 
-| `active_time_minutes` vs `sleep_duration_minutes` | Periode Utama (`2025-10-01`â€“`2026-11-18`) | 413 | -0,1399 | 0,0044 | -0,1793 | 0,0002 |
+| `active_time_minutes` vs `sleep_duration_minutes` | Periode Utama (`2025-10-01`–`2026-11-18`) | 413 | -0,1399 | 0,0044 | -0,1793 | 0,0002 |
 
-| `active_time_minutes` vs `sleep_duration_minutes` | Seluruh Periode (`2024-11-09`â€“`2026-11-18`) | 419 | -0,1354 | 0,0055 | -0,1738 | 0,0004 |
+| `active_time_minutes` vs `sleep_duration_minutes` | Seluruh Periode (`2024-11-09`–`2026-11-18`) | 419 | -0,1354 | 0,0055 | -0,1738 | 0,0004 |
 
-| `step_count` vs `active_time_minutes` | Periode Utama (`2025-10-01`â€“`2026-11-18`) | 414 | 0,9968 | < 0,0001 | 0,9992 | < 0,0001 |
+| `step_count` vs `active_time_minutes` | Periode Utama (`2025-10-01`–`2026-11-18`) | 414 | 0,9968 | < 0,0001 | 0,9992 | < 0,0001 |
 
-| `step_count` vs `active_time_minutes` | Seluruh Periode (`2024-11-09`â€“`2026-11-18`) | 740 | 0,9975 | < 0,0001 | 0,9993 | < 0,0001 |
+| `step_count` vs `active_time_minutes` | Seluruh Periode (`2024-11-09`–`2026-11-18`) | 740 | 0,9975 | < 0,0001 | 0,9993 | < 0,0001 |
 
 ---
 
@@ -4333,47 +4333,47 @@ Seluruh angka kunci diverifikasi silang antara reports/focused_analysis/focused_
 
 ### 1. Pemeriksaan Menyeluruh Notebook Utama (`notebooks/samsung_health_modeling.ipynb`)
 
-Seluruh 13 cell pada `notebooks/samsung_health_modeling.ipynb` (8 Markdown cells dan 5 Code cells, dengan `execution_count` 6â€“10) telah diperiksa secara langsung beserta kode dan output-nya:
+Seluruh 13 cell pada `notebooks/samsung_health_modeling.ipynb` (8 Markdown cells dan 5 Code cells, dengan `execution_count` 6–10) telah diperiksa secara langsung beserta kode dan output-nya:
 
-- **Cell 00â€“02 (Markdown):** Ringkasan, Business Understanding & metode, serta setup lokal/Google Colab. Menjelaskan bahwa pelatihan model regresi (`DummyRegressor`, `LinearRegression`, `RandomForestRegressor`) untuk memprediksi `sleep_duration_minutes` sesi berikutnya **ditunda (BLOCKED)** karena 4 penghambat kontrak data.
+- **Cell 00–02 (Markdown):** Ringkasan, Business Understanding & metode, serta setup lokal/Google Colab. Menjelaskan bahwa pelatihan model regresi (`DummyRegressor`, `LinearRegression`, `RandomForestRegressor`) untuk memprediksi `sleep_duration_minutes` sesi berikutnya **ditunda (BLOCKED)** karena 4 penghambat kontrak data.
 - **Cell 03 (Code, exec=6):** Setup path (`data_processed/samsung_health_merged.csv`, `artifacts/modeling`, `reports/model_evaluation.md`).
-- **Cell 04â€“05 (Markdown + Code, exec=7):** Data Understanding & audit menggunakan `src.modeling.readiness.load_candidate` dan `src.modeling.eda.write_diagnostics`. Output: `status='BLOCKED'`, `rows=740`, `columns=12`, `five_source_fields_complete=419`, `retrospective_complete_pairs=419`, `effective_training_samples=0`, missing `sleep_duration_minutes=321`, `sleep_start_local/sleep_end_local=91`, serta 4 blocker resmi.
-- **Cell 06â€“07 (Markdown + Code, exec=8):** EDA pada **seluruh periode (740 hari / 419 tidur)**: `sleep_duration_minutes` (mean 408,02; SD 100,54; median 420,0; IQR outlier 0), `step_count` (mean 1784,90; median 1611,5; IQR outlier 24), `active_time_minutes` (mean 19,09; median 17,29; IQR outlier 24), tabel `day_patterns.csv`, dan 5 visualisasi di `artifacts/modeling/`.
-- **Cell 08â€“09 (Markdown + Code, exec=9):** Modeling â€” spesifikasi dan gate menggunakan `src.modeling.models.model_specs()` (`DummyRegressor`, `LinearRegression`, `RandomForestRegressor` dibuat namun **tidak di-fit**) dan `require_ready(audit)` yang memicu `ValueError: Training disabled...`, dengan `assert audit["train_samples"] == audit["test_samples"] == 0`.
-- **Cell 10â€“11 (Markdown + Code, exec=10):** Evaluation dan temuan â€” menampilkan `reports/model_evaluation.md`, memverifikasi `Sampel efektif untuk pelatihan: **0` dan seluruh pipeline belum di-fit (`not hasattr(p.named_steps["imputer"], "statistics_")`). K-Means ditunda (tanpa perhitungan silhouette).
-- **Cell 12 (Markdown):** Takeaways dan Deployment â€” tindak lanjut verifikasi sumber/satuan, keterbatasan N = 1, dan larangan klaim klinis.
+- **Cell 04–05 (Markdown + Code, exec=7):** Data Understanding & audit menggunakan `src.modeling.readiness.load_candidate` dan `src.modeling.eda.write_diagnostics`. Output: `status='BLOCKED'`, `rows=740`, `columns=12`, `five_source_fields_complete=419`, `retrospective_complete_pairs=419`, `effective_training_samples=0`, missing `sleep_duration_minutes=321`, `sleep_start_local/sleep_end_local=91`, serta 4 blocker resmi.
+- **Cell 06–07 (Markdown + Code, exec=8):** EDA pada **seluruh periode (740 hari / 419 tidur)**: `sleep_duration_minutes` (mean 408,02; SD 100,54; median 420,0; IQR outlier 0), `step_count` (mean 1784,90; median 1611,5; IQR outlier 24), `active_time_minutes` (mean 19,09; median 17,29; IQR outlier 24), tabel `day_patterns.csv`, dan 5 visualisasi di `artifacts/modeling/`.
+- **Cell 08–09 (Markdown + Code, exec=9):** Modeling — spesifikasi dan gate menggunakan `src.modeling.models.model_specs()` (`DummyRegressor`, `LinearRegression`, `RandomForestRegressor` dibuat namun **tidak di-fit**) dan `require_ready(audit)` yang memicu `ValueError: Training disabled...`, dengan `assert audit["train_samples"] == audit["test_samples"] == 0`.
+- **Cell 10–11 (Markdown + Code, exec=10):** Evaluation dan temuan — menampilkan `reports/model_evaluation.md`, memverifikasi `Sampel efektif untuk pelatihan: **0` dan seluruh pipeline belum di-fit (`not hasattr(p.named_steps["imputer"], "statistics_")`). K-Means ditunda (tanpa perhitungan silhouette).
+- **Cell 12 (Markdown):** Takeaways dan Deployment — tindak lanjut verifikasi sumber/satuan, keterbatasan N = 1, dan larangan klaim klinis.
 
 ### 2. Pemetaan 10 Bab Laporan terhadap Tahapan Notebook Utama
 
 | Bab Laporan DOCX                     | Tahapan di `samsung_health_modeling.ipynb`                                                               | Kesesuaian Representasi                                                                                                                                                               |
 | :----------------------------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| BAB 1. Business Understanding        | Cell 00â€“01 (tujuan awal prediksi regresi yang ditunda)                                                 | Parsial â€” laporan langsung menetapkan pendekatan deskriptif-eksploratif tanpa menjelaskan sejarah rencana regresi di notebook.                                                      |
-| BAB 2. Mengumpulkan Data             | Cell 03â€“05 (`samsung_health_merged.csv`, 740Ã—12)                                                      | Sesuai pada dataset kanonik dan keterbatasan provenance.                                                                                                                              |
-| BAB 3. Menelaah Data                 | Cell 06â€“07 (EDA 740 baris / 419 tidur)                                                                 | Berbeda cakupan â€” laporan menyajikan EDA periode utama (414 baris / 413 tidur) dari `focused_descriptive_analysis.py`, tidak merujuk EDA notebook.                                  |
-| BAB 4. Memvalidasi Data              | Cell 04â€“05 (audit missingness & 4 blocker)                                                             | Sesuai pada angka missingness (321 tidur, 91 timestamp), namun 4 blocker spesifik gate notebook tidak dikutip langsung.                                                               |
+| BAB 1. Business Understanding        | Cell 00–01 (tujuan awal prediksi regresi yang ditunda)                                                 | Parsial — laporan langsung menetapkan pendekatan deskriptif-eksploratif tanpa menjelaskan sejarah rencana regresi di notebook.                                                      |
+| BAB 2. Mengumpulkan Data             | Cell 03–05 (`samsung_health_merged.csv`, 740×12)                                                      | Sesuai pada dataset kanonik dan keterbatasan provenance.                                                                                                                              |
+| BAB 3. Menelaah Data                 | Cell 06–07 (EDA 740 baris / 419 tidur)                                                                 | Berbeda cakupan — laporan menyajikan EDA periode utama (414 baris / 413 tidur) dari `focused_descriptive_analysis.py`, tidak merujuk EDA notebook.                                  |
+| BAB 4. Memvalidasi Data              | Cell 04–05 (audit missingness & 4 blocker)                                                             | Sesuai pada angka missingness (321 tidur, 91 timestamp), namun 4 blocker spesifik gate notebook tidak dikutip langsung.                                                               |
 | BAB 5. Menentukan Objek Data         | Tidak ada filter periode utama di notebook                                                               | Berasal dari `focused_descriptive_analysis.py` (414 hari utama vs 740 seluruh periode).                                                                                               |
-| BAB 6. Membersihkan Data             | Cell 05â€“06 (non-destruktif, tanpa imputasi, tanpa hapus outlier)                                       | Sesuai secara prinsip, namun tidak menyebut `load_candidate` / `cleaning_report.md: False` di notebook.                                                                               |
+| BAB 6. Membersihkan Data             | Cell 05–06 (non-destruktif, tanpa imputasi, tanpa hapus outlier)                                       | Sesuai secara prinsip, namun tidak menyebut `load_candidate` / `cleaning_report.md: False` di notebook.                                                                               |
 | BAB 7. Mengkonstruksi Data           | Cell 08 (kandidat fitur sin/cos untuk modeling yang belum disahkan)                                      | Berasal dari `focused_descriptive_analysis.py` (statistik sirkular & agregasi kalender).                                                                                              |
 | BAB 8. Menentukan Label Data         | Cell 01, 05, 08 (`sleep_duration_minutes` kandidat target, `effective_training_samples=0`)               | Sesuai keputusan tidak melabeli kelas, namun tidak merujuk mekanisme audit target di notebook.                                                                                        |
-| BAB 9. Membangun Model               | Cell 08â€“09 (`model_specs()`: Dummy, LinearRegression, RandomForest tidak di-fit; gate `require_ready`) | **Kesenjangan utama** â€” laporan tidak menyebutkan sama sekali keberadaan `samsung_health_modeling.ipynb`, 3 pipeline regresi yang dirancang namun diblokir, maupun `src/modeling/`. |
-| BAB 10. Mengevaluasi Hasil Pemodelan | Cell 10â€“12 (`reports/model_evaluation.md`, 0 model dilatih, tanpa MAE/RMSE/RÂ²/silhouette)             | Sesuai dalam tidak mengklaim metrik ML palsu; seluruh evaluasi berasal dari `focused_descriptive_analysis.py`, tanpa merujuk output diagnostik notebook.                              |
+| BAB 9. Membangun Model               | Cell 08–09 (`model_specs()`: Dummy, LinearRegression, RandomForest tidak di-fit; gate `require_ready`) | **Kesenjangan utama** — laporan tidak menyebutkan sama sekali keberadaan `samsung_health_modeling.ipynb`, 3 pipeline regresi yang dirancang namun diblokir, maupun `src/modeling/`. |
+| BAB 10. Mengevaluasi Hasil Pemodelan | Cell 10–12 (`reports/model_evaluation.md`, 0 model dilatih, tanpa MAE/RMSE/R²/silhouette)             | Sesuai dalam tidak mengklaim metrik ML palsu; seluruh evaluasi berasal dari `focused_descriptive_analysis.py`, tanpa merujuk output diagnostik notebook.                              |
 
 ### 3. Daftar Ketidaksesuaian yang Ditemukan
 
-1. **Absennya Representasi Notebook Utama di Laporan DOCX (Major):** Kata kunci `notebook`, `ipynb`, `DummyRegressor`, `LinearRegression`, `RandomForest`, `src/modeling`, `artifacts/modeling`, dan `model_evaluation.md` muncul **0 kali** di `Laporan_UAS_DS_Samsung_Health_Final.docx` (terutama BAB 1, BAB 6â€“10). Laporan hanya merangkum output `scripts/focused_descriptive_analysis.py` dan dokumentasi.
-2. **Perbedaan Cakupan EDA antara Notebook Utama dan Laporan (Minor â€” perlu penjelasan eksplisit):** Notebook utama melakukan EDA pada seluruh periode (`n = 740` aktivitas, `n = 419` tidur; mean tidur 408,02 menit; 24 outlier IQR aktivitas), sedangkan laporan menyajikan EDA periode utama (`n = 414` aktivitas, `n = 413` tidur; mean tidur 407,14 menit; 16 outlier IQR aktivitas). Kedua angka benar pada cakupannya masing-masing, tetapi laporan belum menjelaskan perbedaan ini terhadap notebook.
-3. **Output Tersimpan pada Notebook Publik (Minor â€” kebersihan privasi):** `notebooks/samsung_health_modeling.ipynb` saat ini masih menyimpan `execution_count` (6â€“10) dan output statistik privat, padahal Cell 00 dan `scripts/execute_modeling_notebook.py` mensyaratkan salinan publik bebas output.
+1. **Absennya Representasi Notebook Utama di Laporan DOCX (Major):** Kata kunci `notebook`, `ipynb`, `DummyRegressor`, `LinearRegression`, `RandomForest`, `src/modeling`, `artifacts/modeling`, dan `model_evaluation.md` muncul **0 kali** di `Laporan_UAS_DS_Samsung_Health_Final.docx` (terutama BAB 1, BAB 6–10). Laporan hanya merangkum output `scripts/focused_descriptive_analysis.py` dan dokumentasi.
+2. **Perbedaan Cakupan EDA antara Notebook Utama dan Laporan (Minor — perlu penjelasan eksplisit):** Notebook utama melakukan EDA pada seluruh periode (`n = 740` aktivitas, `n = 419` tidur; mean tidur 408,02 menit; 24 outlier IQR aktivitas), sedangkan laporan menyajikan EDA periode utama (`n = 414` aktivitas, `n = 413` tidur; mean tidur 407,14 menit; 16 outlier IQR aktivitas). Kedua angka benar pada cakupannya masing-masing, tetapi laporan belum menjelaskan perbedaan ini terhadap notebook.
+3. **Output Tersimpan pada Notebook Publik (Minor — kebersihan privasi):** `notebooks/samsung_health_modeling.ipynb` saat ini masih menyimpan `execution_count` (6–10) dan output statistik privat, padahal Cell 00 dan `scripts/execute_modeling_notebook.py` mensyaratkan salinan publik bebas output.
 4. **Placeholder dan Navigasi pada DOCX (Major untuk kesiapan cetak):**
    - Cover (P013) masih berisi `NIM: [ISI NIM]`.
    - Cover (P004) masih berisi teks placeholder `LOGO Magister` tanpa gambar logo.
-   - `DAFTAR ISI` (P015â€“P017) masih berupa instruksi `Update Field` tanpa nomor halaman.
-   - `DAFTAR TABEL` (P019â€“P030) dan `DAFTAR GAMBAR` (P032â€“P043) berupa daftar statis tanpa nomor halaman.
+   - `DAFTAR ISI` (P015–P017) masih berupa instruksi `Update Field` tanpa nomor halaman.
+   - `DAFTAR TABEL` (P019–P030) dan `DAFTAR GAMBAR` (P032–P043) berupa daftar statis tanpa nomor halaman.
 
 ### 4. Verifikasi Angka, Tabel, dan Visualisasi
 
 - Seluruh angka pada 11 tabel dan narasi di `Laporan_UAS_DS_Samsung_Health_Final.docx` **100% cocok** dengan `reports/focused_analysis/focused_analysis_summary.json` dan ke-7 berkas CSV (`table_1_sleep_descriptive.csv` s.d. `table_7_correlation_sensitivity.csv`).
-- Seluruh 11 visualisasi yang disematkan pada DOCX (`Gambar 3.1`â€“`3.5` dan `Gambar 10.1`â€“`10.6`) sesuai dengan 11 berkas `docs/assets/visualizations/fokus-*.png`.
-- Tidak ditemukan klaim model yang tidak pernah dilatih, tidak ada metrik evaluasi fiktif (MAE/RMSE/RÂ²/silhouette), dan tidak ada klaim proses pembersihan yang hanya berupa rekomendasi.
+- Seluruh 11 visualisasi yang disematkan pada DOCX (`Gambar 3.1`–`3.5` dan `Gambar 10.1`–`10.6`) sesuai dengan 11 berkas `docs/assets/visualizations/fokus-*.png`.
+- Tidak ditemukan klaim model yang tidak pernah dilatih, tidak ada metrik evaluasi fiktif (MAE/RMSE/R²/silhouette), dan tidak ada klaim proses pembersihan yang hanya berupa rekomendasi.
 
 ### 5. Klasifikasi Scripts Pendukung (`scripts/`)
 
@@ -4388,7 +4388,7 @@ Tidak ada script pada direktori `scripts/` yang dipanggil dari dalam `notebooks/
 ### 6. Pemeriksaan Struktur dan Layout DOCX
 
 - **Struktur:** 10 BAB (Heading 1) + Daftar Pustaka dan 23 Subbab (Heading 2) sesuai 100% dengan `Template_Laporan_UAS DS Ganjil 2627.docx`.
-- **Margin, Tabel, Gambar:** Ukuran halaman Letter (`8,50 Ã— 11,00 in`), margin `1,00 in` (lebar cetak `6,50 in`). Seluruh 11 gambar berlebar `5,59 in` (aman di dalam margin). Dari 11 tabel, 8 tabel â‰¤ `6,50 in` dan 3 tabel (Tabel 4.1, 5.1, 10.5) tercatat `6,51 in` (selisih `0,01 in`). Header kosong; footer memiliki field nomor halaman (`different_first_page_header_footer=True` pada Section 0).
+- **Margin, Tabel, Gambar:** Ukuran halaman Letter (`8,50 × 11,00 in`), margin `1,00 in` (lebar cetak `6,50 in`). Seluruh 11 gambar berlebar `5,59 in` (aman di dalam margin). Dari 11 tabel, 8 tabel ≤ `6,50 in` dan 3 tabel (Tabel 4.1, 5.1, 10.5) tercatat `6,51 in` (selisih `0,01 in`). Header kosong; footer memiliki field nomor halaman (`different_first_page_header_footer=True` pada Section 0).
 - **Keterbatasan Pemeriksaan Visual:** LibreOffice (`soffice`) tidak terpasang di PATH dan Microsoft Word COM automation tidak dapat diakses (`E_ACCESSDENIED`), sehingga konversi ke PDF dan inspeksi visual per halaman (halaman kosong, gambar terpotong, table overflow visual) **belum dapat dilakukan**.
 
 ### 7. Rekomendasi Perbaikan (Menunggu Persetujuan Pengguna)
