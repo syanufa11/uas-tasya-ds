@@ -27,7 +27,6 @@ from local_storage import (  # noqa: E402
     persist_preferences_to_local_storage,
 )
 from theme import inject_global_styles  # noqa: E402
-from version import render_app_footer  # noqa: E402
 from views import overview, stages, ui_playground  # noqa: E402
 
 
@@ -132,4 +131,3 @@ if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")
 selected.run()
 persist_preferences_to_local_storage()
-render_app_footer()

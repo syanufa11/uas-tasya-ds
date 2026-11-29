@@ -7,6 +7,8 @@ without duplicating KPIs, tables, or data explorers across pages.
 
 from __future__ import annotations
 
+import base64
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -26,7 +28,6 @@ from components import (
     render_alert,
     render_content_panel,
     render_data_table,
-    render_status_badge,
     render_tabs,
 )
 from sot import (
@@ -42,13 +43,60 @@ from views import activity, consistency, patterns, relationship
 
 def _stage_header(stage_num: int, subtitle: str) -> None:
     """Render standardized page header + explicit academic stage status badge."""
+    import html
+    import re
+
+    from common import has_active_real_data
+
     info = STAGE_BY_NUMBER[stage_num]
     setup(info.title, subtitle)
-    col_status, col_evidence = st.columns([1.4, 4.6], vertical_alignment="center")
-    with col_status:
-        render_status_badge(info.status, prefix="Status: ")
-    with col_evidence:
-        st.caption(f"**Bukti & Sumber:** {info.evidence}")
+    if not has_active_real_data():
+        return
+    status_upper = info.status.upper()
+    if status_upper == "COMPLETED":
+        pill_cls = "si-ref-status-completed"
+        icon_color = "#34d399"
+        icon_svg = '<path d="M5 13l4 4L19 7"></path>'
+    elif "PARTIAL" in status_upper:
+        pill_cls = "si-ref-status-partial"
+        icon_color = "#fbbf24"
+        icon_svg = (
+            '<circle cx="12" cy="12" r="10"></circle>'
+            '<line x1="12" y1="8" x2="12" y2="12"></line>'
+            '<line x1="12" y1="16" x2="12.01" y2="16"></line>'
+        )
+    else:
+        pill_cls = "si-ref-status-other"
+        icon_color = "#94a3b8"
+        icon_svg = '<circle cx="12" cy="12" r="10"></circle>'
+
+    status_icon = _svg_icon_img(icon_svg, color=icon_color, size=14)
+    evidence_escaped = html.escape(info.evidence)
+    evidence_html = re.sub(
+        r"`([^`]+)`",
+        r'<code class="si-ref-code">\1</code>',
+        evidence_escaped,
+    )
+    evidence_html = re.sub(
+        r"(?<!>)\b([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)\b",
+        r'<code class="si-ref-code">\1</code>',
+        evidence_html,
+    )
+    st.html(
+        f"""
+        <div class="si-ref-status-row">
+          <span class="si-ref-status-pill {pill_cls}">
+            {status_icon}
+            <span>Status: {html.escape(info.status)}</span>
+          </span>
+          <span style="color:#475569;">•</span>
+          <span>
+            <strong style="color:#e2e8f0;font-weight:500;">Bukti &amp; Sumber:</strong>
+            {evidence_html}
+          </span>
+        </div>
+        """
+    )
 
 
 def _require_active_dataset() -> bool:
@@ -56,6 +104,20 @@ def _require_active_dataset() -> bool:
     from common import require_active_dataset
 
     return require_active_dataset()
+
+
+def _svg_icon_img(svg_inner: str, color: str, size: int = 16) -> str:
+    """Return an <img> tag with a base64-encoded SVG so st.html() never strips it."""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+        f'viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round">{svg_inner}</svg>'
+    )
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return (
+        f'<img src="data:image/svg+xml;base64,{b64}" width="{size}" height="{size}" '
+        f'alt="" style="display:block;" />'
+    )
 
 
 # =============================================================================
@@ -80,26 +142,96 @@ def render_stage_1() -> None:
     )
 
     if tab.startswith("1.1"):
-        with render_content_panel("Latar Belakang & Permasalahan", icon=":material/flag:"):
-            st.markdown(
-                "- **Latar belakang:** Samsung Health merekam aktivitas fisik dan tidur secara "
-                "berkala, namun catatan mentah yang tersebar per hari/sesi sulit dibaca utuh.\n"
-                "- **Permasalahan:** Pengguna kesulitan merangkum rutinitas harian, mengenali "
-                "variasi hari kerja vs akhir pekan, mengidentifikasi hari tanpa data lengkap, "
-                "serta membedakan pola deskriptif dari klaim sebab-akibat.\n"
-                "- **Objektif Bisnis:** Membantu satu pengguna (N = 1) memahami pola tidur dan "
-                "aktivitas fisik yang tercatat melalui analisis deskriptif yang terstruktur, dapat "
-                "ditinjau, serta memperhatikan kualitas dan privasi data.\n"
-                "- **Pihak Penerima Manfaat:** Pengguna pemilik data (refleksi rutinitas pribadi) "
-                "dan pengembang/peneliti Data Science (audit pipeline data wearable)."
+        flag_img = _svg_icon_img(
+            '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>'
+            '<line x1="4" x2="4" y1="22" y2="15"></line>',
+            color="#60a5fa",
+        )
+        st.html(
+            f"""
+            <div class="si-ref-section-head">
+              <div class="si-ref-section-icon">{flag_img}</div>
+              <h2 class="si-ref-section-title">Latar Belakang &amp; Permasalahan</h2>
+            </div>
+            """
+        )
+        cards = [
+            (
+                "si-ref-icon-blue",
+                "#60a5fa",
+                '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>',
+                "Latar Belakang",
+                "Samsung Health merekam aktivitas fisik dan tidur secara berkala, namun "
+                "catatan mentah yang tersebar per hari/sesi sulit dibaca utuh.",
+            ),
+            (
+                "si-ref-icon-amber",
+                "#fbbf24",
+                '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 '
+                '1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>'
+                '<line x1="12" x2="12" y1="9" y2="13"></line>'
+                '<line x1="12" x2="12.01" y1="17" y2="17"></line>',
+                "Permasalahan",
+                "Pengguna kesulitan merangkum rutinitas harian, mengenali variasi hari kerja "
+                "vs akhir pekan, mengidentifikasi hari tanpa data lengkap, serta membedakan "
+                "pola deskriptif dari klaim sebab-akibat.",
+            ),
+            (
+                "si-ref-icon-emerald",
+                "#34d399",
+                '<circle cx="12" cy="12" r="10"></circle>'
+                '<circle cx="12" cy="12" r="6"></circle>'
+                '<circle cx="12" cy="12" r="2"></circle>',
+                "Objektif Bisnis",
+                "Membantu satu pengguna (N = 1) memahami pola tidur dan aktivitas fisik yang "
+                "tercatat melalui analisis deskriptif yang terstruktur, dapat ditinjau, serta "
+                "memperhatikan kualitas dan privasi data.",
+            ),
+            (
+                "si-ref-icon-purple",
+                "#d8b4fe",
+                '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>'
+                '<circle cx="9" cy="7" r="4"></circle>'
+                '<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>'
+                '<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+                "Pihak Penerima Manfaat",
+                "Pengguna pemilik data (refleksi rutinitas pribadi) dan pengembang/peneliti "
+                "Data Science (audit pipeline data wearable).",
+            ),
+        ]
+        card_html_items = []
+        for icon_cls, icon_color, svg_inner, card_title, card_body in cards:
+            icon_img = _svg_icon_img(svg_inner, color=icon_color)
+            card_html_items.append(
+                f"""
+                <div class="si-ref-card">
+                  <div class="si-ref-card-head">
+                    <div class="si-ref-icon-box {icon_cls}">{icon_img}</div>
+                    <h3 class="si-ref-card-title">{card_title}</h3>
+                  </div>
+                  <p class="si-ref-card-body">{card_body}</p>
+                </div>
+                """
             )
-        render_alert(
-            "Analisis ini **bukan** alat pemeriksaan medis, tidak mendiagnosis gangguan tidur, "
-            "tidak membuktikan dampak kesehatan/sebab-akibat, dan tidak dapat digeneralisasi "
-            "ke populasi umum (N = 1).",
-            title="Batasan Objektif Bisnis",
-            kind="info",
-            icon=":material/health_and_safety:",
+        st.html(f'<div class="si-ref-grid">{"".join(card_html_items)}</div>')
+        shield_img = _svg_icon_img(
+            '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+            color="#60a5fa",
+        )
+        st.html(
+            f"""
+            <div class="si-ref-callout">
+              <div class="si-ref-callout-icon">{shield_img}</div>
+              <div>
+                <h3 class="si-ref-callout-title">Batasan Objektif Bisnis</h3>
+                <p class="si-ref-callout-body">
+                  Analisis ini <span class="si-ref-underline">bukan</span> alat pemeriksaan medis,
+                  tidak mendiagnosis gangguan tidur, tidak membuktikan dampak
+                  kesehatan/sebab-akibat, dan tidak dapat digeneralisasi ke populasi umum (N = 1).
+                </p>
+              </div>
+            </div>
+            """
         )
     else:
         with render_content_panel(

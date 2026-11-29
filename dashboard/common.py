@@ -98,10 +98,12 @@ def format_datetime_id(value: Any) -> str:
 
 def setup(title: str, subtitle: str = "") -> None:
     """Render shared page heading and explicit research provenance."""
+    if not has_active_real_data():
+        render_page_header(title, subtitle)
+        return
     render_page_header(
         title,
         subtitle,
-        research_label=RESEARCH_LABEL,
         badges=[
             ("N = 1 Personal Data", "blue", ":material/person:"),
             ("10 Tahap Data Science", "violet", ":material/insights:"),
@@ -239,10 +241,22 @@ def render_realtime_watcher() -> None:
         refresh_count = int(st.session_state.get("data_refresh_count", 0))
         last_refresh = st.session_state.get("last_data_refresh_at", snap.checked_at)
         status_mode = f"Aktif ({interval}d)" if enabled else "Nonaktif"
-        st.caption(
-            f"Status: **{status_mode}** · Sumber: {source_label}\n\n"
-            f"Versi: `{snap.version_token[:8]}` · Pembaruan: {refresh_count}×\n\n"
-            f"Terakhir sinkron: {format_datetime_id(last_refresh)}"
+        status_color = "#34d399" if enabled else "#94a3b8"
+        st.html(
+            f"""
+            <div class="si-sync-meta">
+              <div>
+                Status: <span style="color:{status_color};font-weight:500;">{status_mode}</span>
+                • Sumber: <span style="color:#cbd5e1;">{source_label}</span>
+              </div>
+              <div class="si-sync-meta-row">
+                <span>Versi:</span>
+                <span class="si-sync-ver">{snap.version_token[:8]}</span>
+                <span>• Pembaruan: {refresh_count}×</span>
+              </div>
+              <div>Terakhir sinkron: {format_datetime_id(last_refresh)}</div>
+            </div>
+            """
         )
 
     _poll_sources()
@@ -322,11 +336,9 @@ def sidebar_controls() -> None:
         )
 
     with st.sidebar:
-        snap = get_data_snapshot()
         with render_expandable_panel(
-            "Sumber data (CSV)",
-            icon=":material/upload_file:",
-            expanded=not snap.primary_exists,
+            ":blue[:material/description:]\u00a0\u00a0Sumber data (CSV)",
+            expanded=True,
         ):
             uploaded = st.file_uploader(
                 "Upload CSV Samsung Health",
@@ -392,7 +404,7 @@ def sidebar_controls() -> None:
                     st.session_state.pop("uploaded_csv_hash", None)
 
         with render_expandable_panel(
-            "Pengaturan & sync", icon=":material/settings:", expanded=False
+            ":blue[:material/settings:]\u00a0\u00a0Pengaturan & sync", expanded=True
         ):
             render_toggle(
                 "Pembaruan otomatis",
@@ -425,7 +437,22 @@ def sidebar_controls() -> None:
                 ),
             )
 
-        st.caption("Sleep Insights · Non-destruktif (N = 1)")
+        from version import get_version_info
+
+        ver = get_version_info().get("version", "1.2-alpha")
+        st.html(
+            f"""
+            <div class="si-sidebar-footer">
+              <div class="si-sidebar-avatar">DS</div>
+              <div class="si-sidebar-meta">
+                <span class="si-sidebar-meta-title">Samsung Health Pipeline</span>
+                <span class="si-sidebar-meta-ver">
+                  <span class="si-pulse-dot"></span>v{ver}
+                </span>
+              </div>
+            </div>
+            """
+        )
 
 
 def _empty_research_dataset() -> pd.DataFrame:

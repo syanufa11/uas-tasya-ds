@@ -56,53 +56,53 @@ class ColorTokens:
 
 
 LIGHT_COLORS = ColorTokens(
-    primary="#171717",
-    primary_soft="#4F46E5",
-    secondary="#525252",
+    primary="#2563EB",
+    primary_soft="#3B82F6",
+    secondary="#475569",
     accent_cyan="#0891B2",
     accent_cyan_bright="#06B6D4",
     background="#FFFFFF",
-    surface="#FAFAFA",
-    surface_muted="rgba(115, 115, 115, 0.08)",
-    surface_hover="rgba(115, 115, 115, 0.13)",
-    sidebar_bg="#FAFAFA",
-    text_primary="#0A0A0A",
-    text_secondary="#525252",
-    text_muted="#737373",
-    border="#E5E5E5",
-    border_subtle="rgba(115, 115, 115, 0.18)",
-    success="#16A34A",
-    warning="#CA8A04",
-    danger="#E40014",
+    surface="#F8FAFC",
+    surface_muted="rgba(100, 116, 139, 0.08)",
+    surface_hover="rgba(59, 130, 246, 0.08)",
+    sidebar_bg="#F8FAFC",
+    text_primary="#0F172A",
+    text_secondary="#334155",
+    text_muted="#64748B",
+    border="#E2E8F0",
+    border_subtle="rgba(148, 163, 184, 0.25)",
+    success="#10B981",
+    warning="#D97706",
+    danger="#E11D48",
     info="#2563EB",
     violet="#7C3AED",
-    grid="rgba(115, 115, 115, 0.16)",
-    chart_series=("#4F46E5", "#0891B2", "#16A34A", "#D97706", "#E11D48", "#7C3AED"),
+    grid="rgba(100, 116, 139, 0.16)",
+    chart_series=("#3B82F6", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6"),
 )
 
 DARK_COLORS = ColorTokens(
-    primary="#3F3F46",
-    primary_soft="#818CF8",
-    secondary="#A1A1A1",
+    primary="#3B82F6",
+    primary_soft="#60A5FA",
+    secondary="#94A3B8",
     accent_cyan="#0891B2",
     accent_cyan_bright="#22D3EE",
-    background="#09090B",
-    surface="#171717",
-    surface_muted="rgba(255, 255, 255, 0.06)",
-    surface_hover="rgba(255, 255, 255, 0.10)",
-    sidebar_bg="#171717",
-    text_primary="#FAFAFA",
-    text_secondary="#E5E5E5",
-    text_muted="#A1A1A1",
-    border="#262626",
-    border_subtle="rgba(255, 255, 255, 0.10)",
-    success="#4ADE80",
-    warning="#FACC15",
-    danger="#FF6568",
+    background="#090D16",
+    surface="#0D1321",
+    surface_muted="rgba(255, 255, 255, 0.04)",
+    surface_hover="rgba(30, 41, 59, 0.55)",
+    sidebar_bg="#090D16",
+    text_primary="#F1F5F9",
+    text_secondary="#CBD5E1",
+    text_muted="#94A3B8",
+    border="#1E293B",
+    border_subtle="rgba(30, 41, 59, 0.80)",
+    success="#34D399",
+    warning="#FBBF24",
+    danger="#FB7185",
     info="#60A5FA",
-    violet="#AC4BFF",
-    grid="rgba(161, 161, 161, 0.16)",
-    chart_series=("#818CF8", "#22D3EE", "#34D399", "#FBBF24", "#FB7185", "#A78BFA"),
+    violet="#C084FC",
+    grid="rgba(148, 163, 184, 0.16)",
+    chart_series=("#3B82F6", "#22D3EE", "#34D399", "#FBBF24", "#FB7185", "#A78BFA"),
 )
 
 # Legacy-compatible named brand palette (used across charts and existing tests)
@@ -123,7 +123,7 @@ BRAND_PALETTE: dict[str, str] = {
 class TypographyTokens:
     """Font families, size scale, and weight scale."""
 
-    font_sans: str = "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+    font_sans: str = "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
     font_mono: str = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
 
     size_xs: str = "0.75rem"     # 12px

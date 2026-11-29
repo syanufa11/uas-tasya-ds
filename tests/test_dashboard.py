@@ -69,7 +69,7 @@ def test_theme_config_supports_dark_and_light_modes() -> None:
     assert common.PALETTE["cyan"] == "#0891B2"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert config["theme"]["light"]["backgroundColor"] == "#FFFFFF"
-    assert config["theme"]["dark"]["backgroundColor"] == "#09090B"
+    assert config["theme"]["dark"]["backgroundColor"] == "#090D16"
     assert config["theme"]["showWidgetBorder"] is True
     assert config["theme"]["showSidebarBorder"] is True
 
