@@ -23,6 +23,7 @@ st.set_page_config(
 from common import sidebar_controls  # noqa: E402
 from components import NavItem, build_sidebar_navigation  # noqa: E402
 from theme import inject_global_styles  # noqa: E402
+from version import render_app_footer  # noqa: E402
 from views import overview, stages, ui_playground  # noqa: E402
 
 
@@ -124,3 +125,4 @@ sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")
 selected.run()
+render_app_footer()
