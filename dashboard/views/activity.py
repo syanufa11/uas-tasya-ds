@@ -6,9 +6,9 @@ import plotly.express as px
 import streamlit as st
 from charts import show_chart
 from common import PALETTE, analysis_data, empty_state, metric_cards, section_header, setup
+from sot import iqr_outlier_count
 from ui_components import (
     KPIItem,
-    render_data_explorer,
     render_filter_control,
     render_insight_panel,
     render_summary_card,
@@ -17,61 +17,54 @@ from ui_components import (
 )
 
 
-def _iqr_outlier_count(series) -> int:
-    s = series.dropna()
-    if len(s) < 4:
-        return 0
-    q1, q3 = s.quantile(0.25), s.quantile(0.75)
-    iqr = q3 - q1
-    return int(((s < q1 - 1.5 * iqr) | (s > q3 + 1.5 * iqr)).sum())
-
-
-def render() -> None:
-    setup(
-        "Activity Overview",
-        "Distribusi dan tren harian langkah (`step_count`) "
-        "serta waktu aktif (`active_time_minutes`).",
-    )
-    frame = analysis_data()
+def render(df=None, *, embedded: bool = False) -> None:
+    if not embedded:
+        setup(
+            "Activity Overview",
+            "Distribusi dan tren harian langkah (`step_count`) "
+            "serta waktu aktif (`active_time_minutes`).",
+        )
+    frame = analysis_data() if df is None else df
     if frame.empty:
         empty_state()
         return
 
-    step_outliers = _iqr_outlier_count(frame["step_count"])
-    metric_cards(
-        [
-            KPIItem(
-                label="Rata-rata langkah",
-                value=f"{frame['step_count'].mean():,.0f}",
-                caption="langkah / hari",
-                chart_data=frame["step_count"].dropna().tail(30).tolist() or None,
-                chart_type="bar",
-                help_text="Rata-rata jumlah langkah harian pada periode aktif.",
-            ),
-            KPIItem(
-                label="Median langkah",
-                value=f"{frame['step_count'].median():,.0f}",
-                caption="langkah / hari",
-                help_text="Nilai tengah langkah harian (lebih tahan terhadap hari ekstrem).",
-            ),
-            KPIItem(
-                label="Rata-rata active time",
-                value=f"{frame['active_time_minutes'].mean():.1f} mnt",
-                caption="konversi empiris*",
-                chart_data=frame["active_time_minutes"].dropna().tail(30).tolist() or None,
-                chart_type="line",
-                help_text="Rata-rata waktu aktif harian (konversi empiris).",
-            ),
-            KPIItem(
-                label="Outlier 1,5×IQR",
-                value=str(step_outliers),
-                caption="tidak dihapus (non-destruktif)",
-                help_text=(
-                    "Jumlah observasi langkah di luar batas 1,5×IQR yang tetap dipertahankan."
+    step_outliers = iqr_outlier_count(frame["step_count"])
+    if not embedded:
+        metric_cards(
+            [
+                KPIItem(
+                    label="Rata-rata langkah",
+                    value=f"{frame['step_count'].mean():,.0f}",
+                    caption="langkah / hari",
+                    chart_data=frame["step_count"].dropna().tail(30).tolist() or None,
+                    chart_type="bar",
+                    help_text="Rata-rata jumlah langkah harian pada periode aktif.",
                 ),
-            ),
-        ]
-    )
+                KPIItem(
+                    label="Median langkah",
+                    value=f"{frame['step_count'].median():,.0f}",
+                    caption="langkah / hari",
+                    help_text="Nilai tengah langkah harian (lebih tahan terhadap hari ekstrem).",
+                ),
+                KPIItem(
+                    label="Rata-rata active time",
+                    value=f"{frame['active_time_minutes'].mean():.1f} mnt",
+                    caption="konversi empiris*",
+                    chart_data=frame["active_time_minutes"].dropna().tail(30).tolist() or None,
+                    chart_type="line",
+                    help_text="Rata-rata waktu aktif harian (konversi empiris).",
+                ),
+                KPIItem(
+                    label="Outlier 1,5×IQR",
+                    value=str(step_outliers),
+                    caption="tidak dihapus (non-destruktif)",
+                    help_text=(
+                        "Jumlah observasi langkah di luar batas 1,5×IQR yang tetap dipertahankan."
+                    ),
+                ),
+            ]
+        )
 
     with render_toolbar(key="chart_activity"):
         ctrl1, ctrl2 = render_toolbar_columns([3, 2])
@@ -238,17 +231,7 @@ def render() -> None:
         show_chart(box_fig, f"Box plot {metric.lower()} hari kerja vs akhir pekan", height=300)
 
     st.caption(
-        "*Catatan: Satuan `active_time_minutes` masih memiliki keterbatasan verifikasi sumber "
-        "(konversi empiris). Hari dengan nilai 0 tidak otomatis membuktikan perangkat dipakai. "
-        "Outlier 1,5×IQR dipertahankan sesuai pendekatan preprocessing non-destruktif."
-    )
-
-    render_data_explorer(
-        frame,
-        key_prefix="activity",
-        title="Tabel data aktivitas harian",
-        description="Eksplorasi catatan langkah dan waktu aktif harian.",
-        default_columns=["date", "weekday", "step_count", "active_time_minutes", "is_weekend"],
-        filename="samsung_health_activity_filtered.csv",
-        alt="Aktivitas harian Samsung Health",
+        "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris; "
+        "outlier 1,5×IQR dipertahankan (non-destruktif). Untuk eksplorasi records harian, "
+        "lihat halaman *Ringkasan & Peta 10 Tahap*."
     )

@@ -82,7 +82,7 @@ def test_models_have_no_fitted_state_and_preprocessing_is_in_pipeline():
     assert "scaler" in specs["LinearRegression"].named_steps
 
 
-def test_public_model_page_has_no_private_imports_or_fake_metrics():
+def test_public_model_page_renders_metrics_and_charts():
     from streamlit.testing.v1 import AppTest
 
     root = Path(__file__).resolve().parents[1]
@@ -92,8 +92,10 @@ def test_public_model_page_has_no_private_imports_or_fake_metrics():
     assert not at.exception
     tables = at.table or at.dataframe
     assert len(tables) == 1
-    assert "Ditangguhkan" in tables[0].value.to_string()
-    assert not at.get("plotly_chart")
+    table_text = tables[0].value.to_string()
+    assert "LinearRegression" in table_text
+    assert "RandomForestRegressor" in table_text
+    assert len(at.get("plotly_chart")) >= 3
 
 
 def test_private_model_report_forbidden_in_git():

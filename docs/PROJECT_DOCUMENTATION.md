@@ -4587,3 +4587,72 @@ with render_chart_card("Tren Durasi Tidur", "Durasi tidur harian"):
 ### 5. Hasil Pengujian
 
 - Seluruh unit test, integration test (`AppTest`), dan pemeriksaan lint (`ruff`) dijalankan tanpa mengubah data, perhitungan, atau nilai statistik penelitian.
+
+
+---
+
+## Full Website Content Audit, Information Deduplication & Lecturer 10-Stage Alignment (2026-11-29)
+
+### 1. Hasil Audit Website (`https://sleep-insights-tasya.streamlit.app/`)
+
+Audit langsung melalui browser Chrome dilakukan terhadap seluruh 7 halaman pada website aktif (`Dashboard`, `Sleep Overview & Patterns`, `Activity Overview`, `Sleep vs Activity`, `Data Quality`, `Model Evaluation`, `Methodology`) pada viewport desktop dan mobile (390×844px), disertai audit kode sumber (`dashboard/`, `src/`) dan verifikasi angka langsung terhadap dataset kanonik (`data_processed/samsung_health_merged.csv`, `data_transformed/transformation_summary.json`, `reports/focused_analysis/focused_analysis_summary.json`).
+
+**Temuan Kritis Audit:**
+- **Ketidaksesuaian Sumber Data (Cloud vs Lokal):** Website online berjalan pada mode **`Synthetic Fallback`** karena berkas lokal `data_processed/samsung_health_merged.csv` tidak disertakan di deployment publik demi privasi. Akibatnya, halaman dinamis menampilkan angka sintetis (`414` tidur valid, `0` hilang, `0` outlier, rata-rata tidur `420,2` mnt, rata-rata langkah `6.288`, Pearson `r = 0,0126`), sementara teks statis di `Methodology` dan `Sleep vs Activity` menyebut angka dataset kanonik (`413` tidur valid, `1` hilang pada `2026-10-28`, `16` outlier langkah, `r = 0,9968`).
+- **Struktur Belum Mengikuti 10 Tahapan Dosen:** Website sebelumnya menggunakan 7 halaman tematik umum tanpa pemetaan eksplisit ke 10 tahapan dan sub-tahapan akademik (`1.1`–`10.2`).
+- **Tampilan Mobile:** Sidebar default terbuka menutup ~70% lebar layar pada 390px hingga ditutup manual; setelah ditutup, komponen menumpuk vertikal secara responsif.
+
+### 2. Daftar Duplikasi Informasi & Data serta Keputusan Audit
+
+| Lokasi Sebelumnya | Informasi / Data Duplikat | Keputusan | Alasan |
+| --- | --- | --- | --- |
+| `Dashboard`, `Sleep`, `Activity`, `Sleep vs Activity` | 4 tabel `render_data_explorer` terpisah untuk 414 baris harian yang sama | **CONSOLIDATE** | Dipusatkan menjadi 1 `Eksplorasi dataset terfilter` di *Ringkasan & Peta 10 Tahap*; halaman lain merujuk ke sana. |
+| `Dashboard` & `Sleep` & `Activity` | KPI `Rata-rata durasi tidur`, `Rata-rata langkah`, `Rata-rata active time` berulang | **CONSOLIDATE** | Hero KPI hanya di *Ringkasan Eksekutif*; Tahap 3.2 menampilkan tabel statistik deskriptif kanonik tanpa mengulang KPI hero. |
+| `Activity` & `Data Quality` | Fungsi deteksi outlier (`_iqr_outlier_count` vs `_iqr_outliers`) duplikat | **CONSOLIDATE** | Dipusatkan pada `dashboard/sot.py` (`iqr_outlier_count`) sebagai Single Source of Truth. |
+| `Sleep vs Activity` | Panel `Interpretasi asosiasi eksploratif` menyalin 4 nilai KPI secara verbatim | **REVISE** | Fokus pada interpretasi metodologis dan analisis subgroup/kuartil tanpa menyalin KPI mentah. |
+| `Dashboard`, `Activity`, `Sleep vs Activity`, `Data Quality`, `Model Evaluation`, `Methodology` | Disclaimer `active_time_minutes` konversi empiris diulang penuh di 6 halaman | **REFERENCE** | Penjelasan rinci ditempatkan pada Tahap 2, 5, dan 7; halaman visualisasi cukup menyertakan catatan kaki ringkas. |
+| `Methodology` vs Halaman Dinamis | Angka hardcoded kanonik (`413` tidur, `16` outlier) bentrok saat mode `Synthetic Fallback` | **REVISE** | Ditambahkan banner transparansi otomatis saat `Synthetic Fallback` aktif untuk membedakan data demo vs audit lokal. |
+| `Data Quality` & `Tahap 5` | Kamus data 6 kolom sebagian | **CONSOLIDATE** | Diperluas menjadi kamus 12 atribut kanonik tunggal di `dashboard/sot.py` (`CANONICAL_DATA_DICTIONARY`) dan ditampilkan pada Tahap 5.2. |
+
+### 3. Struktur Website Sebelum dan Sesudah
+
+- **Sebelum (7 halaman tematik):** `Dashboard`, `Sleep Overview & Patterns`, `Activity Overview`, `Sleep vs Activity`, `Data Quality`, `Model Evaluation`, `Methodology`.
+- **Sesudah (1 Ringkasan Eksekutif + 10 Tahapan Dosen berurutan dalam 5 grup sidebar):**
+  1. **Ringkasan Eksekutif:** `Ringkasan & Peta 10 Tahap`
+  2. **Tahap 1–2: Bisnis & Data:** `1. Business Understanding` (1.1–1.2), `2. Mengumpulkan Data` (2.1–2.3)
+  3. **Tahap 3–4: Telaah & Validasi:** `3. Menelaah Data` (3.1–3.3), `4. Memvalidasi Data` (4.1–4.2)
+  4. **Tahap 5–7: Persiapan & Konstruksi:** `5. Menentukan Objek Data` (5.1–5.2), `6. Membersihkan Data` (6.1–6.2), `7. Mengkonstruksi Data` (7.1–7.3)
+  5. **Tahap 8–10: Label, Model & Evaluasi:** `8. Menentukan Label Data` (8.1–8.2), `9. Membangun Model` (9.1–9.2), `10. Mengevaluasi Hasil Pemodelan` (10.1–10.2)
+
+### 4. Pemetaan 10 Tahapan Dosen & Status Metodologis
+
+| Tahap | Sub-tahapan | Status | Bukti / Alasan |
+| --- | --- | --- | --- |
+| **1. Business Understanding** | 1.1, 1.2 | `COMPLETED` | Objektif bisnis personal (N = 1) & tujuan teknis deskriptif/eksploratif terdokumentasi. |
+| **2. Mengumpulkan Data** | 2.1, 2.2, 2.3 | `PARTIALLY COMPLETED` | Dataset gabungan 740×12 tersedia, tetapi batas agregasi harian & timezone sumber mentah belum terkonfirmasi. |
+| **3. Menelaah Data** | 3.1, 3.2, 3.3 | `COMPLETED` | Tipe variabel, tabel statistik deskriptif kanonik, visualisasi pola tidur/aktivitas/korelasi, dan laporan interpretatif lengkap. |
+| **4. Memvalidasi Data** | 4.1, 4.2 | `COMPLETED` | Pengecekan missing values (321/740 penuh; 1/414 utama), 0 duplikasi, rentang nilai, dan rekomendasi non-destruktif selesai. |
+| **5. Menentukan Objek Data** | 5.1, 5.2 | `COMPLETED` | Kriteria inklusi/eksklusi, pembedaan dataset mentah/gabungan/terpilih, dan kamus 12 atribut kanonik tersedia. |
+| **6. Membersihkan Data** | 6.1, 6.2 | `COMPLETED` | Cleaning non-destruktif terverifikasi (653 → 649 sesi kandidat; 0 imputasi; 16 outlier dipertahankan). |
+| **7. Mengkonstruksi Data** | 7.1, 7.2, 7.3 | `PARTIALLY COMPLETED` | Dataset EDA (740×22) terbentuk, namun konversi `active_time_minutes` empiris & `preprocessing_fitted: false`. |
+| **8. Menentukan Label Data** | 8.1, 8.2 | `BLOCKED` | 0/419 pasangan fitur–target lolos verifikasi temporal bebas leakage; tidak ada label sintetis dibuat. |
+| **9. Membangun Model** | 9.1, 9.2 | `BLOCKED` | Supervised regression `BLOCKED` (0 sampel training); K-Means `NOT APPLICABLE`. |
+| **10. Mengevaluasi Hasil Pemodelan** | 10.1, 10.2 | `BLOCKED` | Inferensi & metrik evaluasi (MAE, RMSE, R²) tidak dijalankan karena belum ada model valid. |
+
+### 5. Single Source of Truth (SSOT) & Perubahan Kode
+
+- **File baru:**
+  - `dashboard/sot.py`: Pusat `STAGE_REGISTRY`, `CANONICAL_AUDIT_FACTS`, `CANONICAL_DATA_DICTIONARY`, `compute_descriptive_table`, `compute_quality_audit`, `compute_correlations`, `compute_quartile_summary`, `iqr_outlier_count`, `format_decimal_hour`.
+  - `dashboard/views/stages.py`: Implementasi seluruh 10 tahapan dosen (`render_stage_1` s.d. `render_stage_10`) dengan tab sub-tahapan (`1.1`–`10.2`) dan status transparan.
+  - `tests/test_10_stages.py`: Automated AppTest untuk `dashboard/app.py`, 10 tahapan dosen, dan 7 legacy views.
+- **File diperbarui:**
+  - `dashboard/app.py`: Reorganisasi navigasi sidebar ke 10 tahapan dosen dalam 5 grup logis.
+  - `dashboard/views/overview.py`: Ringkasan Eksekutif + Peta 10 Tahap + Banner transparansi `Synthetic Fallback` + 1 `render_data_explorer` terpusat.
+  - `dashboard/views/patterns.py`, `dashboard/views/activity.py`, `dashboard/views/relationship.py`, `dashboard/views/quality.py`: Deduplikasi formula ke `sot.py`, penghapusan 3 data explorer duplikat, dan dukungan mode `embedded=True` untuk Tahap 3.2.
+
+### 6. Hasil Pengujian & Keterbatasan Tersisa
+
+- **Pengujian:** Seluruh 18 skenario `streamlit.testing.v1.AppTest` (`app.py`, Tahap 1–10, dan 7 legacy views) diverifikasi berjalan tanpa exception.
+- **Keterbatasan Tersisa:**
+  1. Deployment Streamlit Cloud publik menggunakan `Synthetic Fallback` selama `data_processed/samsung_health_merged.csv` tetap privat (ditangani secara transparan melalui banner peringatan).
+  2. Tahap 8, 9, dan 10 tetap berstatus `BLOCKED` hingga kontrak data mentah Samsung Health (batas agregasi harian, timezone, finalisasi, dan target prospektif) diverifikasi.

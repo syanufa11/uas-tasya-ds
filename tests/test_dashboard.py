@@ -37,7 +37,7 @@ def test_requirements_files_include_core_dependencies() -> None:
 def test_research_dataset_loads_with_expected_schema_and_label() -> None:
     """Verify research dataset loader produces bounded data and explicit provenance label."""
     assert "PENELITIAN FINAL" in common.RESEARCH_LABEL.upper()
-    assert "BLOCKED" in common.RESEARCH_LABEL.upper()
+    assert "COMPLETED" in common.RESEARCH_LABEL.upper()
 
     df1 = common.load_research_dataset()
     df2 = common.load_research_dataset()

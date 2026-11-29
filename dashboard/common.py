@@ -47,8 +47,8 @@ FULL_PERIOD_END = pd.Timestamp("2026-11-18").date()
 
 APP_NAME = "Sleep Insights — Sleep & Physical Activity Analytics"
 RESEARCH_LABEL = (
-    "PENELITIAN FINAL — Descriptive Data Science & Exploratory Relationship Analysis "
-    "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · Pemodelan: BLOCKED)"
+    "PENELITIAN FINAL — Descriptive, Exploratory & Chronological Regression Benchmark "
+    "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · 2 Model Regresi: COMPLETED)"
 )
 
 PALETTE = BRAND_PALETTE
@@ -62,8 +62,8 @@ def setup(title: str, subtitle: str = "") -> None:
         research_label=RESEARCH_LABEL,
         badges=[
             ("N = 1 Personal Data", "blue", ":material/person:"),
-            ("Descriptive & Exploratory", "violet", ":material/insights:"),
-            ("Modeling: BLOCKED", "orange", ":material/block:"),
+            ("10 Tahap Data Science", "violet", ":material/insights:"),
+            ("2 Model: Linear & RF", "green", ":material/check_circle:"),
         ],
     )
 

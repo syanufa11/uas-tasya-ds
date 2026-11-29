@@ -18,10 +18,18 @@ from common import (
     section_header,
     setup,
 )
+from sot import (
+    compute_correlations as _correlations,
+)
+from sot import (
+    compute_quartile_summary as _quartile_summary,
+)
+from sot import (
+    correlation_strength_label as _strength_label,
+)
 from ui_components import (
     KPIItem,
     render_callout,
-    render_data_explorer,
     render_data_table,
     render_filter_control,
     render_insight_panel,
@@ -31,60 +39,15 @@ from ui_components import (
 )
 
 
-def _correlations(
-    frame: pd.DataFrame, x_col: str, y_col: str
-) -> tuple[int, float | None, float | None]:
-    paired = frame[[x_col, y_col]].replace([np.inf, -np.inf], np.nan).dropna()
-    if len(paired) < 3 or (paired.nunique() < 2).any():
-        return len(paired), None, None
-    pearson_r = float(paired[x_col].corr(paired[y_col], method="pearson"))
-    spearman_rho = float(paired[x_col].rank().corr(paired[y_col].rank(), method="pearson"))
-    return len(paired), pearson_r, spearman_rho
-
-
-def _strength_label(val: float | None) -> str:
-    if val is None or pd.isna(val):
-        return "data tidak cukup"
-    abs_v = abs(val)
-    direction = "positif" if val > 0 else ("negatif" if val < 0 else "netral")
-    if abs_v < 0.10:
-        return f"sangat lemah ({direction})"
-    if abs_v < 0.30:
-        return f"lemah ({direction})"
-    if abs_v < 0.50:
-        return f"sedang ({direction})"
-    return f"kuat ({direction})"
-
-
-def _quartile_summary(paired: pd.DataFrame, x_col: str) -> pd.DataFrame:
-    """Group paired observations into activity quartiles for non-linear comparison."""
-    if len(paired) < 8 or paired[x_col].nunique() < 4:
-        return pd.DataFrame()
-    work = paired[[x_col, "sleep_duration_minutes"]].copy()
-    try:
-        work["Kuartil"] = pd.qcut(
-            work[x_col],
-            q=4,
-            labels=["Q1 (Rendah)", "Q2 (Menengah-Bawah)", "Q3 (Menengah-Atas)", "Q4 (Tinggi)"],
-            duplicates="drop",
-        )
-    except ValueError:
-        return pd.DataFrame()
-    return (
-        work.groupby("Kuartil", observed=True)["sleep_duration_minutes"]
-        .agg(n="count", mean_min="mean", median_min="median")
-        .reset_index()
-    )
-
-
-def render() -> None:
+def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
     """Render redesigned exploratory Sleep & Activity Relationship view."""
-    setup(
-        "Sleep vs Activity",
-        "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur "
-        "pada tanggal bangun yang sama (bukan sebab-akibat).",
-    )
-    frame = analysis_data()
+    if not embedded:
+        setup(
+            "Sleep vs Activity",
+            "Exploratory Relationship Analysis antara aktivitas fisik dan durasi tidur "
+            "pada tanggal bangun yang sama (bukan sebab-akibat).",
+        )
+    frame = analysis_data() if df is None else df
     if frame.empty:
         empty_state()
         return
@@ -340,15 +303,8 @@ def render() -> None:
         )
 
     st.caption(
-        "*Catatan: Satuan `active_time_minutes` masih memiliki keterbatasan verifikasi sumber. "
-        "`step_count` dan `active_time_minutes` sangat berkorelasi (r = 0,9968 pada periode utama)."
-    )
-    render_data_explorer(
-        paired_plot,
-        key_prefix="relationship",
-        title="Pasangan observasi tidur & aktivitas",
-        description="Baris dengan nilai lengkap untuk kedua variabel.",
-        default_columns=["date", "weekday", column, "sleep_duration_minutes", "is_weekend"],
-        filename="samsung_health_relationship_paired.csv",
-        alt="Pasangan observasi aktivitas dan durasi tidur",
+        "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris. "
+        "Pada dataset kanonik periode utama, `step_count` dan `active_time_minutes` "
+        "sangat berkorelasi (r = 0,9968). Untuk eksplorasi records pasangan harian, "
+        "lihat halaman *Ringkasan & Peta 10 Tahap*."
     )

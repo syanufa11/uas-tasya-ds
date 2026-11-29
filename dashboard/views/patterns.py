@@ -15,7 +15,6 @@ from common import (
 )
 from ui_components import (
     render_callout,
-    render_data_explorer,
     render_data_table,
     render_toggle,
     render_toolbar,
@@ -248,25 +247,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = False) -> None:
     render_callout(
         "Observasi dengan nilai tidur hilang **tidak diimputasi menjadi nol**. "
         "Tahapan tidur (REM/Deep), Sleep Score, dan Sleep Efficiency tidak tersedia "
-        "pada ekspor dataset Samsung Health ini.",
+        "pada ekspor dataset Samsung Health ini. Untuk eksplorasi records harian, "
+        "lihat **Eksplorasi Dataset Terfilter** pada halaman *Ringkasan & Peta 10 Tahap*.",
         title="Batasan data tidur",
         kind="info",
-    )
-
-    render_data_explorer(
-        sleep_df,
-        key_prefix="sleep_patterns",
-        title="Eksplorasi catatan tidur",
-        description="Cari malam tertentu, pilih kolom, atau unduh catatan tidur terfilter.",
-        default_columns=[
-            "date",
-            "weekday",
-            "sleep_duration_minutes",
-            "duration_h",
-            "bedtime_hour",
-            "wake_hour",
-            "is_weekend",
-        ],
-        filename="samsung_health_sleep_patterns.csv",
-        alt="Tabel catatan tidur Samsung Health sesuai filter aktif",
     )

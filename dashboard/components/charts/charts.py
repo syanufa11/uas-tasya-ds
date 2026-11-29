@@ -106,7 +106,7 @@ def render_plotly_chart(
         figure,
         width="stretch",
         alt=alt_text,
-        config={"displaylogo": False, "scrollZoom": False},
+        config={"displaylogo": False, "scrollZoom": False, "displayModeBar": "hover"},
     )
 
 

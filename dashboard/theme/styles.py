@@ -37,6 +37,8 @@ def build_global_css(mode: ThemeMode | None = None) -> str:
     tag_bg = "#262626" if is_dark else "#f4f4f5"
     tag_text = "#fafafa" if is_dark else "#171717"
     tag_border = "rgba(255, 255, 255, 0.14)" if is_dark else "#e5e5e5"
+    card_bg = "#141416" if is_dark else "#ffffff"
+    card_border = "rgba(255, 255, 255, 0.10)" if is_dark else "rgba(0, 0, 0, 0.08)"
     return f"""
 <style>
 :root {{
@@ -111,8 +113,9 @@ h1, h2, h3, h4 {{
 
 /* Consistent AdminCN / shadcn bordered card surfaces */
 [data-testid="stVerticalBlockBorderWrapper"] {{
+  background-color: {card_bg};
   border-radius: var(--si-radius-card);
-  border-color: var(--si-border-subtle);
+  border-color: {card_border};
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}
@@ -210,13 +213,24 @@ span[data-baseweb="tag"] *,
   border-radius: 0.625rem;
 }}
 
-/* Clean floating Plotly Modebar styled like Streamlit's DataFrame hover toolbar */
+/* Unified Global Chart & DataFrame Hover Toolbar (matches native Streamlit ElementToolbar) */
 .js-plotly-plot .plotly .modebar {{
-  background-color: {tab_active_bg} !important;
+  background-color: {tab_track_bg} !important;
   border: 1px solid {tab_active_border} !important;
   border-radius: 0.5rem !important;
-  padding: 2px 4px !important;
+  padding: 2px 6px !important;
   box-shadow: {tab_active_shadow} !important;
+  transition: opacity var(--si-motion-fast) var(--si-motion-ease);
+}}
+
+.js-plotly-plot .plotly .modebar.modebar--hover {{
+  opacity: 0 !important;
+  pointer-events: none;
+}}
+
+.js-plotly-plot:hover .plotly .modebar.modebar--hover {{
+  opacity: 1 !important;
+  pointer-events: auto;
 }}
 
 .js-plotly-plot .plotly .modebar-group {{
@@ -436,7 +450,9 @@ img[data-testid="stLogo"] {{
 
 /* Tabular numerals & calm AdminCN KPI cards */
 [data-testid="stMetric"] {{
+  background-color: {card_bg};
   border-radius: var(--si-radius-card);
+  border-color: {card_border};
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}

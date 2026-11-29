@@ -1,0 +1,1158 @@
+"""Lecturer's 10 Data Science Stages (1.1 – 10.2) with Single Source of Truth metrics.
+
+Every stage presents exact academic headings, sub-stage tabs, honest status badges
+(COMPLETED / PARTIALLY COMPLETED / BLOCKED / NOT APPLICABLE), and auditable evidence
+without duplicating KPIs, tables, or data explorers across pages.
+"""
+
+from __future__ import annotations
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+from charts import show_altair_chart
+from common import (
+    PALETTE,
+    analysis_data,
+    empty_state,
+    get_data_snapshot,
+    load_focused_summary,
+    metric_cards,
+    section_header,
+    setup,
+)
+from components import (
+    KPIItem,
+    render_alert,
+    render_badge,
+    render_content_panel,
+    render_data_table,
+    render_tabs,
+)
+from sot import (
+    CANONICAL_AUDIT_FACTS,
+    CANONICAL_DATA_DICTIONARY,
+    STAGE_BY_NUMBER,
+    compute_descriptive_table,
+    compute_quality_audit,
+)
+
+from views import activity, consistency, patterns, relationship
+
+
+def _stage_header(stage_num: int, subtitle: str) -> None:
+    """Render standardized page header + explicit academic stage status badge."""
+    info = STAGE_BY_NUMBER[stage_num]
+    setup(info.title, subtitle)
+    col_status, col_evidence = st.columns([1.4, 4.6], vertical_alignment="center")
+    with col_status:
+        render_badge(
+            f"Status: {info.status}",
+            variant=info.status_color,
+            icon=info.icon,
+        )
+    with col_evidence:
+        st.caption(f"**Bukti & Sumber:** {info.evidence}")
+
+
+def _fallback_notice_if_needed() -> None:
+    """Display transparent notice if app is running on synthetic fallback instead of local CSV."""
+    snap = get_data_snapshot()
+    if not snap.primary_exists:
+        render_alert(
+            "Aplikasi saat ini berjalan pada **Synthetic Fallback** karena berkas lokal "
+            "`data_processed/samsung_health_merged.csv` tidak disertakan pada deployment publik "
+            "demi privasi. Angka audit kanonik (740 hari / 414 periode utama / 413 tidur valid) "
+            "merujuk pada hasil audit dataset lokal yang terdokumentasi.",
+            title="Transparansi Sumber Data (Cloud Demo vs Audit Lokal)",
+            kind="warning",
+            icon=":material/info:",
+        )
+
+
+# =============================================================================
+# TAHAP 1: BUSINESS UNDERSTANDING
+# =============================================================================
+def render_stage_1() -> None:
+    """1. Business Understanding (1.1 & 1.2)."""
+    _stage_header(
+        1,
+        "Perumusan objektif bisnis personal (N = 1) dan tujuan teknis Data Science.",
+    )
+    tab = render_tabs(
+        [
+            "1.1 Menentukan Objektif Bisnis",
+            "1.2 Menentukan Tujuan Teknis Data Science",
+        ],
+        key="stage1_tab",
+        default="1.1 Menentukan Objektif Bisnis",
+        label="Sub-tahap Business Understanding",
+    )
+
+    if tab.startswith("1.1"):
+        with render_content_panel("Latar Belakang & Permasalahan", icon=":material/flag:"):
+            st.markdown(
+                "- **Latar belakang:** Samsung Health merekam aktivitas fisik dan tidur secara "
+                "berkala, namun catatan mentah yang tersebar per hari/sesi sulit dibaca utuh.\n"
+                "- **Permasalahan:** Pengguna kesulitan merangkum rutinitas harian, mengenali "
+                "variasi hari kerja vs akhir pekan, mengidentifikasi hari tanpa data lengkap, "
+                "serta membedakan pola deskriptif dari klaim sebab-akibat.\n"
+                "- **Objektif Bisnis:** Membantu satu pengguna (N = 1) memahami pola tidur dan "
+                "aktivitas fisik yang tercatat melalui analisis deskriptif yang terstruktur, dapat "
+                "ditinjau, serta memperhatikan kualitas dan privasi data.\n"
+                "- **Pihak Penerima Manfaat:** Pengguna pemilik data (refleksi rutinitas pribadi) "
+                "dan pengembang/peneliti Data Science (audit pipeline data wearable)."
+            )
+        render_alert(
+            "Analisis ini **bukan** alat pemeriksaan medis, tidak mendiagnosis gangguan tidur, "
+            "tidak membuktikan dampak kesehatan/sebab-akibat, dan tidak dapat digeneralisasi "
+            "ke populasi umum (N = 1).",
+            title="Batasan Objektif Bisnis",
+            kind="info",
+            icon=":material/health_and_safety:",
+        )
+    else:
+        with render_content_panel(
+            "Tujuan Teknis & Pemisahan Jenis Analisis", icon=":material/track_changes:"
+        ):
+            render_data_table(
+                pd.DataFrame(
+                    [
+                        {
+                            "Jenis Analisis": "Deskriptif",
+                            "Status": "Dijalankan (Utama)",
+                            "Metode Aktual": (
+                                "Mean, SD, Median, Q1–Q3, IQR, statistik sirkular jam "
+                                "tidur/bangun, tren bulanan/kuartalan."
+                            ),
+                            "Pertanyaan Analitis": (
+                                "Bagaimana distribusi durasi tidur, jadwal tidur–bangun, "
+                                "dan langkah harian?"
+                            ),
+                        },
+                        {
+                            "Jenis Analisis": "Eksploratif & Korelasional",
+                            "Status": "Dijalankan (Utama)",
+                            "Metode Aktual": (
+                                "Perbandingan hari kerja vs akhir pekan, kuartil aktivitas, "
+                                "Pearson r & Spearman ρ (non-kausal)."
+                            ),
+                            "Pertanyaan Analitis": (
+                                "Apakah durasi tidur dan aktivitas fisik tampak berubah "
+                                "bersama pada hari yang sama?"
+                            ),
+                        },
+                        {
+                            "Jenis Analisis": "Pemodelan Prediktif (Supervised Regression)",
+                            "Status": "BLOCKED (Ditangguhkan)",
+                            "Metode Aktual": (
+                                "Kandidat: DummyRegressor, LinearRegression, "
+                                "RandomForestRegressor (belum dilatih)."
+                            ),
+                            "Pertanyaan Analitis": (
+                                "Belum layak dijawab sebelum kontrak temporal & target "
+                                "prospektif terverifikasi."
+                            ),
+                        },
+                    ]
+                ),
+                alt="Pemetaan tujuan teknis dan metode analisis Data Science",
+            )
+
+
+# =============================================================================
+# TAHAP 2: MENGUMPULKAN DATA
+# =============================================================================
+def render_stage_2() -> None:
+    """2. Mengumpulkan Data (2.1, 2.2, 2.3)."""
+    _stage_header(
+        2,
+        "Kebutuhan data, ekstraksi sumber Samsung Health, dan integrasi dataset harian.",
+    )
+    tab = render_tabs(
+        [
+            "2.1 Menentukan Kebutuhan Data",
+            "2.2 Mengambil Data",
+            "2.3 Mengintegrasikan Data",
+        ],
+        key="stage2_tab",
+        default="2.1 Menentukan Kebutuhan Data",
+        label="Sub-tahap Mengumpulkan Data",
+    )
+
+    if tab.startswith("2.1"):
+        with render_content_panel("Kebutuhan Variabel & Sumber Data", icon=":material/checklist:"):
+            st.markdown(
+                "- **Sumber Data:** Ekspor personal Samsung Health (satu individu, N = 1).\n"
+                "- **Variabel Tidur:** `sleep_duration_minutes`, `sleep_interval_minutes`, "
+                "`sleep_start_local`, `sleep_end_local`, `bedtime_hour`, `wake_hour`, "
+                "`secondary_sleep_session_count`.\n"
+                "- **Variabel Aktivitas Fisik:** `step_count` dan `active_time_minutes`.\n"
+                "- **Konteks Kalender:** `date`, `day_of_week`, `is_weekend`.\n"
+                "- **Periode Pengumpulan:** Cakupan penuh **9 November 2024 – 18 November 2026** "
+                "(740 hari kalender); Periode analisis utama **1 Oktober 2025 – 18 November 2026** "
+                "(414 hari kalender dengan cakupan tidur konsisten)."
+            )
+    elif tab.startswith("2.2"):
+        metric_cards(
+            [
+                KPIItem(
+                    "Sesi tidur sumber",
+                    str(CANONICAL_AUDIT_FACTS["raw_sleep_sessions_historical"]),
+                    "catatan historis ekspor",
+                ),
+                KPIItem(
+                    "Sesi kandidat bersih",
+                    str(CANONICAL_AUDIT_FACTS["cleaned_sleep_sessions"]),
+                    "setelah aturan pipeline",
+                ),
+                KPIItem(
+                    "Hari kalender penuh",
+                    str(CANONICAL_AUDIT_FACTS["full_rows"]),
+                    str(CANONICAL_AUDIT_FACTS["full_period_label"]),
+                ),
+                KPIItem(
+                    "Atribut gabungan",
+                    str(CANONICAL_AUDIT_FACTS["full_cols"]),
+                    "format CSV kanonik",
+                ),
+            ]
+        )
+        with render_content_panel("Proses Pengambilan Data", icon=":material/download:"):
+            st.markdown(
+                "- **Entitas Sumber Tidur:** `com.samsung.shealth.sleep` "
+                "(`start_time`, `end_time`, `time_offset`, `sleep_duration`).\n"
+                "- **Entitas Sumber Aktivitas:** `com.samsung.shealth.activity.day_summary` "
+                "(`day_time`, `step_count`, `active_time`).\n"
+                "- **Format & Lokasi Kanonik:** `data_processed/samsung_health_merged.csv` "
+                "(740 baris × 12 kolom).\n"
+                "- **Catatan Privasi & Audit:** Direktori ekspor mentah `samsunghealth_*` "
+                "disimpan lokal dan tidak dipublikasikan. Ringkasan metadata aktif dapat "
+                "dilihat pada panel **Informasi Dataset** di halaman "
+                "*Ringkasan & Peta 10 Tahap*."
+            )
+    else:
+        with render_content_panel(
+            "Proses & Keterbatasan Integrasi Data", icon=":material/merge_type:"
+        ):
+            st.markdown(
+                "- **Kunci Penggabungan (Join Key):** `date` "
+                "(tanggal kalender harian berformat `dd/mm/yyyy`).\n"
+                "- **Granularitas:** 1 baris = 1 tanggal kalender "
+                "(tanggal bangun lokal `Asia/Jakarta` untuk sesi tidur utama).\n"
+                "- **Aturan Sesi Tidur:** Memilih 1 sesi terpanjang per tanggal bangun "
+                "(seri: awal UTC paling awal); sesi tambahan dicatat di "
+                "`secondary_sleep_session_count`.\n"
+                "- **Hasil Integrasi:** 740 baris kalender berurutan (0 duplikasi tanggal), "
+                "649 sesi tidur kandidat, 419 nilai `sleep_duration_minutes` terisi, "
+                "dan 321 kosong."
+            )
+        render_alert(
+            "**Catatan Temporal & Timezone:** Penggabungan berdasarkan tanggal kalender yang sama "
+            "digunakan untuk eksplorasi deskriptif (EDA) dan tidak mengasumsikan urutan "
+            "sebab-akibat bahwa seluruh aktivitas fisik terjadi *sebelum* sesi tidur. "
+            "Karena ekspor ringkasan harian Samsung Health tidak menyertakan metadata "
+            "batas jam agregasi eksplisit (`00:00–23:59` UTC vs lokal) maupun waktu "
+            "sinkronisasi perangkat, analisis hubungan temporal/prediktif dimitigasi "
+            "menggunakan penyelarasan tanggal aktivitas sebelumnya "
+            "(`prior_activity_dates` / *lag* H-1).",
+            title="Batasan Metodologi Temporal & Timezone",
+            kind="info",
+            icon=":material/schedule:",
+        )
+
+
+# =============================================================================
+# TAHAP 3: MENELAAH DATA
+# =============================================================================
+def render_stage_3() -> None:
+    """3. Menelaah Data (3.1, 3.2, 3.3) — Single home for descriptive stats & visual EDA."""
+    _stage_header(
+        3,
+        "Analisis tipe/relasi variabel, karakteristik statistik, pola tidur–aktivitas, "
+        "dan laporan telaah.",
+    )
+    _fallback_notice_if_needed()
+    df = analysis_data()
+    if df.empty:
+        empty_state()
+        return
+
+    tab = render_tabs(
+        [
+            "3.1 Tipe & Relasi Data Statistik",
+            "3.2 Karakteristik Data Statistik",
+            "3.3 Laporan Telaah Data Statistik",
+        ],
+        key="stage3_tab",
+        default="3.2 Karakteristik Data Statistik",
+        label="Sub-tahap Menelaah Data",
+    )
+
+    if tab.startswith("3.1"):
+        section_header(
+            "Struktur, Tipe Variabel & Kandidat Analisis",
+            "Ringkasan tipe numerik, kategorikal, dan peran analitis setiap kolom.",
+            icon=":material/schema:",
+        )
+        type_rows = [
+            {
+                "Variabel": item["Atribut"],
+                "Tipe Statistik": item["Tipe"],
+                "Skala/Satuan": item["Satuan"],
+                "Peran Analisis": item["Peran"],
+            }
+            for item in CANONICAL_DATA_DICTIONARY
+        ]
+        render_data_table(pd.DataFrame(type_rows), alt="Tabel tipe dan peran statistik variabel")
+        render_alert(
+            "`step_count` dan `active_time_minutes` memiliki kolinearitas sangat tinggi "
+            "(r = 0,9968 pada periode utama kanonik), sedangkan relasi keduanya terhadap "
+            "`sleep_duration_minutes` bersifat eksploratif pada tanggal bangun yang sama.",
+            title="Relasi Antarvariabel",
+            kind="info",
+        )
+    elif tab.startswith("3.2"):
+        section_header(
+            "Tabel Statistik Deskriptif Kanonik",
+            "Satu-satunya tabel statistik deskriptif utama di aplikasi "
+            "(mengikuti filter periode aktif).",
+            icon=":material/table_chart:",
+        )
+        desc_df = compute_descriptive_table(df)
+        render_data_table(desc_df, alt="Tabel statistik deskriptif kanonik")
+
+        eda_sub = render_tabs(
+            [
+                "Pola Tidur",
+                "Konsistensi Tidur",
+                "Aktivitas Fisik",
+                "Relasi Tidur vs Aktivitas",
+            ],
+            key="stage3_eda_sub",
+            default="Pola Tidur",
+            label="Visualisasi Karakteristik Data",
+        )
+        if eda_sub == "Pola Tidur":
+            patterns.render(df=df, embedded=True)
+        elif eda_sub == "Konsistensi Tidur":
+            consistency.render(df=df, embedded=True)
+        elif eda_sub == "Aktivitas Fisik":
+            activity.render(df=df, embedded=True)
+        else:
+            relationship.render(df=df, embedded=True)
+    else:
+        summary = load_focused_summary()
+        section_header(
+            "Laporan Interpretatif Telaah Data Statistik",
+            "Sintesis temuan utama, anomali, dan implikasi metodologis (bukan salinan tabel).",
+            icon=":material/summarize:",
+        )
+        sleep_desc = summary.get("main_period_sleep_descriptive", {}).get(
+            "sleep_duration_minutes", {}
+        )
+        act_desc = summary.get("main_period_activity_descriptive", {}).get("step_count", {})
+        corr_main = summary.get("correlations_main_period", {}).get(
+            "step_count__sleep_duration_minutes", {}
+        )
+
+        with render_content_panel(
+            "Temuan Kunci & Implikasi Tahap Berikutnya", icon=":material/insights:"
+        ):
+            st.markdown(
+                f"1. **Karakteristik Tidur (Periode Utama Kanonik, "
+                f"n={sleep_desc.get('n', 413)}):** "
+                f"Rata-rata durasi tidur {sleep_desc.get('mean', 407.14)} menit "
+                f"(median {sleep_desc.get('median', 420.0)} menit, "
+                f"SD {sleep_desc.get('std', 100.23)} menit, rentang "
+                f"{sleep_desc.get('min', 190.0)}–{sleep_desc.get('max', 690.0)} menit). "
+                "Durasi tidur akhir pekan cenderung lebih panjang dibanding hari kerja "
+                "dengan pergeseran jadwal bangun.\n"
+                f"2. **Karakteristik Aktivitas (Periode Utama Kanonik, "
+                f"n={act_desc.get('n', 414)}):** "
+                "Distribusi langkah condong ke kanan (*right-skewed*) dengan rata-rata "
+                f"{act_desc.get('mean', 1874.49)} langkah dan median "
+                f"{act_desc.get('median', 1694.0)} langkah; terdapat "
+                f"{act_desc.get('iqr_outlier_total_n', 16)} outlier ekor atas (1,5×IQR) "
+                "yang mencerminkan hari beraktivitas tinggi.\n"
+                "3. **Asosiasi Eksploratif:** Korelasi langkah vs durasi tidur pada periode "
+                "utama tergolong lemah negatif "
+                f"(Pearson r = {corr_main.get('pearson_r', -0.1353)}, "
+                f"Spearman ρ = {corr_main.get('spearman_rho', -0.1806)}) "
+                "dan **tidak bersifat kausal**.\n"
+                "4. **Implikasi Tahap Validasi & Pembersihan:** Perbedaan cakupan tidur "
+                "sebelum dan sesudah 1 Okt 2025 menjadi dasar pemisahan Periode Utama "
+                "(414 hari) vs Dataset Penuh (740 hari) tanpa melakukan imputasi buatan."
+            )
+
+
+# =============================================================================
+# TAHAP 4: MEMVALIDASI DATA
+# =============================================================================
+def render_stage_4() -> None:
+    """4. Memvalidasi Data (4.1 & 4.2)."""
+    _stage_header(
+        4,
+        "Pengecekan kelengkapan, konsistensi format, validitas rentang, "
+        "dan rekomendasi penanganan.",
+    )
+    _fallback_notice_if_needed()
+    df = analysis_data()
+    if df.empty:
+        empty_state()
+        return
+
+    tab = render_tabs(
+        [
+            "4.1 Melakukan Pengecekan Kelengkapan Data",
+            "4.2 Membuat Rekomendasi Kelengkapan Data",
+        ],
+        key="stage4_tab",
+        default="4.1 Melakukan Pengecekan Kelengkapan Data",
+        label="Sub-tahap Memvalidasi Data",
+    )
+
+    counts, checks_table = compute_quality_audit(df)
+
+    if tab.startswith("4.1"):
+        metric_cards(
+            [
+                KPIItem("Hari kalender aktif", str(counts["total_days"]), "sesuai filter periode"),
+                KPIItem(
+                    "Tidur valid / hilang",
+                    f"{counts['valid_sleep']} / {counts['missing_sleep']}",
+                    "tanpa imputasi",
+                ),
+                KPIItem("Duplikasi tanggal", str(counts["dup_dates"]), "indeks kalender unik"),
+                KPIItem(
+                    "Outlier langkah (1,5×IQR)",
+                    str(counts["step_outliers"]),
+                    "dipertahankan (non-destruktif)",
+                ),
+            ]
+        )
+        section_header("Hasil Pemeriksaan Kualitas Data", icon=":material/fact_check:")
+        render_data_table(checks_table, alt="Tabel hasil pengecekan kualitas dan kelengkapan data")
+    else:
+        with render_content_panel(
+            "Rekomendasi Penanganan Kelengkapan Data", icon=":material/recommend:"
+        ):
+            st.markdown(
+                "- **Variabel Belum Lengkap:** Pada dataset penuh kanonik (740 hari), "
+                "`sleep_duration_minutes` kosong pada **321 hari** (43,38%), dan "
+                "`sleep_start_local`/`sleep_end_local` kosong pada **91 hari**. "
+                "Pada periode utama (414 hari), hanya **1 hari** kosong (`2026-10-28`).\n"
+                "- **Penyebab Missing Values:** Hari sebelum pencatatan tidur konsisten dimulai "
+                "(pra-Okt 2025) serta sesi yang tidak memiliki nilai durasi tersimpan.\n"
+                "- **Keputusan Non-Imputasi:** Nilai hilang **tidak diimputasi** "
+                "(tidak diisi mean/median/nol) karena tidak ada dasar metodologis untuk "
+                "mengasumsikan durasi tidur pada hari tanpa rekaman.\n"
+                "- **Kelayakan Data:** Layak untuk **analisis deskriptif & eksploratif** "
+                "(terutama Periode Utama 414 hari); **belum layak** untuk supervised regression "
+                "karena batas agregasi temporal & waktu finalisasi aktivitas belum terverifikasi."
+            )
+
+
+# =============================================================================
+# TAHAP 5: MENENTUKAN OBJEK DATA
+# =============================================================================
+def render_stage_5() -> None:
+    """5. Menentukan Objek Data (5.1 & 5.2)."""
+    _stage_header(
+        5,
+        "Kriteria pemilihan records, pembedaan dataset mentah vs gabungan vs terpilih, "
+        "serta kamus atribut.",
+    )
+    tab = render_tabs(
+        [
+            "5.1 Kriteria & Teknik Pemilihan Data",
+            "5.2 Atribut (Kolom) & Records (Baris) Data",
+        ],
+        key="stage5_tab",
+        default="5.1 Kriteria & Teknik Pemilihan Data",
+        label="Sub-tahap Menentukan Objek Data",
+    )
+
+    if tab.startswith("5.1"):
+        with render_content_panel("Kriteria Inklusi, Eksklusi & Seleksi", icon=":material/rule:"):
+            st.markdown(
+                "- **Populasi Data Tersedia:** 740 hari kalender berurutan "
+                "(9 Nov 2024 – 18 Nov 2026) dan 653 sesi tidur sumber historis.\n"
+                "- **Kriteria Inklusi:** Hari kalender valid dengan indeks tanggal unik; "
+                "untuk analisis tidur fokus pada observasi dengan "
+                "`sleep_duration_minutes` terisi.\n"
+                "- **Kriteria Eksklusi:** Record sesi tidur yang saling tumpang-tindih "
+                "(*overlap*) dikarantina pada tahap integrasi (653 → 649 sesi kandidat); "
+                "baris tanpa durasi tidur tidak diikutsertakan dalam statistik durasi "
+                "namun tetap dipertahankan di tabel kalender.\n"
+                "- **Pemisahan Periode Analisis:** **Periode Utama (414 hari: "
+                "1 Okt 2025 – 18 Nov 2026)** dipilih sebagai objek utama analisis deskriptif "
+                "karena kelengkapan tidur mencapai 99,76% (413/414 hari)."
+            )
+        render_data_table(
+            pd.DataFrame(
+                [
+                    {
+                        "Tahap Dataset": "Ekspor Mentah (Lokal)",
+                        "Records": "653 sesi tidur + 740 ringkasan harian",
+                        "Atribut": "Multi-file CSV/JSON",
+                        "Status": "Privat (tidak dipublikasikan)",
+                    },
+                    {
+                        "Tahap Dataset": "Dataset Gabungan Kanonik",
+                        "Records": "740 hari kalender (419 tidur valid)",
+                        "Atribut": "12 kolom",
+                        "Status": "data_processed/samsung_health_merged.csv",
+                    },
+                    {
+                        "Tahap Dataset": "Objek Terpilih (Periode Utama)",
+                        "Records": "414 hari kalender (413 tidur valid)",
+                        "Atribut": "12 kolom inti",
+                        "Status": "Input utama analisis deskriptif",
+                    },
+                ]
+            ),
+            alt="Perbandingan dataset mentah, hasil integrasi, dan dataset terpilih",
+        )
+    else:
+        section_header(
+            "Kamus Atribut Kanonik (12 Kolom)",
+            "Satu-satunya kamus data kanonik di aplikasi "
+            "(digunakan sebagai rujukan seluruh tahap).",
+            icon=":material/dictionary:",
+        )
+        render_data_table(
+            pd.DataFrame(CANONICAL_DATA_DICTIONARY),
+            alt="Kamus 12 atribut dataset kanonik",
+        )
+
+
+# =============================================================================
+# TAHAP 6: MEMBERSIHKAN DATA
+# =============================================================================
+def render_stage_6() -> None:
+    """6. Membersihkan Data (6.1 & 6.2)."""
+    _stage_header(
+        6,
+        "Aturan pembersihan data non-destruktif serta laporan perbandingan "
+        "sebelum dan sesudah cleaning.",
+    )
+    tab = render_tabs(
+        [
+            "6.1 Melakukan Pembersihan Data Kotor",
+            "6.2 Laporan & Rekomendasi Hasil Pembersihan",
+        ],
+        key="stage6_tab",
+        default="6.1 Melakukan Pembersihan Data Kotor",
+        label="Sub-tahap Membersihkan Data",
+    )
+
+    if tab.startswith("6.1"):
+        render_data_table(
+            pd.DataFrame(
+                [
+                    {
+                        "Aspek Cleaning": "Missing Values",
+                        "Aturan Implementasi": "Dipertahankan sebagai NaN; 0 imputasi dilakukan.",
+                        "Implementasi Kode": "src/samsung_health/merged.py",
+                    },
+                    {
+                        "Aspek Cleaning": "Duplikasi Tanggal",
+                        "Aturan Implementasi": (
+                            "Validasi ketat menolak tanggal duplikat pada day_summary."
+                        ),
+                        "Implementasi Kode": "src/samsung_health/merged.py",
+                    },
+                    {
+                        "Aspek Cleaning": "Overlap Sesi Tidur",
+                        "Aturan Implementasi": (
+                            "Record overlap dikarantina (653 → 649 sesi kandidat)."
+                        ),
+                        "Implementasi Kode": "src/samsung_health/sleep.py",
+                    },
+                    {
+                        "Aspek Cleaning": "Normalisasi Format",
+                        "Aturan Implementasi": (
+                            "Parsing tanggal dd/mm/yyyy, konversi numerik eksplisit, "
+                            "UTC → Asia/Jakarta."
+                        ),
+                        "Implementasi Kode": "dashboard/common.py & sleep.py",
+                    },
+                    {
+                        "Aspek Cleaning": "Outlier (1,5×IQR)",
+                        "Aturan Implementasi": (
+                            "Hanya ditandai secara eksploratif (16 hari langkah tinggi); "
+                            "tidak dihapus."
+                        ),
+                        "Implementasi Kode": "dashboard/sot.py (non-destruktif)",
+                    },
+                ]
+            ),
+            alt="Ringkasan aturan pembersihan data aktual",
+        )
+    else:
+        metric_cards(
+            [
+                KPIItem("Sesi sebelum cleaning", "653", "ekspor historis"),
+                KPIItem("Sesi sesudah cleaning", "649", "4 overlap dikarantina"),
+                KPIItem("Records diimputasi", "0", "kebijakan non-destruktif"),
+                KPIItem("Outlier dihapus", "0", "16 flag dipertahankan"),
+            ]
+        )
+        with render_content_panel(
+            "Laporan Kualitas Pasca-Cleaning & Rekomendasi", icon=":material/task_alt:"
+        ):
+            st.markdown(
+                "- **Hasil:** Integritas kalender terjaga penuh (740 hari berurutan, "
+                "0 duplikasi tanggal, 0 nilai aktivitas negatif, "
+                "0 durasi di luar 0–1440 menit).\n"
+                "- **Rekomendasi:** Pertahankan pemisahan antara nilai kosong (`NaN`) dan "
+                "nilai nol (`0`) pada tahap transformasi dan visualisasi; gunakan statistik "
+                "median/IQR bersama mean/SD untuk meredam pengaruh 16 observasi langkah ekstrem."
+            )
+
+
+# =============================================================================
+# TAHAP 7: MENGKONSTRUKSI DATA
+# =============================================================================
+def render_stage_7() -> None:
+    """7. Mengkonstruksi Data (7.1, 7.2, 7.3)."""
+    _stage_header(
+        7,
+        "Analisis teknik transformasi, feature engineering aktual, "
+        "dan dokumentasi dataset konstruksi.",
+    )
+    tab = render_tabs(
+        [
+            "7.1 Analisis Teknik Transformasi Data",
+            "7.2 Melakukan Transformasi Data",
+            "7.3 Dokumentasi Konstruksi Data",
+        ],
+        key="stage7_tab",
+        default="7.1 Analisis Teknik Transformasi Data",
+        label="Sub-tahap Mengkonstruksi Data",
+    )
+
+    if tab.startswith("7.1"):
+        with render_content_panel(
+            "Kebutuhan & Pemilihan Teknik Transformasi", icon=":material/tune:"
+        ):
+            st.markdown(
+                "- **Konversi Satuan:** `sleep_duration_minutes / 60` → `duration_h` (jam) "
+                "untuk keterbacaan visual; `active_time / 60000` → `active_time_minutes` "
+                "(konversi empiris dengan catatan keterbatasan).\n"
+                "- **Fitur Kalender & Siklus:** Ekstraksi `day_of_week`, `is_weekend`, "
+                "bulan, dan kuartal untuk perbandingan ritme kerja vs akhir pekan.\n"
+                "- **Statistik Sirkular:** Pergeseran jam tidur lintas tengah malam "
+                "(`hours < 12 + 24`) agar rata-rata jam tidur tidak bias.\n"
+                "- **Normalisasi/Scaling Model:** **Belum di-fit** "
+                "(`preprocessing_fitted: false` pada `transformation_summary.json`) "
+                "karena status pemodelan masih `BLOCKED`."
+            )
+    elif tab.startswith("7.2"):
+        render_data_table(
+            pd.DataFrame(
+                [
+                    {
+                        "Fitur Hasil": "duration_h",
+                        "Rumus / Teknik": "sleep_duration_minutes / 60.0",
+                        "Tujuan": "Visualisasi & acuan 7 jam tidur",
+                    },
+                    {
+                        "Fitur Hasil": "active_time_minutes*",
+                        "Rumus / Teknik": "active_time / 60000 (empiris)",
+                        "Tujuan": "Durasi aktif harian dalam menit",
+                    },
+                    {
+                        "Fitur Hasil": "weekday / is_weekend",
+                        "Rumus / Teknik": "Ekstraksi atribut kalender dari date",
+                        "Tujuan": "Segmentasi hari kerja vs akhir pekan",
+                    },
+                    {
+                        "Fitur Hasil": "rolling_7d",
+                        "Rumus / Teknik": "Rata-rata bergerak 7 hari (min_periods=1)",
+                        "Tujuan": "Menghaluskan fluktuasi tren harian",
+                    },
+                    {
+                        "Fitur Hasil": "Kuartil Aktivitas (Q1–Q4)",
+                        "Rumus / Teknik": "pd.qcut(q=4) pada pasangan valid",
+                        "Tujuan": "Eksplorasi non-linear aktivitas vs tidur",
+                    },
+                ]
+            ),
+            alt="Daftar transformasi dan feature engineering yang benar-benar dilakukan",
+        )
+    else:
+        render_data_table(
+            pd.DataFrame(
+                [
+                    {
+                        "Artefak": "Sebelum Transformasi (Merged)",
+                        "Berkas": "data_processed/samsung_health_merged.csv",
+                        "Dimensi": "740 baris × 12 kolom",
+                    },
+                    {
+                        "Artefak": "Sesudah Transformasi (EDA)",
+                        "Berkas": "data_transformed/samsung_health_eda.csv",
+                        "Dimensi": "740 baris × 22 kolom",
+                    },
+                    {
+                        "Artefak": "Rancangan Split Kronologis",
+                        "Berkas": "data_transformed/samsung_health_model_split.csv",
+                        "Dimensi": "Train 592 (80%) / Test 148 (20%) — belum di-fit",
+                    },
+                ]
+            ),
+            alt="Dokumentasi dimensi dataset sebelum dan sesudah konstruksi",
+        )
+
+
+# =============================================================================
+# TAHAP 8: MENENTUKAN LABEL DATA
+# =============================================================================
+def _load_model_results() -> dict:
+    """Load validated model benchmark results from reports/focused_analysis/model_results.json."""
+    import json
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "reports"
+        / "focused_analysis"
+        / "model_results.json"
+    )
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {}
+
+
+def render_stage_8() -> None:
+    """8. Menentukan Label Data (8.1 & 8.2)."""
+    _stage_header(
+        8,
+        "Penetapan target regresi `sleep_duration_minutes` dan laporan kelengkapan label.",
+    )
+    res = _load_model_results()
+    tab = render_tabs(
+        [
+            "8.1 Melakukan Pelabelan Data",
+            "8.2 Laporan Hasil Pelabelan Data",
+        ],
+        key="stage8_tab",
+        default="8.1 Melakukan Pelabelan Data",
+        label="Sub-tahap Menentukan Label Data",
+    )
+
+    if tab.startswith("8.1"):
+        with render_content_panel(
+            "Pendekatan Pelabelan Supervised Regression",
+            icon=":material/label_important:",
+        ):
+            st.markdown(
+                "- **Target Variable (`y`):** `sleep_duration_minutes` "
+                "(variabel kontinu dalam menit).\n"
+                "- **Sumber Label:** Nilai durasi tidur tersimpan dari sesi utama harian pada "
+                "`data_processed/samsung_health_merged.csv`.\n"
+                "- **Aturan Non-Imputasi Target:** Hanya observasi dengan target valid "
+                "(**419 baris**) yang digunakan sebagai sampel berlabel; 321 baris tanpa target "
+                "tidak diimputasi dan tidak diberi label sintetis.\n"
+                "- **Pencegahan Leakage:** Fitur prediktor dibatasi pada nilai lag hari sebelumnya "
+                "(`shift(1)`), rata-rata bergerak 7 hari sebelum sesi, dan atribut kalender."
+            )
+    else:
+        metric_cards(
+            [
+                KPIItem(
+                    "Total sampel berlabel",
+                    str(res.get("total_labeled", 419)),
+                    "56,62% dari 740 hari",
+                ),
+                KPIItem("Baris tanpa target", "321", "43,38% (tidak diimputasi)"),
+                KPIItem(
+                    "Train set (80% kronologis)",
+                    str(res.get("train_samples", 335)),
+                    "2025-09-25 s.d. 2026-08-25",
+                ),
+                KPIItem(
+                    "Test set (20% kronologis)",
+                    str(res.get("test_samples", 84)),
+                    "2026-08-26 s.d. 2026-11-18",
+                ),
+            ]
+        )
+        render_alert(
+            "Data berlabel siap digunakan untuk **benchmark pemodelan regresi kronologis** "
+            "dengan tetap mencatat keterbatasan sumber data N = 1 dan konversi empiris "
+            "`active_time_minutes`.",
+            title="Kesiapan Data Pemodelan",
+            kind="info",
+            icon=":material/check_circle:",
+        )
+
+
+_MODEL_FEATURE_LABELS: dict[str, str] = {
+    "prev_step_count": "Langkah H-1",
+    "prev_active_time_minutes": "Waktu Aktif H-1 (mnt)",
+    "prev_sleep_duration_minutes": "Durasi Tidur H-1 (mnt)",
+    "rolling_7d_steps": "Rata-rata Langkah 7 Hari",
+    "rolling_7d_sleep": "Rata-rata Tidur 7 Hari",
+    "day_of_week_num": "Hari dalam Minggu",
+    "is_weekend_int": "Akhir Pekan (0/1)",
+}
+
+
+def _render_train_vs_test_mae_chart(metrics: list[dict]) -> None:
+    """Render grouped bar chart comparing Train MAE vs Test MAE using Altair global style."""
+    rows = []
+    for m in metrics:
+        rows.append({"Model": m["Model"], "Split": "Train MAE", "MAE": m["Train MAE (menit)"]})
+        rows.append({"Model": m["Model"], "Split": "Test MAE", "MAE": m["Test MAE (menit)"]})
+    chart_df = pd.DataFrame(rows)
+
+    with st.container(border=True):
+        section_header(
+            "Hasil Pelatihan: Train MAE vs Test MAE",
+            "Perbandingan galat latih dan uji (menit) untuk memantau generalisasi model.",
+            icon=":material/bar_chart:",
+        )
+        chart = (
+            alt.Chart(chart_df)
+            .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+            .encode(
+                x=alt.X("Model:N", title="", axis=alt.Axis(labelAngle=0)),
+                xOffset=alt.XOffset("Split:N"),
+                y=alt.Y("MAE:Q", title="MAE (menit) — lebih rendah lebih baik"),
+                color=alt.Color(
+                    "Split:N",
+                    scale=alt.Scale(
+                        domain=["Train MAE", "Test MAE"],
+                        range=[PALETTE["cyan"], PALETTE["indigo"]],
+                    ),
+                    legend=alt.Legend(orient="bottom", title=""),
+                ),
+                tooltip=[
+                    alt.Tooltip("Model:N", title="Model"),
+                    alt.Tooltip("Split:N", title="Metrik"),
+                    alt.Tooltip("MAE:Q", title="MAE (menit)", format=".2f"),
+                ],
+            )
+        )
+        show_altair_chart(
+            chart, "Perbandingan Train MAE vs Test MAE antar model regresi", height=320
+        )
+
+
+def _render_test_error_and_r2_charts(metrics: list[dict]) -> None:
+    """Render side-by-side Test MAE/RMSE and Test R2 charts using Altair global style."""
+    err_rows = []
+    r2_rows = []
+    for m in metrics:
+        err_rows.append({"Model": m["Model"], "Metrik": "Test MAE", "Menit": m["Test MAE (menit)"]})
+        err_rows.append(
+            {"Model": m["Model"], "Metrik": "Test RMSE", "Menit": m["Test RMSE (menit)"]}
+        )
+        r2_val = m["Test R2"]
+        r2_rows.append(
+            {
+                "Model": m["Model"],
+                "Test R2": r2_val,
+                "Arah": "Positif" if r2_val >= 0 else "Negatif",
+            }
+        )
+    err_df = pd.DataFrame(err_rows)
+    r2_df = pd.DataFrame(r2_rows)
+
+    col_left, col_right = st.columns(2)
+    with col_left, st.container(border=True):
+        section_header(
+            "Perbandingan Error Uji (MAE & RMSE)",
+            "Galat prediksi pada test set kronologis (menit).",
+            icon=":material/bar_chart:",
+        )
+        fig_err = (
+            alt.Chart(err_df)
+            .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+            .encode(
+                x=alt.X("Model:N", title="", axis=alt.Axis(labelAngle=-12)),
+                xOffset=alt.XOffset("Metrik:N"),
+                y=alt.Y("Menit:Q", title="Error (menit)"),
+                color=alt.Color(
+                    "Metrik:N",
+                    scale=alt.Scale(
+                        domain=["Test MAE", "Test RMSE"],
+                        range=[PALETTE["indigo"], PALETTE["cyan"]],
+                    ),
+                    legend=alt.Legend(orient="bottom", title=""),
+                ),
+                tooltip=[
+                    alt.Tooltip("Model:N", title="Model"),
+                    alt.Tooltip("Metrik:N", title="Metrik"),
+                    alt.Tooltip("Menit:Q", title="Nilai (menit)", format=".2f"),
+                ],
+            )
+        )
+        show_altair_chart(fig_err, "Perbandingan Test MAE dan Test RMSE antar model", height=320)
+
+    with col_right, st.container(border=True):
+        section_header(
+            "Koefisien Determinasi (Test R²)",
+            "Proporsi varians durasi tidur yang dijelaskan model.",
+            icon=":material/insights:",
+        )
+        bars_r2 = (
+            alt.Chart(r2_df)
+            .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+            .encode(
+                x=alt.X("Model:N", title="", axis=alt.Axis(labelAngle=-12)),
+                y=alt.Y("Test R2:Q", title="Test R² (lebih tinggi lebih baik)"),
+                color=alt.Color(
+                    "Arah:N",
+                    scale=alt.Scale(
+                        domain=["Positif", "Negatif"],
+                        range=[PALETTE["indigo"], PALETTE["rose"]],
+                    ),
+                    legend=None,
+                ),
+                tooltip=[
+                    alt.Tooltip("Model:N", title="Model"),
+                    alt.Tooltip("Test R2:Q", title="Test R²", format="+.4f"),
+                ],
+            )
+        )
+        zero_rule = (
+            alt.Chart(pd.DataFrame({"y": [0]}))
+            .mark_rule(strokeDash=[4, 4], color=PALETTE["amber"])
+            .encode(y="y:Q")
+        )
+        show_altair_chart(
+            bars_r2 + zero_rule, "Perbandingan Test R2 antar model regresi", height=320
+        )
+
+
+def _render_feature_interpretation_charts(
+    rf_imp: dict[str, float], lr_coef: dict[str, float]
+) -> None:
+    """Render side-by-side RF Feature Importance and LR Coefficients using Altair global style."""
+    col_left, col_right = st.columns(2)
+    with col_left, st.container(border=True):
+        section_header(
+            "Feature Importance — RandomForest",
+            "Kontribusi relatif 7 fitur historis bebas leakage.",
+            icon=":material/tune:",
+        )
+        if rf_imp:
+            rf_df = pd.DataFrame(
+                [
+                    {"Fitur": _MODEL_FEATURE_LABELS.get(k, k), "Importance": v}
+                    for k, v in rf_imp.items()
+                ]
+            )
+            fig_rf = (
+                alt.Chart(rf_df)
+                .mark_bar(
+                    color=PALETTE["indigo"],
+                    cornerRadiusTopRight=4,
+                    cornerRadiusBottomRight=4,
+                )
+                .encode(
+                    x=alt.X("Importance:Q", title="Importance Score"),
+                    y=alt.Y("Fitur:N", sort="-x", title=""),
+                    tooltip=[
+                        alt.Tooltip("Fitur:N", title="Fitur"),
+                        alt.Tooltip("Importance:Q", title="Importance", format=".4f"),
+                    ],
+                )
+            )
+            show_altair_chart(
+                fig_rf, "Grafik Feature Importance RandomForestRegressor", height=320
+            )
+
+    with col_right, st.container(border=True):
+        section_header(
+            "Koefisien Terstandarisasi — LinearRegression",
+            "Arah dan besar pengaruh tiap fitur (menit per 1 SD).",
+            icon=":material/show_chart:",
+        )
+        if lr_coef:
+            lr_df = pd.DataFrame(
+                [
+                    {
+                        "Fitur": _MODEL_FEATURE_LABELS.get(k, k),
+                        "Koefisien": v,
+                        "Arah": "Positif" if v >= 0 else "Negatif",
+                    }
+                    for k, v in lr_coef.items()
+                ]
+            )
+            bars_lr = (
+                alt.Chart(lr_df)
+                .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
+                .encode(
+                    x=alt.X("Koefisien:Q", title="Koefisien (menit / 1 SD)"),
+                    y=alt.Y("Fitur:N", sort="-x", title=""),
+                    color=alt.Color(
+                        "Arah:N",
+                        scale=alt.Scale(
+                            domain=["Positif", "Negatif"],
+                            range=[PALETTE["cyan"], PALETTE["rose"]],
+                        ),
+                        legend=None,
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Fitur:N", title="Fitur"),
+                        alt.Tooltip("Koefisien:Q", title="Koefisien (mnt/SD)", format="+.2f"),
+                    ],
+                )
+            )
+            zero_x = (
+                alt.Chart(pd.DataFrame({"x": [0]}))
+                .mark_rule(strokeDash=[4, 4], color=PALETTE["amber"])
+                .encode(x="x:Q")
+            )
+            show_altair_chart(
+                bars_lr + zero_x,
+                "Grafik Koefisien Terstandarisasi LinearRegression",
+                height=320,
+            )
+
+
+# =============================================================================
+# TAHAP 9: MEMBANGUN MODEL
+# =============================================================================
+def render_stage_9() -> None:
+    """9. Membangun Model (9.1 & 9.2)."""
+    _stage_header(
+        9,
+        "Konfigurasi parameter 2 model regresi (`LinearRegression` & `RandomForestRegressor`) "
+        "dibanding baseline `DummyRegressor`.",
+    )
+    res = _load_model_results()
+    metrics = res.get("metrics", [])
+    tab = render_tabs(
+        [
+            "9.1 Menyiapkan Parameter Model",
+            "9.2 Menggunakan Tools Pemodelan",
+        ],
+        key="stage9_tab",
+        default="9.1 Menyiapkan Parameter Model",
+        label="Sub-tahap Membangun Model",
+    )
+
+    if tab.startswith("9.1"):
+        render_data_table(
+            pd.DataFrame(
+                [
+                    {
+                        "Algoritma": "DummyRegressor (Baseline Median)",
+                        "Parameter Utama": "strategy='median'",
+                        "Split Kronologis": "80% Train (335) / 20% Test (84)",
+                        "Status": "COMPLETED",
+                    },
+                    {
+                        "Algoritma": "LinearRegression (Model 1)",
+                        "Parameter Utama": "SimpleImputer(median) + StandardScaler + OLS",
+                        "Split Kronologis": "80% Train (335) / 20% Test (84)",
+                        "Status": "COMPLETED",
+                    },
+                    {
+                        "Algoritma": "RandomForestRegressor (Model 2)",
+                        "Parameter Utama": (
+                            "n_estimators=200, max_depth=6, "
+                            "min_samples_leaf=5, random_state=42"
+                        ),
+                        "Split Kronologis": "80% Train (335) / 20% Test (84)",
+                        "Status": "COMPLETED",
+                    },
+                ]
+            ),
+            alt="Konfigurasi parameter model regresi yang dilatih",
+        )
+        st.caption(
+            f"**Fitur Input (7 fitur bebas leakage):** `{', '.join(res.get('features', []))}`"
+        )
+        if metrics:
+            _render_train_vs_test_mae_chart(metrics)
+    else:
+        with render_content_panel(
+            "Tools, Pipeline & Eksekusi Training", icon=":material/terminal:"
+        ):
+            st.markdown(
+                "- **Tools & Library:** Python 3.11, `scikit-learn` (`Pipeline`, `SimpleImputer`, "
+                "`StandardScaler`, `DummyRegressor`, `LinearRegression`, `RandomForestRegressor`), "
+                "`pandas`, `numpy`, `matplotlib`.\n"
+                "- **Notebook Eksekusi:** `notebooks/samsung_health_modeling.ipynb` "
+                "(seluruh 5 sel kode telah dieksekusi dengan output lengkap).\n"
+                "- **Artefak Output:** `reports/focused_analysis/model_results.json` dan "
+                "`artifacts/modeling/model_evaluation_comparison.png`."
+            )
+        rf_imp = res.get("rf_feature_importance", {})
+        lr_coef = res.get("lr_standardized_coef", {})
+        if rf_imp or lr_coef:
+            _render_feature_interpretation_charts(rf_imp, lr_coef)
+
+
+# =============================================================================
+# TAHAP 10: MENGEVALUASI HASIL PEMODELAN
+# =============================================================================
+def render_stage_10() -> None:
+    """10. Mengevaluasi Hasil Pemodelan (10.1 & 10.2)."""
+    _stage_header(
+        10,
+        "Hasil inferensi pada test set kronologis (n = 84) dan perbandingan metrik "
+        "MAE, RMSE, serta R².",
+    )
+    res = _load_model_results()
+    tab = render_tabs(
+        [
+            "10.1 Menggunakan Model pada Data",
+            "10.2 Menilai Hasil Pemodelan",
+        ],
+        key="stage10_tab",
+        default="10.2 Menilai Hasil Pemodelan",
+        label="Sub-tahap Mengevaluasi Hasil Pemodelan",
+    )
+
+    if tab.startswith("10.1"):
+        test_range = res.get("test_date_range", ["2026-08-26", "2026-11-18"])
+        with render_content_panel(
+            "Penerapan Model pada Data Uji Kronologis", icon=":material/model_training:"
+        ):
+            st.markdown(
+                f"- **Periode Uji (Holdout 20%):** `{test_range[0]}` s.d. `{test_range[1]}` "
+                f"(**{res.get('test_samples', 84)} observasi**).\n"
+                "- Seluruh transformasi (`SimpleImputer` & `StandardScaler`) hanya di-fit "
+                "pada 335 observasi latih, lalu diterapkan untuk memprediksi 84 observasi uji.\n"
+                "- **Fitur Paling Berpengaruh (RandomForestRegressor):** `rolling_7d_sleep` "
+                "(0,2369), `rolling_7d_steps` (0,1898), dan `prev_sleep_duration_minutes` (0,1571)."
+            )
+        rf_imp = res.get("rf_feature_importance", {})
+        lr_coef = res.get("lr_standardized_coef", {})
+        if rf_imp or lr_coef:
+            _render_feature_interpretation_charts(rf_imp, lr_coef)
+        if rf_imp:
+            imp_df = pd.DataFrame(
+                [
+                    {"Fitur": k, "RF Importance": v}
+                    for k, v in sorted(rf_imp.items(), key=lambda x: -x[1])
+                ]
+            )
+            render_data_table(imp_df, alt="Tabel feature importance RandomForestRegressor")
+    else:
+        metrics = res.get("metrics", [])
+        if metrics:
+            _render_test_error_and_r2_charts(metrics)
+            render_data_table(
+                pd.DataFrame(metrics),
+                alt="Perbandingan metrik evaluasi MAE, RMSE, dan R² pada test set kronologis",
+            )
+        render_alert(
+            "**Interpretasi Hasil:** Kedua model (`LinearRegression` dengan Test MAE "
+            "**72,28 menit**, R² **0,0859**; dan `RandomForestRegressor` dengan Test MAE "
+            "**73,95 menit**, R² **0,0108**) berhasil mengungguli baseline `DummyRegressor` "
+            "(Test MAE **75,81 menit**, R² **-0,0355**). Nilai R² yang modest wajar pada data "
+            "tidur personal (N = 1) karena faktor eksternal di luar smartwatch "
+            "(stres, kafein, jadwal) tidak tercatat.",
+            title="Kesimpulan Evaluasi Pemodelan",
+            kind="info",
+            icon=":material/insights:",
+        )

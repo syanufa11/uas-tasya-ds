@@ -14,7 +14,7 @@ LOGO_LIGHT_PATH = BRAND_DIR / "logo_full_light.svg"
 LOGO_DARK_PATH = BRAND_DIR / "logo_full_dark.svg"
 
 st.set_page_config(
-    page_title="Sleep Insights — Sleep & Physical Activity Analytics",
+    page_title="Sleep Insights — Analisis Pola Tidur & Aktivitas Fisik",
     page_icon=str(FAVICON_PATH) if FAVICON_PATH.is_file() else ":material/bedtime:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -23,16 +23,7 @@ st.set_page_config(
 from common import sidebar_controls  # noqa: E402
 from components import NavItem, build_sidebar_navigation  # noqa: E402
 from theme import inject_global_styles  # noqa: E402
-from views import (  # noqa: E402
-    activity,
-    methodology,
-    model_evaluation,
-    overview,
-    quality,
-    relationship,
-    sleep,
-    ui_playground,
-)
+from views import overview, stages, ui_playground  # noqa: E402
 
 
 def _configure_brand_logo() -> None:
@@ -48,36 +39,81 @@ _dev_mode = bool(
     or st.query_params.get("dev") == "1"
 )
 
-system_items = [
-    NavItem("Data Quality", "quality", ":material/verified_user:", quality.render),
-    NavItem("Model Evaluation", "model-evaluation", ":material/science:", model_evaluation.render),
-    NavItem("Methodology", "methodology", ":material/menu_book:", methodology.render),
+eval_items = [
+    NavItem("8. Menentukan Label Data", "stage-8", ":material/label:", stages.render_stage_8),
+    NavItem("9. Membangun Model", "stage-9", ":material/model_training:", stages.render_stage_9),
+    NavItem(
+        "10. Mengevaluasi Hasil Pemodelan",
+        "stage-10",
+        ":material/science:",
+        stages.render_stage_10,
+    ),
 ]
 if _dev_mode:
-    system_items.append(
+    eval_items.append(
         NavItem("UI Playground", "ui-playground", ":material/widgets:", ui_playground.render)
     )
 
 nav_sections = build_sidebar_navigation(
     {
-        "Overview": [
-            NavItem("Dashboard", "overview", ":material/dashboard:", overview.render, default=True),
-        ],
-        "Sleep Analytics": [
-            NavItem("Sleep Overview & Patterns", "sleep", ":material/bedtime:", sleep.render),
-        ],
-        "Physical Activity": [
-            NavItem("Activity Overview", "activity", ":material/directions_walk:", activity.render),
-        ],
-        "Data Insights": [
+        "Ringkasan Eksekutif": [
             NavItem(
-                "Sleep vs Activity",
-                "relationship",
-                ":material/monitoring:",
-                relationship.render,
+                "Ringkasan & Peta 10 Tahap",
+                "overview",
+                ":material/dashboard:",
+                overview.render,
+                default=True,
             ),
         ],
-        "System & Research": system_items,
+        "Tahap 1–2: Bisnis & Data": [
+            NavItem(
+                "1. Business Understanding",
+                "stage-1",
+                ":material/business_center:",
+                stages.render_stage_1,
+            ),
+            NavItem(
+                "2. Mengumpulkan Data",
+                "stage-2",
+                ":material/cloud_download:",
+                stages.render_stage_2,
+            ),
+        ],
+        "Tahap 3–4: Telaah & Validasi": [
+            NavItem(
+                "3. Menelaah Data",
+                "stage-3",
+                ":material/analytics:",
+                stages.render_stage_3,
+            ),
+            NavItem(
+                "4. Memvalidasi Data",
+                "stage-4",
+                ":material/verified_user:",
+                stages.render_stage_4,
+            ),
+        ],
+        "Tahap 5–7: Persiapan & Konstruksi": [
+            NavItem(
+                "5. Menentukan Objek Data",
+                "stage-5",
+                ":material/filter_alt:",
+                stages.render_stage_5,
+            ),
+            NavItem(
+                "6. Membersihkan Data",
+                "stage-6",
+                ":material/cleaning_services:",
+                stages.render_stage_6,
+            ),
+            NavItem(
+                "7. Mengkonstruksi Data",
+                "stage-7",
+                ":material/build:",
+                stages.render_stage_7,
+            ),
+        ],
+        "Tahap 8–10: Label, Model & Evaluasi": eval_items,
     }
 )
 
