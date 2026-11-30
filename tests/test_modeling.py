@@ -191,12 +191,22 @@ def test_private_model_report_forbidden_in_git():
 
 
 def test_public_notebook_has_unique_cells_and_no_outputs():
+    import ast
+
     import nbformat
 
     root = Path(__file__).resolve().parents[1]
     notebook = nbformat.read(root / "notebooks/samsung_health_modeling.ipynb", as_version=4)
     nbformat.validate(notebook)
     assert len({cell.id for cell in notebook.cells}) == len(notebook.cells)
+    estimator_calls = {
+        node.func.attr
+        for cell in notebook.cells
+        if cell.cell_type == "code"
+        for node in ast.walk(ast.parse(cell.source))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
+    assert not estimator_calls.intersection({"fit", "predict"})
     for cell in notebook.cells:
         if cell.cell_type == "code":
             assert cell.execution_count is None
