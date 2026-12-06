@@ -1,6 +1,7 @@
 """Create separate descriptive and model-ready Samsung Health candidates.
 
-Chronological 80/20 split is performed on labeled sleep_duration_minutes rows (419 -> 335 train / 84 test).
+Chronological 80/20 split uses labeled sleep-duration rows
+(419 -> 335 train / 84 test).
 All output paths are private/ignored by Git.
 """
 
@@ -88,7 +89,8 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
             "reason": (
                 "740 calendar rows contain 419 labeled sleep_duration_minutes observations "
                 "split chronologically 80/20 into 335 train and 84 test; "
-                "imputation and scaling are fitted strictly on the training fold inside sklearn pipelines"
+                "imputation and scaling are fitted strictly on the training fold "
+                "inside sklearn pipelines"
             ),
         },
         "readiness": audit["status"],

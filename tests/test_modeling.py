@@ -105,6 +105,7 @@ def test_readiness_rejects_zero_effective_samples(tmp_path):
 
 def test_canonical_benchmark_matches_official_model_results():
     import json
+
     from src.modeling.models import run_chronological_benchmark
 
     root = Path(__file__).resolve().parents[1]

@@ -93,7 +93,11 @@ def audit_candidate(frame: pd.DataFrame) -> dict:
     outliers = numeric.lt(q1 - 1.5 * (q3 - q1)) | numeric.gt(q3 + 1.5 * (q3 - q1))
     source_fields = ["sleep_start_local", "sleep_end_local", *NUMERIC[:3]]
 
-    labeled = frame.loc[frame[TARGET].notna()].sort_values("date", kind="stable").reset_index(drop=True)
+    labeled = (
+        frame.loc[frame[TARGET].notna()]
+        .sort_values("date", kind="stable")
+        .reset_index(drop=True)
+    )
     effective_samples = int(len(labeled))
     train_samples = int(np.floor(effective_samples * 0.8)) if effective_samples > 0 else 0
     test_samples = effective_samples - train_samples

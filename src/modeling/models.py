@@ -78,7 +78,9 @@ def build_benchmark_features(frame: pd.DataFrame) -> pd.DataFrame:
     return ordered
 
 
-def run_chronological_benchmark(frame: pd.DataFrame, target: str = "sleep_duration_minutes") -> dict:
+def run_chronological_benchmark(
+    frame: pd.DataFrame, target: str = "sleep_duration_minutes"
+) -> dict:
     """Run the official 80/20 chronological regression benchmark on labeled rows."""
     featured = build_benchmark_features(frame)
     labeled = featured.dropna(subset=[target]).reset_index(drop=True)
@@ -110,13 +112,24 @@ def run_chronological_benchmark(frame: pd.DataFrame, target: str = "sleep_durati
     rf_importances = dict(
         zip(
             BENCHMARK_FEATURES,
-            [round(float(v), 4) for v in fitted["RandomForestRegressor"].named_steps["model"].feature_importances_],
+            [
+                round(float(v), 4)
+                for v in fitted["RandomForestRegressor"]
+                .named_steps["model"]
+                .feature_importances_
+            ],
+            strict=True,
         )
     )
     lr_coefs = dict(
         zip(
             BENCHMARK_FEATURES,
-            [round(float(v), 4) for v in fitted["LinearRegression"].named_steps["model"].coef_],
+            [
+                round(float(v), 4)
+                for v in fitted["LinearRegression"].named_steps["model"]
+                .coef_
+            ],
+            strict=True,
         )
     )
 
