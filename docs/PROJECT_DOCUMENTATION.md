@@ -1,5 +1,23 @@
 # Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health
 
+## Status modeling terkini — 7 Desember 2026
+
+Snapshot audit historis di dokumen ini dapat memuat status `BLOCKED` dan split
+kalender 592/148 yang benar untuk kondisi saat snapshot tersebut dibuat. Status
+itu bukan gate aktif. Artefak modeling terbaru mencatat pemeriksaan integritas
+`READY` pada `artifacts/modeling/audit.json`, benchmark eksploratif
+`COMPLETED` pada `artifacts/modeling/model_results.json`, serta split kronologis
+335/84 pada `data_transformed/transformation_summary.json`.
+
+`READY` tidak berarti model siap untuk prediksi prospektif atau penggunaan
+operasional. Benchmark memakai target tidur yang dipilih secara retrospektif
+dan data satu individu (`N = 1`); batas hari aktivitas dan beberapa asumsi
+provenance masih belum dikonfirmasi secara independen. Ekspor mentah
+`samsunghealth_*` tidak ditemukan di workspace, sehingga isi dan hash sumber
+belum diaudit ulang. Path direktori sumber lokal harus ditetapkan secara
+eksplisit sebelum audit atau pengarsipan sumber dilakukan. Rincian verifikasi
+terbaru tersedia pada [audit final proyek](../reports/FINAL_PROJECT_AUDIT.md).
+
 ## Source-Level Activity Aggregation and Sleep Session Pairing Audit
 
 ### Cakupan dan status bukti
