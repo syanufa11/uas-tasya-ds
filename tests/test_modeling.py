@@ -37,13 +37,12 @@ def candidate(tmp_path):
     return path
 
 
-def test_readiness_detects_wake_date_integrity_violation(candidate):
+def test_readiness_keeps_methodological_warnings_non_blocking(candidate):
     audit = audit_candidate(load_candidate(candidate))
-    assert audit["status"] == "INVALID"
+    assert audit["status"] == "READY"
     assert audit["effective_training_samples"] == 2
-    assert any("Tanggal bangun" in reason for reason in audit["integrity_errors"])
-    with pytest.raises(ValueError, match="Data integrity check failed"):
-        require_ready(audit)
+    assert any("Tanggal bangun" in reason for reason in audit["warnings"])
+    require_ready(audit)
 
 
 def test_readiness_passes_on_valid_synthetic_dataset(tmp_path):
@@ -101,6 +100,52 @@ def test_readiness_rejects_zero_effective_samples(tmp_path):
     assert audit["effective_training_samples"] == 0
     with pytest.raises(ValueError, match="Data integrity check failed"):
         require_ready(audit)
+
+
+def test_readiness_rejects_missing_required_columns():
+    audit = audit_candidate(pd.DataFrame())
+    assert audit["status"] == "INVALID"
+    assert any("Kolom wajib hilang" in reason for reason in audit["integrity_errors"])
+    with pytest.raises(ValueError, match="Data integrity check failed"):
+        require_ready(audit)
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "message"),
+    [
+        ("step_count", -1, "Nilai negatif"),
+        ("active_time_minutes", float("inf"), "tak hingga"),
+    ],
+)
+def test_readiness_rejects_negative_or_infinite_values(candidate, column, value, message):
+    frame = load_candidate(candidate)
+    frame[column] = frame[column].astype(float)
+    frame.loc[0, column] = value
+    audit = audit_candidate(frame)
+    assert audit["status"] == "INVALID"
+    assert any(message in reason for reason in audit["integrity_errors"])
+    with pytest.raises(ValueError, match="Data integrity check failed"):
+        require_ready(audit)
+
+
+def test_readiness_rejects_duplicate_dates(candidate):
+    frame = load_candidate(candidate)
+    frame.loc[1, "date"] = frame.loc[0, "date"]
+    audit = audit_candidate(frame)
+    assert audit["status"] == "INVALID"
+    assert audit["duplicate_dates"] == 1
+    with pytest.raises(ValueError, match="Data integrity check failed"):
+        require_ready(audit)
+
+
+def test_require_ready_ignores_non_ready_label_without_hard_violations():
+    require_ready(
+        {
+            "status": "BLOCKED",
+            "effective_training_samples": 1,
+            "integrity_errors": [],
+        }
+    )
 
 
 def test_canonical_benchmark_matches_official_model_results():
