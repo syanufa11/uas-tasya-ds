@@ -63,9 +63,6 @@ venv/
 env/
 .conda/
 
-# Tool integrations grouped locally under .agents; skill sources stay in .agents/skills.
-/.agents/integrations/
-
 __pycache__/
 *.py[cod]
 *$py.class

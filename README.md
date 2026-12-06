@@ -38,9 +38,6 @@ luaran yang diharapkan tersedia di
 ```text
 uas-tasya-ds/
 ├── .github/                 # Instruksi, skills, dan workflow CI
-├── .agents/                 # Sumber skill dan integrasi agent lokal
-│   ├── skills/              # Sumber skill bersama
-│   └── integrations/        # Konfigurasi skill untuk berbagai agent (lokal)
 ├── .streamlit/              # Konfigurasi Streamlit tingkat project
 ├── dashboard/               # Aplikasi Streamlit, halaman, aset, dan dependensinya
 ├── docs/                    # Dokumentasi metode, dataset, dashboard, dan deployment
@@ -58,10 +55,9 @@ uas-tasya-ds/
 └── README.md                 # Panduan project
 ```
 
-> Skill terkelola project berada di `.github/skills/`. Sumber bersama tersimpan di
-> `.agents/skills/`, sedangkan integrasi berbagai agent telah dikelompokkan di
-> `.agents/integrations/` dan diabaikan Git. `data/skills/` masih menjadi junction
-> ke sumber skill bersama. Data Samsung Health, hasil audit, dan dataset olahan
+> Seluruh instruksi dan skill AI proyek terpusat di `.github/`
+> (`.github/copilot-instructions.md`, `.github/instructions/`, dan
+> `.github/skills/`). Data Samsung Health, hasil audit, dan dataset olahan
 > tetap lokal dan dikecualikan dari Git.
 ---
 

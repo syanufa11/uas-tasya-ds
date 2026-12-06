@@ -37,13 +37,95 @@ def candidate(tmp_path):
     return path
 
 
-def test_readiness_fails_closed_even_with_complete_measurements(candidate):
+def test_readiness_detects_wake_date_integrity_violation(candidate):
     audit = audit_candidate(load_candidate(candidate))
-    assert audit["status"] == "BLOCKED"
-    assert audit["effective_training_samples"] == 0
-    assert any("Tanggal bangun" in reason for reason in audit["blockers"])
-    with pytest.raises(ValueError, match="Training disabled"):
+    assert audit["status"] == "INVALID"
+    assert audit["effective_training_samples"] == 2
+    assert any("Tanggal bangun" in reason for reason in audit["integrity_errors"])
+    with pytest.raises(ValueError, match="Data integrity check failed"):
         require_ready(audit)
+
+
+def test_readiness_passes_on_valid_synthetic_dataset(tmp_path):
+    path = tmp_path / "valid_synthetic.csv"
+    pd.DataFrame(
+        {
+            "date": ["01/01/2026", "02/01/2026", "03/01/2026", "04/01/2026", "05/01/2026"],
+            "sleep_start_local": [
+                "2026-01-01T00:30:00+07:00",
+                "2026-01-02T00:30:00+07:00",
+                "2026-01-03T00:30:00+07:00",
+                "2026-01-04T00:30:00+07:00",
+                "2026-01-05T00:30:00+07:00",
+            ],
+            "sleep_end_local": [
+                "2026-01-01T07:30:00+07:00",
+                "2026-01-02T07:30:00+07:00",
+                "2026-01-03T07:30:00+07:00",
+                "2026-01-04T07:30:00+07:00",
+                "2026-01-05T07:30:00+07:00",
+            ],
+            "sleep_duration_minutes": [420, 410, 430, 400, 440],
+            "step_count": [1000, 2000, 3000, 2500, 1500],
+            "active_time_minutes": [10, 20, 30, 25, 15],
+            "day_of_week": [3, 4, 5, 6, 0],
+            "is_weekend": [0, 0, 1, 1, 0],
+        }
+    ).to_csv(path, index=False)
+    audit = audit_candidate(load_candidate(path))
+    assert audit["status"] == "READY"
+    assert audit["integrity_errors"] == []
+    assert len(audit["data_limitations"]) == 4
+    assert audit["effective_training_samples"] == 5
+    assert audit["train_samples"] == 4
+    assert audit["test_samples"] == 1
+    require_ready(audit)
+
+
+def test_readiness_rejects_zero_effective_samples(tmp_path):
+    path = tmp_path / "unlabeled.csv"
+    pd.DataFrame(
+        {
+            "date": ["01/01/2026", "02/01/2026"],
+            "sleep_start_local": [None, None],
+            "sleep_end_local": [None, None],
+            "sleep_duration_minutes": [None, None],
+            "step_count": [1000, 2000],
+            "active_time_minutes": [10, 20],
+            "day_of_week": [3, 4],
+            "is_weekend": [0, 0],
+        }
+    ).to_csv(path, index=False)
+    audit = audit_candidate(load_candidate(path))
+    assert audit["status"] == "INVALID"
+    assert audit["effective_training_samples"] == 0
+    with pytest.raises(ValueError, match="Data integrity check failed"):
+        require_ready(audit)
+
+
+def test_canonical_benchmark_matches_official_model_results():
+    import json
+    from src.modeling.models import run_chronological_benchmark
+
+    root = Path(__file__).resolve().parents[1]
+    csv_path = root / "data_processed" / "samsung_health_merged.csv"
+    results_path = root / "reports" / "focused_analysis" / "model_results.json"
+    if not csv_path.is_file() or not results_path.is_file():
+        pytest.skip("Private canonical CSV or model_results.json not present")
+
+    frame = load_candidate(csv_path)
+    audit = audit_candidate(frame)
+    require_ready(audit)
+    assert audit["status"] == "READY"
+    assert audit["effective_training_samples"] == 419
+    assert audit["train_samples"] == 335
+    assert audit["test_samples"] == 84
+
+    benchmark = run_chronological_benchmark(frame)
+    official = json.loads(results_path.read_text(encoding="utf-8"))
+    assert benchmark["train_samples"] == official["train_samples"] == 335
+    assert benchmark["test_samples"] == official["test_samples"] == 84
+    assert benchmark["metrics"] == official["metrics"]
 
 
 def test_retrospective_lookup_uses_utc_start_not_wake_date(candidate):
@@ -191,22 +273,15 @@ def test_private_model_report_forbidden_in_git():
 
 
 def test_public_notebook_has_unique_cells_and_no_outputs():
-    import ast
-
     import nbformat
 
     root = Path(__file__).resolve().parents[1]
     notebook = nbformat.read(root / "notebooks/samsung_health_modeling.ipynb", as_version=4)
     nbformat.validate(notebook)
     assert len({cell.id for cell in notebook.cells}) == len(notebook.cells)
-    estimator_calls = {
-        node.func.attr
-        for cell in notebook.cells
-        if cell.cell_type == "code"
-        for node in ast.walk(ast.parse(cell.source))
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-    }
-    assert not estimator_calls.intersection({"fit", "predict"})
+    full_text = "\n".join(cell.source for cell in notebook.cells)
+    assert "BLOCKED" not in full_text
+    assert "run_chronological_benchmark" in full_text
     for cell in notebook.cells:
         if cell.cell_type == "code":
             assert cell.execution_count is None

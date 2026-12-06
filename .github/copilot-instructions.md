@@ -20,6 +20,46 @@
 - Prioritaskan kode sederhana, modular, dan mudah diuji; hindari *overengineering* dan jangan melakukan refactoring besar tanpa kebutuhan yang jelas.
 - Pertahankan kompatibilitas dengan Google Colab dan Streamlit; pisahkan logika pemrosesan/analisis (`src/`) dari tampilan UI (`dashboard/`).
 - Setelah mengedit file kode, jalankan pengujian Python (`pytest`) terlebih dahulu hanya pada file test yang terkait dengan perubahan (jangan menjalankan seluruh test suite sekaligus kecuali memang diperlukan), serta jalankan `ruff` jika relevan; jangan mengarang hasil pengujian dan selalu laporkan hasil aktualnya.
-- Untuk pekerjaan animasi web, gunakan skill motion yang relevan seperti `gsap-*`, `lenis-*`, dan `motion-dna`; baca hanya skill yang sesuai dengan tugas. Motion DNA tersedia di `.agents/skills/motion-dna/SKILL.md`.
+- Untuk pekerjaan animasi web, gunakan skill motion yang relevan seperti `gsap-*`, `lenis-*`, dan `motion-dna`; baca hanya skill yang sesuai dengan tugas. Motion DNA tersedia di `.github/skills/motion-dna/SKILL.md`.
 - Untuk seluruh pekerjaan UI web, HTML, CSS, dan JavaScript sisi klien (termasuk tata letak modern, dialog/popover, tabel responsif, dark mode, aksesibilitas, performa/CWV, form, maupun kustomisasi HTML/CSS/JS pada dashboard), wajib konsultasikan skill `modern-web-guidance` (`.github/skills/modern-web-guidance/SKILL.md`) terlebih dahulu sebelum menulis solusi ad-hoc agar mengikuti praktik web modern terbaru.
-- Untuk seluruh pekerjaan UI web, HTML, CSS, dan JavaScript sisi klien (termasuk tata letak modern, dialog/popover, tabel responsif, dark mode, aksesibilitas, performa/CWV, form, maupun kustomisasi HTML/CSS/JS pada dashboard), wajib konsultasikan skill `modern-web-guidance` (`.github/skills/modern-web-guidance/SKILL.md`) terlebih dahulu sebelum menulis solusi ad-hoc agar mengikuti praktik web modern terbaru.
+
+## DATA SCIENCE AGENT SKILLS
+
+Skill proyek (spesifik Samsung Health, prioritas utama) dan skill umum eksternal (pelengkap metodologi). Baca `SKILL.md` hanya saat tugas cocok; baca `references/` hanya bila perlu detail.
+
+| Tugas | Skill utama | Pelengkap (bila perlu) |
+|---|---|---|
+| EDA dan inspeksi dataset | `.github/skills/data-audit/SKILL.md` (read-only), `.github/skills/eda-statistics/SKILL.md` | `.github/skills/csv-processing/SKILL.md` |
+| Cleaning dan preprocessing | `.github/skills/data-cleaning/SKILL.md` | `.github/skills/csv-processing/SKILL.md` |
+| Analisis statistik (asumsi, korelasi, uji hipotesis, effect size) | `.github/skills/eda-statistics/SKILL.md` | `.github/skills/statistical-analysis/SKILL.md` |
+| Machine learning | `.github/skills/machine-learning/SKILL.md` | `.github/skills/scikit-learn/SKILL.md` |
+| Visualisasi data | `.github/skills/eda-statistics/SKILL.md` | — |
+| Validasi model | `.github/skills/machine-learning/SKILL.md` | `.github/skills/statistical-analysis/SKILL.md`, `.github/skills/scikit-learn/SKILL.md` |
+
+Sumber eksternal: `statistical-analysis` dan `scikit-learn` dari `K-Dense-AI/scientific-agent-skills` (tersimpan di `.github/skills/`).
+
+- Jika ada konflik, aturan file ini dan skill proyek `.github/skills/` mengalahkan skill eksternal (mis. validasi kronologis, bukan K-fold acak; tidak menambah dependensi seperti R, pingouin, statsmodels, atau pymc tanpa kebutuhan jelas).
+- Jangan memuat skill eksternal bila skill proyek sudah cukup; jangan memuat dua skill untuk keputusan yang sama.
+- Gunakan kembali hasil audit/EDA/model yang sudah terverifikasi di `data_audit/`, `reports/`, atau `artifacts/`; jangan mengulang analisis yang sama tanpa perubahan data atau metode.
+- Pertahankan konsistensi metodologi: definisi variabel, unit analisis, split temporal, dan metrik evaluasi harus sama di notebook, `src/`, dashboard, dan laporan.
+
+## TOKEN EFFICIENCY RULES
+
+- Inspeksi file yang relevan saja; utamakan pemeriksaan terarah daripada pemindaian seluruh repositori.
+- Muat hanya skill yang relevan dengan tugas saat ini.
+- Jangan membaca ulang file yang tidak berubah; gunakan kembali temuan terverifikasi sebelumnya.
+- Hindari mengulang analisis yang sudah selesai dan konteks proyek yang sudah terdokumentasi.
+- Hindari penjelasan dan pelaporan berlebihan; jangan mengubah file yang tidak terkait.
+- Minta klarifikasi hanya jika detail esensial tidak tersedia.
+
+## DATA SCIENCE QUALITY RULES
+
+- Analisis berbasis bukti; verifikasi nilai aktual dataset sebelum menarik kesimpulan.
+- Tidak ada data atau hasil fiktif.
+- Tidak ada imputasi missing value sembarangan; justifikasi mekanisme missing dan dokumentasikan.
+- Tidak ada data leakage.
+- Jangan memaksakan machine learning bila pertanyaan dapat dijawab secara deskriptif/statistik.
+- Pilih metode statistik sesuai asumsi dan struktur data (termasuk autokorelasi data temporal).
+- Eksperimen reproducible (seed, versi, konfigurasi).
+- Interpretasi hasil yang benar (asosiasi bukan kausalitas; effect size dan ketidakpastian dilaporkan).
+- Dokumentasikan keterbatasan secara eksplisit.

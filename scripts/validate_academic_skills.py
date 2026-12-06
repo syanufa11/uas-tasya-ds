@@ -13,7 +13,7 @@ def validate() -> tuple[int, list[str]]:
     """Check every existing skill without rewriting third-party skills."""
     problems: list[str] = []
     count = 0
-    for base in (ROOT / ".github/skills", ROOT / ".agents/skills"):
+    for base in (ROOT / ".github/skills",):
         names: set[str] = set()
         for folder in sorted(base.iterdir()):
             if folder.is_dir() and not (folder / "SKILL.md").is_file():

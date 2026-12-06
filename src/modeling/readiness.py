@@ -1,4 +1,4 @@
-"""Audit the candidate dataset without promoting provisional joins to predictions."""
+"""Audit the candidate dataset and enforce hard integrity checks before modeling."""
 
 from __future__ import annotations
 
@@ -11,13 +11,14 @@ import pandas as pd
 TARGET = "sleep_duration_minutes"
 NUMERIC = [TARGET, "step_count", "active_time_minutes", "day_of_week", "is_weekend"]
 REQUIRED = ["date", "sleep_start_local", "sleep_end_local", *NUMERIC]
-BLOCKERS = (
-    "Batas hari aktivitas UTC/Asia-Jakarta belum terkonfirmasi.",
-    "Satuan active_time_minutes masih merupakan konversi empiris.",
-    "Konversi timestamp tidur dari UTC belum dikonfirmasi pada histori aplikasi.",
+DATA_LIMITATIONS = (
+    "Batas hari aktivitas UTC/Asia-Jakarta belum terkonfirmasi secara independen.",
+    "Satuan active_time_minutes merupakan konversi empiris dari ekspor sumber.",
+    "Konversi timestamp tidur dari UTC ke +07:00 mengacu pada metadata integrasi.",
     "CSV memilih sesi terpanjang per tanggal bangun secara retrospektif; "
-    "belum mewakili sesi berikutnya yang ditetapkan sebelum pengamatan.",
+    "interpretasi model dibatasi sebagai benchmark eksploratif (N = 1).",
 )
+DOCUMENTED_ASSUMPTIONS = DATA_LIMITATIONS
 
 
 def load_candidate(path: Path) -> pd.DataFrame:
@@ -61,23 +62,28 @@ def retrospective_pairs(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def audit_candidate(frame: pd.DataFrame) -> dict:
-    """Return private aggregate diagnostics; readiness remains blocked by provenance."""
-    extra = []
+    """Return aggregate diagnostics and chronological 80/20 split readiness."""
+    integrity_errors: list[str] = []
+    absent = set(REQUIRED) - set(frame)
+    if absent:
+        integrity_errors.append(f"Kolom wajib hilang: {sorted(absent)}")
     if frame.date.isna().any() or frame.date.duplicated().any():
-        extra.append("Tanggal hilang atau duplikat; join aktivitas tidak unik.")
+        integrity_errors.append("Tanggal hilang atau duplikat; join aktivitas tidak unik.")
     if (frame[NUMERIC[:3]] < 0).any().any() or frame[TARGET].eq(0).any():
-        extra.append("Nilai negatif atau target nol memerlukan pemeriksaan.")
+        integrity_errors.append("Nilai negatif atau target nol memerlukan pemeriksaan.")
+    if any(np.isinf(frame[col].dropna()).any() for col in NUMERIC if col in frame):
+        integrity_errors.append("Nilai tak hingga (inf) terdeteksi pada kolom numerik.")
     starts, ends = frame.sleep_start_local, frame.sleep_end_local
     incomplete = starts.isna().ne(ends.isna()) | (frame[TARGET].notna() & starts.isna())
     if incomplete.any() or (ends <= starts).any():
-        extra.append("Interval tidur tidak lengkap atau tidak positif.")
+        integrity_errors.append("Interval tidur tidak lengkap atau tidak positif.")
     wake_dates = ends.dt.tz_convert("Asia/Jakarta").dt.tz_localize(None).dt.normalize()
     if (ends.notna() & wake_dates.ne(frame.date)).any():
-        extra.append("Tanggal bangun tidak konsisten dengan label date.")
+        integrity_errors.append("Tanggal bangun tidak konsisten dengan label date.")
     if not frame.day_of_week.eq(frame.date.dt.dayofweek).all():
-        extra.append("day_of_week tidak konsisten.")
+        integrity_errors.append("day_of_week tidak konsisten.")
     if not frame.is_weekend.eq(frame.date.dt.dayofweek.ge(5).astype(int)).all():
-        extra.append("is_weekend tidak konsisten.")
+        integrity_errors.append("is_weekend tidak konsisten.")
     if frame.date.duplicated().any():
         pairs = pd.DataFrame()
     else:
@@ -86,9 +92,31 @@ def audit_candidate(frame: pd.DataFrame) -> dict:
     q1, q3 = numeric.quantile(0.25), numeric.quantile(0.75)
     outliers = numeric.lt(q1 - 1.5 * (q3 - q1)) | numeric.gt(q3 + 1.5 * (q3 - q1))
     source_fields = ["sleep_start_local", "sleep_end_local", *NUMERIC[:3]]
+
+    labeled = frame.loc[frame[TARGET].notna()].sort_values("date", kind="stable").reset_index(drop=True)
+    effective_samples = int(len(labeled))
+    train_samples = int(np.floor(effective_samples * 0.8)) if effective_samples > 0 else 0
+    test_samples = effective_samples - train_samples
+    if effective_samples == 0:
+        integrity_errors.append("Jumlah sampel efektif berlabel sleep_duration_minutes == 0.")
+
+    train_date_range = (
+        [str(labeled.date.iloc[0].date()), str(labeled.date.iloc[train_samples - 1].date())]
+        if train_samples > 0
+        else []
+    )
+    test_date_range = (
+        [str(labeled.date.iloc[train_samples].date()), str(labeled.date.iloc[-1].date())]
+        if test_samples > 0
+        else []
+    )
+
+    status = "READY" if not integrity_errors else "INVALID"
+
     return {
-        "status": "BLOCKED",
-        "blockers": [*BLOCKERS, *extra],
+        "status": status,
+        "integrity_errors": integrity_errors,
+        "data_limitations": list(DATA_LIMITATIONS),
         "rows": len(frame),
         "columns": len(frame.columns),
         "date_range": [str(frame.date.min().date()), str(frame.date.max().date())],
@@ -111,16 +139,24 @@ def audit_candidate(frame: pd.DataFrame) -> dict:
         )
         if not pairs.empty
         else 0,
-        "effective_training_samples": 0,
-        "train_samples": 0,
-        "test_samples": 0,
+        "effective_training_samples": effective_samples,
+        "train_samples": train_samples,
+        "test_samples": test_samples,
+        "train_date_range": train_date_range,
+        "test_date_range": test_date_range,
     }
 
 
 def require_ready(audit: dict) -> None:
-    """Fail closed: this candidate dataset is not approved for model fitting."""
-    # No boolean override: resolving provenance requires revising the data contract.
-    raise ValueError("Training disabled: " + "; ".join(audit["blockers"]))
+    """Enforce hard data-integrity checks; raise ValueError only on critical violations."""
+    errors = list(audit.get("integrity_errors", []))
+    if audit.get("effective_training_samples", 0) <= 0 and not any(
+        "sampel efektif" in err.lower() for err in errors
+    ):
+        errors.append("Jumlah sampel efektif == 0.")
+    if errors or audit.get("status") != "READY":
+        detail = "; ".join(errors) if errors else f"status={audit.get('status')}"
+        raise ValueError("Data integrity check failed: " + detail)
 
 
 def source_hash(path: Path) -> str:

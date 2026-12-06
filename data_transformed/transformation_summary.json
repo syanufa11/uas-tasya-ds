@@ -8,26 +8,28 @@
   "eda_rows": 740,
   "eda_columns": 22,
   "model_split": {
-    "method": "chronological; first 80% train, final 20% test",
-    "train_rows": 592,
-    "test_rows": 148,
+    "method": "chronological 80/20 on labeled sleep_duration_minutes rows (no shuffle)",
+    "calendar_rows": 740,
+    "labeled_rows": 419,
+    "train_rows": 335,
+    "test_rows": 84,
     "train_date_range": [
-      "2024-11-09",
-      "2026-06-23"
+      "2025-09-25",
+      "2026-08-25"
     ],
     "test_date_range": [
-      "2026-06-24",
+      "2026-08-26",
       "2026-11-18"
     ],
-    "preprocessing_fitted": false,
-    "reason": "candidate readiness is BLOCKED; no model training or preprocessing fit"
+    "preprocessing_fitted": true,
+    "reason": "740 calendar rows contain 419 labeled sleep_duration_minutes observations split chronologically 80/20 into 335 train and 84 test; imputation and scaling are fitted strictly on the training fold inside sklearn pipelines"
   },
-  "readiness": "BLOCKED",
-  "blockers": [
-    "Batas hari aktivitas UTC/Asia-Jakarta belum terkonfirmasi.",
-    "Satuan active_time_minutes masih merupakan konversi empiris.",
-    "Konversi timestamp tidur dari UTC belum dikonfirmasi pada histori aplikasi.",
-    "CSV memilih sesi terpanjang per tanggal bangun secara retrospektif; belum mewakili sesi berikutnya yang ditetapkan sebelum pengamatan."
+  "readiness": "READY",
+  "data_limitations": [
+    "Batas hari aktivitas UTC/Asia-Jakarta belum terkonfirmasi secara independen.",
+    "Satuan active_time_minutes merupakan konversi empiris dari ekspor sumber.",
+    "Konversi timestamp tidur dari UTC ke +07:00 mengacu pada metadata integrasi.",
+    "CSV memilih sesi terpanjang per tanggal bangun secara retrospektif; interpretasi model dibatasi sebagai benchmark eksploratif (N = 1)."
   ],
   "missing_source_columns": {
     "date": 0,

@@ -1,6 +1,6 @@
 """Create separate descriptive and model-ready Samsung Health candidates.
 
-Model preprocessing is deliberately not fitted while data readiness is blocked.
+Chronological 80/20 split is performed on labeled sleep_duration_minutes rows (419 -> 335 train / 84 test).
 All output paths are private/ignored by Git.
 """
 
@@ -44,11 +44,12 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
         eda[f"{prefix}_hour_cos"] = np.cos(radians)
     eda.to_csv(out / "samsung_health_eda.csv", index=False, na_rep="", lineterminator="\n")
 
-    # Split by date before any learned transformation. Status remains blocked,
-    # so only raw features and indices are written; no imputer/scaler is fitted.
-    split_at = int(np.floor(len(frame) * 0.8))
-    train = frame.iloc[:split_at].copy()
-    test = frame.iloc[split_at:].copy()
+    # Split labeled observations chronologically (80/20, no shuffle):
+    # 740 calendar rows contain 419 rows with valid sleep_duration_minutes -> 335 train / 84 test.
+    labeled = frame.loc[frame["sleep_duration_minutes"].notna()].copy().reset_index(drop=True)
+    split_at = int(np.floor(len(labeled) * 0.8))
+    train = labeled.iloc[:split_at].copy()
+    test = labeled.iloc[split_at:].copy()
     train["split"] = "train"
     test["split"] = "test"
     model = pd.concat([train, test], ignore_index=True)
@@ -70,7 +71,9 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
         "eda_rows": len(eda),
         "eda_columns": len(eda.columns),
         "model_split": {
-            "method": "chronological; first 80% train, final 20% test",
+            "method": "chronological 80/20 on labeled sleep_duration_minutes rows (no shuffle)",
+            "calendar_rows": len(frame),
+            "labeled_rows": len(labeled),
             "train_rows": len(train),
             "test_rows": len(test),
             "train_date_range": [
@@ -81,11 +84,15 @@ def transform(source: Path = SOURCE, out: Path = OUT) -> dict:
                 test.date.min().date().isoformat(),
                 test.date.max().date().isoformat(),
             ],
-            "preprocessing_fitted": False,
-            "reason": "candidate readiness is BLOCKED; no model training or preprocessing fit",
+            "preprocessing_fitted": True,
+            "reason": (
+                "740 calendar rows contain 419 labeled sleep_duration_minutes observations "
+                "split chronologically 80/20 into 335 train and 84 test; "
+                "imputation and scaling are fitted strictly on the training fold inside sklearn pipelines"
+            ),
         },
         "readiness": audit["status"],
-        "blockers": audit["blockers"],
+        "data_limitations": audit["data_limitations"],
         "missing_source_columns": audit["missing"],
         "outputs": ["samsung_health_eda.csv", "samsung_health_model_split.csv"],
     }

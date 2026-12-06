@@ -2,8 +2,9 @@
 
 ## Audit dan pemilihan
 
-Audit 18 November 2026 menemukan 15 skill di `.github/skills/` dan 3 di
-`.agents/skills/`. `academic-report` sudah mengatur isi, CRISP-DM, keterlacakan
+Audit 18 November 2026 menemukan 15 skill awal di `.github/skills/` dan 3 skill
+tambahan yang sebelumnya berada di lokasi lama (kini seluruh skill proyek
+dikonsolidasikan di `.github/skills/`). `academic-report` sudah mengatur isi, CRISP-DM, keterlacakan
 bukti, dan pemeriksaan template Word. Belum ada skill khusus authoring PPTX,
 format DOCX, parafrase, atau penyederhanaan bahasa. Semua skill lama dipertahankan.
 
@@ -16,8 +17,7 @@ format DOCX, parafrase, atau penyederhanaan bahasa. Semua skill lama dipertahank
 
 Copilot Instructions berisi routing singkat. Metadata tersedia saat discovery;
 isi `SKILL.md` dimuat sesuai tugas, sedangkan `references/` hanya saat diperlukan.
-Tidak ada salinan baru di `.agents/skills/` dan tidak ada perubahan `skills-lock.json`
-karena empat skill ini ditulis khusus proyek, bukan instalasi paket upstream.
+Empat skill ini ditulis khusus proyek di `.github/skills/`, bukan instalasi paket upstream.
 Routing sudah diperiksa melalui skenario di bawah; aktivasi otomatis pada sesi
 Copilot yang sedang berjalan belum diuji dan bergantung dukungan versi klien.
 
@@ -91,7 +91,7 @@ script reproduksi dipertahankan.
 
 ## Hasil pemeriksaan
 
-- Validator: 22 skill (19 `.github` + 3 `.agents`), tanpa masalah metadata/link lokal.
+- Validator: 22 skill saat audit awal (seluruhnya kini terpusat di `.github/skills/`), tanpa masalah metadata/link lokal.
 - Smoke test: DOCX dan PPTX berhasil dibuat, disunting, dibuka ulang, serta lolos CRC/XML dan konsistensi isi.
 - Word native: DOCX dibuka read-only dan diekspor ke PDF, 1 halaman.
 - PowerPoint native: PPTX dibuka read-only dan diekspor ke PDF/PNG, 3 slide.
