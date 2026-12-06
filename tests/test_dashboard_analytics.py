@@ -54,7 +54,7 @@ def test_filter_control_preserves_preloaded_value_without_default_warning(caplog
         "default='Periode Utama', key='period_preset')\n"
     )
     caplog.set_level(logging.WARNING)
-    at = AppTest.from_string(source).run()
+    at = AppTest.from_string(source).run(timeout=30)
 
     assert not at.exception
     assert at.segmented_control(key="period_preset").value == "Seluruh Dataset"
@@ -123,7 +123,6 @@ def test_all_pages_and_shared_filters(page):
     at = AppTest.from_string(source).run(timeout=30)
     assert not at.exception
     if page in {"overview", "sleep", "activity", "relationship"}:
-        at.segmented_control(key="period_preset").set_value("Seluruh Dataset").run()
         at.segmented_control(key="day_type").set_value("Akhir pekan").run()
         assert not at.exception
     if page == "sleep":

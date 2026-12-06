@@ -4673,7 +4673,7 @@ Audit langsung melalui browser Chrome dilakukan terhadap seluruh 7 halaman pada 
 - **Pengujian:** Seluruh 18 skenario `streamlit.testing.v1.AppTest` (`app.py`, Tahap 1–10, dan 7 legacy views) diverifikasi berjalan tanpa exception.
 - **Keterbatasan Tersisa:**
   1. Deployment Streamlit Cloud publik menggunakan `Synthetic Fallback` selama `data_processed/samsung_health_merged.csv` tetap privat (ditangani secara transparan melalui banner peringatan).
-  2. Tahap 8, 9, dan 10 tetap berstatus `BLOCKED` hingga kontrak data mentah Samsung Health (batas agregasi harian, timezone, finalisasi, dan target prospektif) diverifikasi.
+  2. Status `COMPLETED` pada tabel tahap 8–10 merujuk pada benchmark retrospektif eksploratif yang telah dijalankan pada dataset kanonik. Status tersebut tidak berarti model siap untuk prediksi prospektif: kelayakan operasional tetap `BLOCKED` sampai batas agregasi harian, zona waktu, finalisasi aktivitas, dan definisi target prospektif diverifikasi.
 
 
 ---

@@ -11,7 +11,6 @@ from common import (
     PALETTE,
     analysis_data,
     empty_state,
-    load_focused_summary,
     metric_cards,
     section_header,
 )
@@ -278,35 +277,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             "hari kerja vs akhir pekan."
         )
 
-    summary = load_focused_summary()
-    if summary and "correlations_main_period" in summary:
-        section_header(
-            "Referensi korelasi tervalidasi (periode utama vs penuh)",
-            icon=":material/compare_arrows:",
-        )
-        rows = []
-        for period_label, key in (
-            ("Periode Utama (414 hari)", "correlations_main_period"),
-            ("Seluruh Dataset (740 hari)", "correlations_full_period"),
-        ):
-            for pair_data in summary.get(key, {}).values():
-                rows.append(
-                    {
-                        "Periode": period_label,
-                        "Pasangan Variabel": f"{pair_data['x']} vs {pair_data['y']}",
-                        "n": pair_data["n"],
-                        "Pearson r": pair_data["pearson_r"],
-                        "Spearman ρ": pair_data["spearman_rho"],
-                    }
-                )
-        render_data_table(
-            pd.DataFrame(rows),
-            alt="Referensi korelasi tervalidasi antara periode utama dan seluruh dataset",
-        )
-
     st.caption(
-        "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris. "
-        "Pada dataset kanonik periode utama, `step_count` dan `active_time_minutes` "
-        "sangat berkorelasi (r = 0,9968). Untuk eksplorasi records pasangan harian, "
-        "lihat halaman *Ringkasan & Temuan Utama*."
+        "Seluruh koefisien, kuartil, dan grafik pada halaman ini dihitung dari file dan "
+        "filter aktif. Definisi serta satuan `active_time_minutes` mengikuti file sumber."
     )

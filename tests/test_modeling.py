@@ -247,6 +247,25 @@ def test_models_have_no_fitted_state_and_preprocessing_is_in_pipeline():
     assert "scaler" in specs["LinearRegression"].named_steps
 
 
+def test_benchmark_features_do_not_treat_missing_date_as_previous_day():
+    from src.modeling.models import build_benchmark_features
+
+    frame = pd.DataFrame(
+        {
+            "date": ["2026-01-01", "2026-01-03", "2026-01-04"],
+            "sleep_duration_minutes": [400, 420, 440],
+            "step_count": [100, 300, 400],
+            "active_time_minutes": [10, 30, 40],
+        }
+    )
+
+    featured = build_benchmark_features(frame)
+    jan_3 = featured.loc[featured["date"] == pd.Timestamp("2026-01-03")].iloc[0]
+
+    assert pd.isna(jan_3["prev_step_count"])
+    assert jan_3["rolling_7d_steps"] == 100
+
+
 _MODEL_UPLOAD_SETUP = """\
 import hashlib
 import pandas as pd
@@ -271,6 +290,19 @@ st.session_state["uploaded_csv_from_storage"] = True
 """
 
 
+def _synthetic_model_upload_frame() -> pd.DataFrame:
+    """Return the same deterministic upload used by the dashboard AppTest."""
+    dates = pd.date_range("2025-10-01", periods=35, freq="D")
+    return pd.DataFrame(
+        {
+            "date": dates,
+            "sleep_duration_minutes": [400 + (i % 7) * 15 for i in range(35)],
+            "step_count": [4500 + i * 120 for i in range(35)],
+            "active_time_minutes": [35 + (i % 6) * 5 for i in range(35)],
+        }
+    )
+
+
 def test_public_model_page_renders_metrics_and_charts():
     from streamlit.testing.v1 import AppTest
 
@@ -278,28 +310,8 @@ def test_public_model_page_renders_metrics_and_charts():
     sys.path.insert(0, str(root / "dashboard"))
     script = (
         _MODEL_UPLOAD_SETUP
-        + "import views.stages as stages\n"
         + "from views.research_pages import render_modeling_conclusions_page\n"
-        + "orig_loader = stages._load_model_results\n"
-        + "_synthetic_results = {\n"
-        + "    'train_samples': 28,\n"
-        + "    'test_samples': 7,\n"
-        + "    'train_date_range': ['2025-10-01', '2025-10-28'],\n"
-        + "    'test_date_range': ['2025-10-29', '2025-11-04'],\n"
-        + "    'metrics': [\n"
-        + "        {'Model': 'DummyRegressor (Baseline Median)', 'Train MAE (menit)': 80.0,\n"
-        + "         'Test MAE (menit)': 75.0, 'Test RMSE (menit)': 90.0, 'Test R2': -0.02},\n"
-        + "        {'Model': 'LinearRegression', 'Train MAE (menit)': 78.0,\n"
-        + "         'Test MAE (menit)': 72.0, 'Test RMSE (menit)': 86.0, 'Test R2': 0.08},\n"
-        + "        {'Model': 'RandomForestRegressor', 'Train MAE (menit)': 62.0,\n"
-        + "         'Test MAE (menit)': 73.5, 'Test RMSE (menit)': 89.0, 'Test R2': 0.01},\n"
-        + "    ],\n"
-        + "}\n"
-        + "try:\n"
-        + "    stages._load_model_results = lambda: _synthetic_results\n"
-        + "    render_modeling_conclusions_page()\n"
-        + "finally:\n"
-        + "    stages._load_model_results = orig_loader\n"
+        + "render_modeling_conclusions_page()\n"
     )
     at = AppTest.from_string(script)
     at.run(timeout=30)
@@ -309,7 +321,20 @@ def test_public_model_page_renders_metrics_and_charts():
     table_text = tables[0].value.to_string()
     assert "LinearRegression" in table_text
     assert "RandomForestRegressor" in table_text
+    assert "DummyRegressor" in table_text
     assert len(at.get("vega_lite_chart")) >= 3
+
+    from src.modeling.models import run_chronological_benchmark
+
+    expected_metrics = pd.DataFrame(
+        run_chronological_benchmark(_synthetic_model_upload_frame())["metrics"]
+    )
+    actual_metrics = tables[0].value.reset_index(drop=True)
+    pd.testing.assert_frame_equal(
+        actual_metrics[expected_metrics.columns],
+        expected_metrics,
+        check_dtype=False,
+    )
 
 
 def test_public_model_page_renders_with_missing_private_results():
@@ -347,6 +372,47 @@ def test_public_model_page_renders_with_missing_private_results():
     empty_at.run(timeout=30)
     assert not empty_at.exception
     assert not (empty_at.table or empty_at.dataframe)
+
+
+def test_public_model_page_does_not_fall_back_when_upload_is_too_small():
+    from streamlit.testing.v1 import AppTest
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "dashboard"))
+    source = """\
+import hashlib
+import pandas as pd
+import streamlit as st
+
+_dates = pd.date_range("2026-01-01", periods=5, freq="D")
+_csv = pd.DataFrame({
+    "date": _dates.strftime("%d/%m/%Y"),
+    "sleep_duration_minutes": [400, 420, 410, 430, 415],
+    "step_count": [1000, 1200, 900, 1400, 1100],
+}).to_csv(index=False).encode("utf-8")
+st.session_state["uploaded_csv_bytes"] = _csv
+st.session_state["uploaded_csv_name"] = "small_synthetic.csv"
+st.session_state["uploaded_csv_hash"] = hashlib.sha256(_csv).hexdigest()[:16]
+st.session_state["uploaded_csv_from_storage"] = True
+
+import views.stages as stages
+from views.research_pages import render_modeling_conclusions_page
+_original_loader = stages._load_model_results
+try:
+    stages._load_model_results = lambda: {
+        "metrics": [
+            {"Model": "Stale canonical result", "Test MAE (menit)": 1.0, "Test R2": 1.0}
+        ]
+    }
+    render_modeling_conclusions_page()
+finally:
+    stages._load_model_results = _original_loader
+"""
+    at = AppTest.from_string(source).run(timeout=30)
+
+    assert not at.exception
+    assert not (at.table or at.dataframe)
+    assert not at.get("vega_lite_chart")
 
 
 def test_private_model_report_forbidden_in_git():

@@ -13,9 +13,13 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 from common import (
+    active_data_source_label,
     analysis_data,
     empty_state,
     format_date_dmy,
+    format_date_id,
+    has_uploaded_dataset,
+    load_uploaded_benchmark_results,
     metric_cards,
     render_analysis_filter_popover,
     require_active_dataset,
@@ -23,7 +27,6 @@ from common import (
     setup,
 )
 from sot import (
-    CANONICAL_AUDIT_FACTS,
     CANONICAL_DATA_DICTIONARY,
     STAGE_BY_NUMBER,
     STAGE_REGISTRY,
@@ -32,7 +35,6 @@ from sot import (
 )
 from ui_components import (
     KPIItem,
-    render_alert,
     render_callout,
     render_content_panel,
     render_data_table,
@@ -126,11 +128,10 @@ def render_relationship_page() -> None:
 
 
 def render_data_quality_page() -> None:
-    """Data & Kualitas Dataset: sumber Samsung Health, alur penyiapan, variabel, audit kualitas."""
+    """Data & Kualitas Dataset: profile and audit the currently active CSV."""
     setup(
         "Data & Kualitas Dataset",
-        "Sumber data Samsung Health, alur akuisisi & pembersihan non-destruktif, "
-        "kamus 12 variabel, statistik deskriptif, serta keterbatasan data.",
+        "Skema, kelengkapan, rentang waktu, statistik deskriptif, dan keterbatasan file aktif.",
     )
     if not require_active_dataset():
         return
@@ -139,32 +140,37 @@ def render_data_quality_page() -> None:
         empty_state()
         return
 
-    # 1. KPI Ringkas Akuisisi Data (Sesuai Slide 5 PPT-PlanUAS-DS.pdf)
+    source_label = active_data_source_label()
+    valid_sleep = int(df["sleep_duration_minutes"].notna().sum())
+    sleep_pct = valid_sleep / len(df) * 100 if len(df) else 0.0
+    date_range = (
+        f"{format_date_id(df['date'].min())} – {format_date_id(df['date'].max())}"
+    )
     metric_cards(
         [
             KPIItem(
-                label="Dataset gabungan",
-                value=f"{CANONICAL_AUDIT_FACTS['full_rows']} baris",
-                caption=f"{CANONICAL_AUDIT_FACTS['full_cols']} kolom terverifikasi",
-                help_text="Rentang kalender penuh: 9 Nov 2024 – 18 Nov 2026.",
+                label="Baris pada filter aktif",
+                value=f"{len(df):,}",
+                caption=f"{len(df.columns)} kolom",
+                help_text=f"Sumber: {source_label}.",
             ),
             KPIItem(
-                label="Periode utama analisis",
-                value=f"{CANONICAL_AUDIT_FACTS['main_rows']} hari",
-                caption="413 tidur valid (99,8%)",
-                help_text="1 Okt 2025 – 18 Nov 2026; hanya 1 hari tanpa durasi tidur (2026-10-28).",
+                label="Rentang tanggal",
+                value=date_range,
+                caption="sesuai filter aktif",
+                help_text="Tanggal minimum dan maksimum dihitung dari file aktif.",
             ),
             KPIItem(
-                label="Catatan mentah sumber",
-                value="653 tidur · 740 aktivitas",
-                caption="dari 6.575 berkas ekspor lokal",
-                help_text="653 catatan tidur mentah menjadi 649 tanggal tidur setelah agregasi.",
+                label="Target tidur valid",
+                value=f"{valid_sleep:,} / {len(df):,}",
+                caption=f"{sleep_pct:.1f}% · missing {len(df) - valid_sleep:,}",
+                help_text="Nilai kosong tetap dipertahankan dan tidak diimputasi.",
             ),
             KPIItem(
-                label="Target tidur valid (penuh)",
-                value=f"{CANONICAL_AUDIT_FACTS['full_sleep_duration_valid']} / 740",
-                caption="321 kosong (43,4%, tanpa imputasi)",
-                help_text="Nilai hilang dipertahankan sebagai NaN sesuai prinsip non-destruktif.",
+                label="Duplikasi tanggal",
+                value=f"{int(df['date'].duplicated().sum()):,}",
+                caption="pada baris yang sedang dianalisis",
+                help_text="Duplikasi tidak dihapus otomatis.",
             ),
         ]
     )
@@ -177,47 +183,47 @@ def render_data_quality_page() -> None:
     )
 
     if tab == "Sumber & Variabel":
-        c1, c2 = st.columns([5, 7], gap="medium")
-        with c1:
-            with render_content_panel(
-                "Alur Perolehan & Penyiapan Data", icon=":material/account_tree:"
-            ):
-                st.markdown(
-                    "1. **Ekspor Samsung Health:** 6.575 berkas lokal (CSV + JSON), "
-                    "data mentah tetap lokal untuk menjaga privasi.\n"
-                    "2. **Audit & Pembersihan:** 653 catatan tidur mentah → **649 tanggal tidur**; "
-                    "dipadukan dengan **740 catatan aktivitas harian**.\n"
-                    "3. **Integrasi Harian:** Tabel kanonik **740 baris × 12 kolom** "
-                    "(`9 Nov 2024 – 18 Nov 2026`).\n"
-                    "4. **Pemisahan Periode Utama:** Fokus analisis pada "
-                    "**1 Okt 2025 – 18 Nov 2026** (**414 hari**, 413 tidur valid) karena "
-                    "pencatatan tidur sebelum Okt 2025 masih jarang."
-                )
-        with c2:
-            with render_content_panel(
-                "5 Field Sumber Utama Terverifikasi", icon=":material/fact_check:"
-            ):
-                st.markdown(
-                    "- `sleep_start_local` & `sleep_end_local` — waktu mulai dan berakhir sesi "
-                    "tidur utama (konversi asumsi UTC → Asia/Jakarta).\n"
-                    "- `sleep_duration_minutes` — durasi tidur tersimpan (menit); menjadi "
-                    "variabel tidur utama dan target benchmark regresi.\n"
-                    "- `step_count` — jumlah langkah harian dari ringkasan aktivitas.\n"
-                    "- `active_time_minutes*` — durasi aktif harian (`active_time / 60000`, "
-                    "konversi empiris yang masih memiliki catatan verifikasi).\n\n"
-                    "Ditambah 7 variabel turunan kalender dan konteks jadwal sehingga total "
-                    "menjadi **12 kolom kanonik**."
-                )
-
         section_header(
-            "Kamus 12 Variabel Dataset Kanonik",
-            "Definisi, tipe, satuan, dan peran setiap kolom pada dataset gabungan.",
+            "Skema File Aktif",
+            "Kolom, tipe data, nilai valid, dan missing dihitung ulang dari file aktif.",
             icon=":material/table_rows:",
         )
+        if has_uploaded_dataset():
+            schema = pd.DataFrame(
+                [
+                    {
+                        "Kolom": column,
+                        "Tipe": str(df[column].dtype),
+                        "Valid": int(df[column].notna().sum()),
+                        "Missing": int(df[column].isna().sum()),
+                        "Semantik": "Mengikuti file sumber; belum diverifikasi.",
+                    }
+                    for column in df.columns
+                ]
+            )
+        else:
+            schema = pd.DataFrame(CANONICAL_DATA_DICTIONARY)
         render_data_table(
-            pd.DataFrame(CANONICAL_DATA_DICTIONARY),
-            alt="Kamus 12 variabel dataset Samsung Health",
+            schema,
+            alt="Skema dan kelengkapan kolom file aktif",
         )
+        if has_uploaded_dataset():
+            render_callout(
+                "Dashboard menerima CSV harian Samsung Health terintegrasi. Nama kolom "
+                "dikenali otomatis, tetapi arti, satuan, zona waktu, dan provenance tetap "
+                "mengikuti dokumentasi pemilik file.",
+                title="Batas interpretasi skema",
+                kind="info",
+            )
+        else:
+            with render_content_panel(
+                "Provenance Dataset Kanonik", icon=":material/account_tree:"
+            ):
+                st.markdown(
+                    "Dataset kanonik berasal dari pipeline integrasi lokal yang "
+                    "didokumentasikan di proyek. Angka akuisisi historis hanya berlaku "
+                    "untuk dataset kanonik ini, bukan untuk CSV lain yang diunggah."
+                )
 
     elif tab == "Audit Kualitas & Statistik":
         _, checks_table = compute_quality_audit(df)
@@ -243,52 +249,73 @@ def render_data_quality_page() -> None:
         render_insight_panel(
             "Keterbatasan Data & Transparansi Metodologis",
             [
-                "**Satu Pengguna (N = 1):** Hasil mencerminkan pola personal satu individu "
-                "dan tidak dapat digeneralisasikan ke populasi luas.",
-                "**Missing Values Tidak Diimputasi:** Pada dataset penuh (740 hari), "
-                "`sleep_duration_minutes` kosong pada **321 hari (43,4%)**. Pada periode utama "
-                "(414 hari), hanya **1 hari** kosong (`2026-10-28`).",
-                "**Verifikasi Sumber Mentah:** Batas hari agregasi aktivitas (UTC vs "
-                "Asia/Jakarta), konversi cap waktu tidur, dan satuan `active_time_minutes` "
-                "(`active_time / 60000`) masih memerlukan konfirmasi tambahan terhadap "
-                "skema internal aplikasi Samsung Health.",
-                "**Fitur Tidak Tersedia:** Tahapan tidur (REM/Deep), *Sleep Score*, detak "
-                "jantung, serta faktor eksternal (stres, kafein, jadwal kuliah/kerja) tidak "
-                "tersedia pada dataset ini.",
+                f"**Kelengkapan file aktif:** {valid_sleep} dari {len(df)} baris memiliki "
+                "target tidur valid; nilai kosong tidak diimputasi.",
+                "**Semantik dan satuan:** Dashboard tidak menyimpulkan arti atau satuan "
+                "kolom dari namanya saja. Periksa dokumentasi sumber file.",
+                "**Cakupan subjek:** Jumlah subjek tidak dapat dipastikan dari skema harian "
+                "ini; hasil hanya merangkum observasi yang tersedia pada file aktif.",
+                "**Prediksi:** Benchmark hanya dihitung jika file memenuhi kontrak fitur, "
+                "urutan tanggal, dan jumlah label minimum. Hasil tetap eksploratif.",
             ],
             icon=":material/warning_amber:",
         )
 
 
 def render_modeling_conclusions_page() -> None:
-    """Benchmark Model & Kesimpulan: hasil aktual regresi kronologis + kesimpulan & rekomendasi."""
+    """Render the benchmark for the active upload or canonical project dataset."""
     setup(
         "Benchmark Model & Kesimpulan",
-        "Hasil aktual benchmark regresi kronologis untuk prediksi durasi tidur, "
-        "interpretasi fitur, serta kesimpulan dan rekomendasi penelitian.",
+        "Benchmark regresi kronologis dihitung dari file aktif jika kontrak fitur dan "
+        "jumlah label memenuhi syarat.",
     )
     if not require_active_dataset():
         return
 
-    res = stages._load_model_results()
+    uploaded = has_uploaded_dataset()
+    res = load_uploaded_benchmark_results() if uploaded else stages._load_model_results()
+    if res.get("status") == "BLOCKED":
+        render_callout(
+            res.get("reason", "Data aktif belum memenuhi persyaratan benchmark."),
+            title="Benchmark tidak dijalankan untuk file aktif",
+            kind="warning",
+        )
+        return
+
     metrics = res.get("metrics", [])
     rf_imp = res.get("rf_feature_importance", {})
     lr_coef = res.get("lr_standardized_coef", {})
-    train_n = int(res.get("train_samples", 335))
-    test_n = int(res.get("test_samples", 84))
-    train_range = res.get("train_date_range", ["2025-09-25", "2026-08-25"])
-    test_range = res.get("test_date_range", ["2026-08-26", "2026-11-18"])
+    train_n = int(res.get("train_samples", 0))
+    test_n = int(res.get("test_samples", 0))
+    train_range = res.get("train_date_range", ["-", "-"])
+    test_range = res.get("test_date_range", ["-", "-"])
+    if not metrics:
+        render_callout(
+            "Belum ada hasil benchmark yang dapat ditampilkan untuk sumber data ini.",
+            title="Hasil benchmark tidak tersedia",
+            kind="warning",
+        )
+        return
 
-    # 1. Context note bridging Proposal vs Final Execution
+    if uploaded:
+        benchmark_scope = (
+            "Perhitungan memakai seluruh CSV yang diunggah, terlepas dari filter visual "
+            "tanggal/jenis hari."
+        )
+    else:
+        benchmark_scope = (
+            "Hasil ini adalah benchmark arsip dataset kanonik dan tidak dihitung ulang "
+            "pada halaman ini."
+        )
     render_callout(
-        "Pada tahap rencana proposal, pemodelan ditetapkan sebagai opsi lanjutan bersyarat. "
-        "Pada tahap akhir proyek, **benchmark regresi kronologis eksploratif telah dijalankan** "
-        f"pada **{train_n + test_n} observasi valid** (split 80/20 tanpa pengacakan: "
+        f"{benchmark_scope} Benchmark regresi kronologis mencakup "
+        f"**{int(res.get('total_labeled', train_n + test_n))} target valid** "
+        f"(split tanpa pengacakan: "
         f"{train_n} latih `{format_date_dmy(train_range[0])}–{format_date_dmy(train_range[1])}` "
         f"dan {test_n} uji `{format_date_dmy(test_range[0])}–{format_date_dmy(test_range[1])}`) "
-        "menggunakan 7 fitur bebas *data leakage* (berbasis lag H-1, rata-rata 7 hari, "
-        "dan kalender).",
-        title="Status Pemodelan: Benchmark Eksploratif Selesai Dijalankan",
+        "dengan fitur lag, ringkasan 7 hari sebelumnya, dan kalender. Hasil ini eksploratif, "
+        "bukan bukti kesiapan penggunaan operasional.",
+        title="Cakupan & batas benchmark",
         kind="info",
     )
 
@@ -300,22 +327,43 @@ def render_modeling_conclusions_page() -> None:
     )
 
     if tab == "Hasil Benchmark Model":
+        metric_by_model = {row["Model"]: row for row in metrics}
+        best = min(metrics, key=lambda row: row["Test MAE (menit)"])
+        baseline = metric_by_model.get("DummyRegressor (Baseline Median)")
+        random_forest = metric_by_model.get("RandomForestRegressor")
+
         metric_cards(
             [
                 KPIItem(
                     label="Model terbaik (Test MAE)",
-                    value="72,28 mnt",
-                    caption="LinearRegression (Test R² = 0,0859)",
+                    value=f"{best['Test MAE (menit)']:.2f} mnt",
+                    caption=f"{best['Model']} · Test R² = {best['Test R2']:.4f}",
                 ),
                 KPIItem(
                     label="RandomForest (Test MAE)",
-                    value="73,95 mnt",
-                    caption="Test R² = 0,0108 (indikasi overfitting)",
+                    value=(
+                        f"{random_forest['Test MAE (menit)']:.2f} mnt"
+                        if random_forest
+                        else "Tidak tersedia"
+                    ),
+                    caption=(
+                        f"Test R² = {random_forest['Test R2']:.4f}"
+                        if random_forest
+                        else "Model tidak dihitung"
+                    ),
                 ),
                 KPIItem(
                     label="Baseline Dummy (Test MAE)",
-                    value="75,81 mnt",
-                    caption="Median baseline (Test R² = -0,0355)",
+                    value=(
+                        f"{baseline['Test MAE (menit)']:.2f} mnt"
+                        if baseline
+                        else "Tidak tersedia"
+                    ),
+                    caption=(
+                        f"Test R² = {baseline['Test R2']:.4f}"
+                        if baseline
+                        else "Baseline tidak dihitung"
+                    ),
                 ),
                 KPIItem(
                     label="Split kronologis 80/20",
@@ -338,81 +386,55 @@ def render_modeling_conclusions_page() -> None:
                 alt="Perbandingan metrik Train/Test MAE, RMSE, dan R²",
             )
 
-        render_alert(
-            "**Interpretasi Hasil Model:** `LinearRegression` unggul tipis atas "
-            "`RandomForestRegressor` dan baseline `DummyRegressor`, sedangkan "
-            "`RandomForestRegressor` menunjukkan celah *overfitting* lebih besar "
-            "(Train MAE 63,26 mnt vs Test MAE 73,95 mnt). Namun, nilai **R² = 0,0859** "
-            "menunjukkan bahwa fitur aktivitas dan riwayat tidur saja hanya menjelaskan "
-            "sebagian kecil variasi durasi tidur. Sesuai prinsip awal proyek, **model ini "
-            "bersifat benchmark eksploratif**, bukan sistem prediksi siap pakai.",
-            title="Makna Hasil Evaluasi",
+        render_callout(
+            f"{best['Model']} memiliki Test MAE terendah pada split ini "
+            f"({best['Test MAE (menit)']:.2f} menit; Test R² = {best['Test R2']:.4f}). "
+            "Performa pada satu holdout kronologis tidak membuktikan generalisasi atau "
+            "kesiapan penggunaan operasional.",
+            title="Interpretasi hasil evaluasi",
             kind="info",
-            icon=":material/insights:",
         )
 
     elif tab == "Interpretasi Fitur":
         if rf_imp or lr_coef:
             stages._render_feature_interpretation_charts(rf_imp, lr_coef)
+        feature_bullets = []
+        if rf_imp:
+            top_feature, importance = max(rf_imp.items(), key=lambda item: item[1])
+            feature_bullets.append(
+                f"Fitur dengan importance Random Forest terbesar adalah "
+                f"`{top_feature}` ({importance:.4f}); importance bukan efek kausal."
+            )
+        if lr_coef:
+            top_coef, coefficient = max(lr_coef.items(), key=lambda item: abs(item[1]))
+            feature_bullets.append(
+                f"Koefisien Linear Regression terbesar secara absolut adalah "
+                f"`{top_coef}` ({coefficient:.4f}); interpretasi bergantung pada "
+                "skala fitur dan kolinearitas."
+            )
+        if not feature_bullets:
+            feature_bullets.append("Interpretasi fitur tidak tersedia untuk hasil ini.")
         render_insight_panel(
-            "Interpretasi Singkat Kontribusi Fitur",
-            [
-                "**Riwayat Tidur 7 Hari (`rolling_7d_sleep`):** Memiliki kontribusi terbesar "
-                "pada Random Forest (**0,2369**), menandakan kebiasaan tidur sepekan terakhir "
-                "lebih informatif dibanding fluktuasi satu hari.",
-                "**Aktivitas 7 Hari (`rolling_7d_steps`):** Kontributor kedua pada Random Forest "
-                "(**0,1898**), diikuti durasi tidur malam sebelumnya (**0,1571**).",
-                "**Catatan Kollinearitas pada Linear Regression:** Koefisien berlawanan arah "
-                "pada `prev_step_count` (-52,99) dan `prev_active_time_minutes` (+55,62) "
-                "muncul karena kedua variabel sangat berkorelasi (r = 0,9968), sehingga tidak "
-                "boleh ditafsirkan sebagai efek kausal terpisah.",
-            ],
+            "Interpretasi fitur dari benchmark aktif",
+            feature_bullets,
             icon=":material/psychology:",
         )
 
     else:
-        c1, c2 = st.columns(2, gap="medium")
-        with c1:
-            render_insight_panel(
-                "Kesimpulan Penelitian",
-                [
-                    "**1. Dataset Terstruktur Berhasil Disusun:** Integrasi ekspor Samsung Health "
-                    "menghasilkan 740 hari × 12 kolom dengan Periode Utama 414 hari (99,8% tidur "
-                    "valid) secara non-destruktif tanpa imputasi buatan.",
-                    "**2. Pola Tidur & Aktivitas Berbeda antara Hari Kerja vs Akhir Pekan:** "
-                    "Rata-rata tidur periode utama 407,1 menit (~6,79 jam). Akhir pekan memiliki "
-                    "tidur lebih panjang (+28,9 menit) dan jam bangun lebih siang "
-                    "(~07:07 vs ~05:56), sedangkan aktivitas langkah lebih tinggi pada hari "
-                    "kerja (2.058 vs 1.415 langkah).",
-                    "**3. Hubungan Aktivitas–Tidur Lemah & Non-Kausal:** Korelasi langkah dengan "
-                    "durasi tidur pada hari yang sama tergolong lemah negatif (r = -0,1353; "
-                    "ρ = -0,1806) dan dipengaruhi konteks jadwal mingguan.",
-                    "**4. Daya Prediksi Model Terbatas:** `LinearRegression` menjadi model terbaik "
-                    "pada benchmark kronologis (Test MAE 72,28 mnt; R² = 0,0859), sehingga fokus "
-                    "utama proyek tepat berada pada analisis deskriptif dan dashboard interaktif.",
-                ],
-                icon=":material/check_circle:",
-            )
-        with c2:
-            render_insight_panel(
-                "Rekomendasi",
-                [
-                    "**Konsistensi Jadwal Tidur:** Memperkecil selisih jam tidur dan bangun antara "
-                    "hari kerja dan akhir pekan (*social jetlag*) agar ritme tidur lebih stabil.",
-                    "**Pemantauan Aktivitas Akhir Pekan:** Aktivitas langkah menurun cukup tajam "
-                    "pada Sabtu–Minggu (median ~447 langkah); menjaga aktivitas ringan akhir pekan "
-                    "dapat membantu konsistensi kebugaran harian.",
-                    "**Pengembangan Data di Masa Depan:** Jika ingin meningkatkan akurasi prediksi "
-                    "tidur, diperlukan variabel kontekstual tambahan (detak jantung, tahapan "
-                    "tidur, kafein, tingkat stres, serta verifikasi zona waktu/satuan sumber "
-                    "mentah).",
-                    "**Pemanfaatan Dashboard & Notebook:** Gunakan website ini untuk komunikasi "
-                    "hasil dan eksplorasi pola, sementara "
-                    "`notebooks/samsung_health_modeling.ipynb` digunakan sebagai dokumentasi "
-                    "teknis tahapan Data Science.",
-                ],
-                icon=":material/recommend:",
-            )
+        render_insight_panel(
+            "Kesimpulan & rekomendasi",
+            [
+                f"Benchmark menghasilkan {train_n} observasi latih dan {test_n} observasi uji "
+                "secara kronologis.",
+                f"Model dengan Test MAE terendah adalah `{best['Model']}` "
+                f"({best['Test MAE (menit)']:.2f} menit).",
+                "Bandingkan hasil ini dengan baseline dan validasi pada periode lain sebelum "
+                "menarik kesimpulan tentang kemampuan prediksi.",
+                "Periksa dokumentasi sumber untuk memastikan definisi target, satuan, dan "
+                "ketersediaan fitur; hasil benchmark tidak menyelesaikan verifikasi provenance.",
+            ],
+            icon=":material/check_circle:",
+        )
 
 
 def render_ten_stages_page() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 import json
 import sys
@@ -101,6 +102,17 @@ def setup(title: str, subtitle: str = "") -> None:
     if not has_active_real_data():
         render_page_header(title, subtitle)
         return
+    if has_uploaded_dataset():
+        file_name = Path(str(st.session_state.get("uploaded_csv_name") or "dataset.csv")).name
+        render_page_header(
+            title,
+            subtitle,
+            badges=[
+                (f"CSV upload · {file_name}", "blue", ":material/upload_file:"),
+                ("Hasil mengikuti file aktif", "green", ":material/analytics:"),
+            ],
+        )
+        return
     render_page_header(
         title,
         subtitle,
@@ -117,10 +129,12 @@ def _dataset_date_bounds() -> tuple:
     try:
         frame = load_research_dataset()
         if not frame.empty and "date" in frame.columns:
+            if has_uploaded_dataset():
+                return frame["date"].min().date(), frame["date"].max().date()
             min_d = min(FULL_PERIOD_START, frame["date"].min().date())
             max_d = max(FULL_PERIOD_END, frame["date"].max().date())
             return min_d, max_d
-    except Exception:
+    except (OSError, TypeError, ValueError, KeyError):
         pass
     return FULL_PERIOD_START, FULL_PERIOD_END
 
@@ -128,16 +142,20 @@ def _dataset_date_bounds() -> tuple:
 def _sync_period_preset() -> None:
     preset = st.session_state.get("period_preset") or "Periode Utama"
     min_d, max_d = _dataset_date_bounds()
-    if preset == "Seluruh Dataset":
+    if has_uploaded_dataset() or preset == "Seluruh Dataset":
         st.session_state["analysis_period"] = (min_d, max_d)
     else:
         st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
 
 
 def _reset_filters() -> None:
-    _, max_d = _dataset_date_bounds()
-    st.session_state["period_preset"] = "Periode Utama"
-    st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
+    min_d, max_d = _dataset_date_bounds()
+    if has_uploaded_dataset():
+        st.session_state["period_preset"] = "Seluruh File"
+        st.session_state["analysis_period"] = (min_d, max_d)
+    else:
+        st.session_state["period_preset"] = "Periode Utama"
+        st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
     st.session_state["day_type"] = "Semua"
     st.session_state["sleep_availability"] = "Semua"
 
@@ -165,11 +183,17 @@ def has_uploaded_dataset() -> bool:
 
 def has_active_real_data() -> bool:
     """Return True if either an uploaded CSV or the local canonical CSV is active."""
+    if st.session_state.get("uploaded_csv_error"):
+        return False
     return has_uploaded_dataset() or get_data_snapshot().primary_exists
 
 
 def require_active_dataset() -> bool:
     """Display a uniform notice and return False when no CSV dataset is loaded."""
+    upload_error = st.session_state.get("uploaded_csv_error")
+    if upload_error:
+        render_error_state(f"CSV yang dipilih tidak dapat dianalisis: {upload_error}")
+        return False
     if not has_active_real_data():
         render_alert(
             "Data tidak ditemukan.. silahkan upload csv terlebih dahulu.",
@@ -194,7 +218,6 @@ def active_data_source_label() -> str:
 def invalidate_data_caches() -> None:
     """Explicitly clear all Streamlit data caches to guarantee consistency."""
     _load_research_dataset_cached.clear()
-    _load_uploaded_dataset_cached.clear()
     _load_focused_summary_cached.clear()
 
 
@@ -268,7 +291,8 @@ def render_realtime_watcher() -> None:
 def _active_filter_count() -> int:
     """Count how many non-default analysis filters are currently active."""
     count = 0
-    if (st.session_state.get("period_preset") or "Periode Utama") != "Periode Utama":
+    default_period = "Seluruh File" if has_uploaded_dataset() else "Periode Utama"
+    if (st.session_state.get("period_preset") or default_period) != default_period:
         count += 1
     if (st.session_state.get("day_type") or "Semua") != "Semua":
         count += 1
@@ -282,22 +306,26 @@ def render_analysis_filter_popover() -> None:
     min_date, max_date = _dataset_date_bounds()
     if "analysis_period" not in st.session_state:
         st.session_state["analysis_period"] = (
-            MAIN_PERIOD_START,
-            max(MAIN_PERIOD_END, max_date),
+            (min_date, max_date)
+            if has_uploaded_dataset()
+            else (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_date))
         )
 
     active_count = _active_filter_count()
     label = f"Filter analisis ({active_count})" if active_count > 0 else "Filter analisis"
     with st.popover(label, icon=":material/tune:", use_container_width=True):
-        render_filter_control(
-            "Cakupan periode",
-            options=["Periode Utama", "Seluruh Dataset"],
-            default="Periode Utama",
-            key="period_preset",
-            on_change=_sync_period_preset,
-            help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
-            "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
-        )
+        if has_uploaded_dataset():
+            st.caption("Rentang awal mengikuti seluruh tanggal pada file yang diunggah.")
+        else:
+            render_filter_control(
+                "Cakupan periode",
+                options=["Periode Utama", "Seluruh Dataset"],
+                default="Periode Utama",
+                key="period_preset",
+                on_change=_sync_period_preset,
+                help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
+                "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
+            )
         st.date_input(
             "Rentang tanggal",
             min_value=min_date,
@@ -342,9 +370,14 @@ def _clear_uploaded_csv_state() -> None:
     st.session_state.pop("uploaded_csv_name", None)
     st.session_state.pop("uploaded_csv_hash", None)
     st.session_state.pop("uploaded_csv_from_storage", None)
+    st.session_state.pop("uploaded_csv_error", None)
+    st.session_state.pop("_uploaded_dataset_hash", None)
+    st.session_state.pop("_uploaded_dataset_frame", None)
+    st.session_state.pop("_uploaded_model_results", None)
     st.session_state["uploaded_csv_widget_nonce"] = (
         int(st.session_state.get("uploaded_csv_widget_nonce", 0)) + 1
     )
+    _reset_filters()
 
 
 @st.dialog("Hapus berkas CSV?")
@@ -372,12 +405,13 @@ def _confirm_remove_csv_dialog(file_name: str) -> None:
 def sidebar_controls() -> None:
     """Compact AdminCN-style sidebar footer controls that persist across all pages."""
     sync_realtime_data_state(force=False)
-    _, max_date = _dataset_date_bounds()
+    min_date, max_date = _dataset_date_bounds()
 
     if "analysis_period" not in st.session_state:
         st.session_state["analysis_period"] = (
-            MAIN_PERIOD_START,
-            max(MAIN_PERIOD_END, max_date),
+            (min_date, max_date)
+            if has_uploaded_dataset()
+            else (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_date))
         )
 
     with st.sidebar:
@@ -389,17 +423,19 @@ def sidebar_controls() -> None:
             if active_bytes is None:
                 nonce = int(st.session_state.get("uploaded_csv_widget_nonce", 0))
                 uploaded = st.file_uploader(
-                    "Upload CSV Samsung Health",
+                    "Upload CSV Samsung Health terintegrasi",
                     type=["csv"],
                     key=f"uploaded_csv_widget_{nonce}",
                     help=(
-                        "Upload berkas samsung_health_merged.csv agar seluruh grafik, KPI, "
-                        "dan tabel mengikuti data asli secara dinamis di sesi ini."
+                        "Gunakan CSV harian dengan kolom date, sleep_duration_minutes, "
+                        "dan step_count. Grafik, ringkasan, audit kualitas, serta benchmark "
+                        "akan mengikuti isi file yang memenuhi skema."
                     ),
                 )
                 if uploaded is not None:
                     raw_bytes = uploaded.getvalue()
                     file_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                    st.session_state.pop("uploaded_csv_error", None)
                     try:
                         parsed_df = _load_uploaded_dataset_cached(file_hash, raw_bytes)
                         prev_hash = st.session_state.get("uploaded_csv_hash")
@@ -407,15 +443,15 @@ def sidebar_controls() -> None:
                         st.session_state["uploaded_csv_name"] = uploaded.name
                         st.session_state["uploaded_csv_hash"] = file_hash
                         st.session_state["uploaded_csv_from_storage"] = False
+                        st.session_state["period_preset"] = "Seluruh File"
                         if prev_hash != file_hash and not parsed_df.empty:
                             up_min = parsed_df["date"].min().date()
                             up_max = parsed_df["date"].max().date()
-                            if up_min <= MAIN_PERIOD_START <= up_max:
-                                st.session_state["analysis_period"] = (MAIN_PERIOD_START, up_max)
-                            else:
-                                st.session_state["analysis_period"] = (up_min, up_max)
+                            st.session_state["analysis_period"] = (up_min, up_max)
+                            st.session_state.pop("_uploaded_model_results", None)
                         st.rerun()
                     except ValueError as exc:
+                        st.session_state["uploaded_csv_error"] = str(exc)
                         st.error(f"Format CSV tidak sesuai: {exc}", icon=":material/error:")
             else:
                 saved_name = st.session_state.get("uploaded_csv_name") or "dataset.csv"
@@ -426,6 +462,7 @@ def sidebar_controls() -> None:
                     '<div class="si-uploaded-label">Upload CSV Samsung Health</div>',
                     unsafe_allow_html=True,
                 )
+                safe_name = html.escape(saved_name, quote=True)
                 with st.container(border=True, key="si_uploaded_file_card"):
                     col_info, col_remove = st.columns([6, 1], vertical_alignment="center")
                     with col_info:
@@ -433,8 +470,8 @@ def sidebar_controls() -> None:
                             f'<div class="si-uploaded-file-row">'
                             f'<div class="si-uploaded-file-icon">CSV</div>'
                             f'<div class="si-uploaded-file-meta">'
-                            f'<div class="si-uploaded-file-name" title="{saved_name}">'
-                            f'{saved_name}</div>'
+                            f'<div class="si-uploaded-file-name" title="{safe_name}">'
+                            f'{safe_name}</div>'
                             f'<div class="si-uploaded-file-size">{size_label}</div>'
                             f'</div>'
                             f'</div>',
@@ -453,12 +490,13 @@ def sidebar_controls() -> None:
                 try:
                     parsed_df = _load_uploaded_dataset_cached(saved_hash, active_bytes)
                     st.caption(
-                        f"Aktif: **{saved_name}** ({len(parsed_df):,} baris · "
+                        f"Aktif: **{safe_name}** ({len(parsed_df):,} baris · "
                         f"{format_date_id(parsed_df['date'].min())} – "
                         f"{format_date_id(parsed_df['date'].max())})"
                     )
-                except ValueError:
-                    st.caption(f"Aktif: **{saved_name}**")
+                except ValueError as exc:
+                    st.session_state["uploaded_csv_error"] = str(exc)
+                    st.caption(f"Aktif tetapi tidak valid: **{safe_name}**")
 
         with render_expandable_panel(
             "Pengaturan & sync", expanded=True
@@ -517,13 +555,16 @@ def _parse_research_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"Kolom wajib tidak ditemukan: {', '.join(missing)}")
 
     df = df.copy()
-    try:
-        df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
-    except ValueError:
-        df["date"] = pd.to_datetime(df["date"], dayfirst=True, format="mixed")
-
-    if df["date"].isna().all():
-        raise ValueError("Kolom 'date' tidak dapat diparse sebagai tanggal.")
+    dates = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")
+    if dates.isna().any():
+        fallback_dates = pd.to_datetime(
+            df["date"], dayfirst=True, format="mixed", errors="coerce"
+        )
+        dates = dates.fillna(fallback_dates)
+    if dates.isna().any():
+        invalid_count = int(dates.isna().sum())
+        raise ValueError(f"Kolom 'date' memiliki {invalid_count} nilai tanggal tidak valid.")
+    df["date"] = dates.dt.normalize()
 
     numeric_cols = [
         "sleep_duration_minutes",
@@ -536,7 +577,16 @@ def _parse_research_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     ]
     for col in numeric_cols:
         if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
+            values = df[col]
+            numeric_values = pd.to_numeric(values, errors="coerce")
+            invalid_count = int((values.notna() & numeric_values.isna()).sum())
+            if invalid_count:
+                raise ValueError(
+                    f"Kolom '{col}' memiliki {invalid_count} nilai non-numerik."
+                )
+            if np.isinf(numeric_values.dropna()).any():
+                raise ValueError(f"Kolom '{col}' memiliki nilai tak hingga.")
+            df[col] = numeric_values
         else:
             df[col] = np.nan
 
@@ -544,22 +594,30 @@ def _parse_research_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     df["bed_hour"] = df["bedtime_hour"]
     df["active_min"] = df["active_time_minutes"]
     df["weekday"] = df["date"].dt.day_name()
-    if "is_weekend" in df.columns:
-        df["is_weekend"] = df["is_weekend"].astype(bool)
-    else:
-        df["is_weekend"] = (df["date"].dt.day_of_week >= 5).astype(bool)
+    df["day_of_week"] = df["date"].dt.dayofweek.astype(int)
+    df["is_weekend"] = df["date"].dt.day_of_week.ge(5)
     return df.sort_values("date").reset_index(drop=True)
 
 
-@st.cache_data
 def _load_uploaded_dataset_cached(file_hash: str, raw_bytes: bytes) -> pd.DataFrame:
-    """Cached parser for user-uploaded CSV bytes keyed by content hash."""
-    _ = file_hash
+    """Parse upload bytes into a session-scoped dataframe keyed by content hash."""
+    cached_hash = st.session_state.get("_uploaded_dataset_hash")
+    cached_frame = st.session_state.get("_uploaded_dataset_frame")
+    if cached_hash == file_hash and isinstance(cached_frame, pd.DataFrame):
+        return cached_frame.copy()
     try:
         df = pd.read_csv(io.BytesIO(raw_bytes))
-    except Exception as exc:
-        raise ValueError(f"Gagal membaca CSV ({exc})") from exc
-    return _parse_research_dataframe(df)
+    except (
+        UnicodeDecodeError,
+        pd.errors.EmptyDataError,
+        pd.errors.ParserError,
+        ValueError,
+    ) as exc:
+        raise ValueError(f"Gagal membaca CSV: {exc}") from exc
+    parsed = _parse_research_dataframe(df)
+    st.session_state["_uploaded_dataset_hash"] = file_hash
+    st.session_state["_uploaded_dataset_frame"] = parsed
+    return parsed.copy()
 
 
 @st.cache_data
@@ -581,6 +639,36 @@ def load_research_dataset(version_token: str | None = None) -> pd.DataFrame:
         return _load_uploaded_dataset_cached(str(uploaded_hash), bytes(uploaded_bytes))
     token = version_token or get_data_snapshot().version_token
     return _load_research_dataset_cached(token, str(DATASET_PATH))
+
+
+def load_uploaded_benchmark_results() -> dict[str, Any]:
+    """Run the benchmark once per uploaded file in this session; keep only its summary."""
+    upload_hash = st.session_state.get("uploaded_csv_hash")
+    if not has_uploaded_dataset() or not upload_hash:
+        return {}
+
+    cached = st.session_state.get("_uploaded_model_results")
+    if isinstance(cached, dict) and cached.get("file_hash") == upload_hash:
+        result = cached.get("results")
+        if isinstance(result, dict):
+            return result
+
+    from src.modeling.models import run_chronological_benchmark
+
+    frame = load_research_dataset()
+    try:
+        results = run_chronological_benchmark(frame)
+    except ValueError as exc:
+        results = {
+            "status": "BLOCKED",
+            "reason": str(exc),
+            "total_labeled": int(frame["sleep_duration_minutes"].notna().sum()),
+        }
+    st.session_state["_uploaded_model_results"] = {
+        "file_hash": upload_hash,
+        "results": results,
+    }
+    return results
 
 
 @st.cache_data

@@ -453,7 +453,7 @@ def compute_quality_audit(df: pd.DataFrame) -> tuple[dict[str, int], pd.DataFram
             "Pemeriksaan": [
                 "Nilai tidur hilang (tidak diimputasi)",
                 "Tanggal duplikat",
-                "Durasi tidur di luar 0–1440 menit",
+                "Durasi tidur di luar 0–1440 (asumsi menit)",
                 "Aktivitas negatif (sel)",
                 "Hari dengan step_count = 0",
                 "Outlier step_count (aturan 1,5×IQR, tidak dihapus)",
@@ -477,7 +477,10 @@ def compute_quality_audit(df: pd.DataFrame) -> tuple[dict[str, int], pd.DataFram
             "Catatan Metodologis": [
                 "Dipertahankan sebagai NaN (preprocessing non-destruktif).",
                 "0 duplikasi tanggal kalender pada indeks harian.",
-                "Seluruh observasi valid berada dalam rentang fisiologis wajar.",
+                (
+                    "Rentang ini hanya pemeriksaan numerik dengan asumsi satuan menit; "
+                    "semantik dan satuan perlu dikonfirmasi pada sumber."
+                ),
                 "Tidak ditemukan nilai aktivitas negatif.",
                 (
                     "Dipertahankan apa adanya; nilai 0 dapat berarti tidak ada langkah tercatat "

@@ -64,6 +64,15 @@ def _stage_header(stage_num: int, subtitle: str) -> None:
 
     info = STAGE_BY_NUMBER[stage_num]
     setup(info.title, subtitle)
+    if has_uploaded_dataset():
+        render_alert(
+            "Konten dan status tahapan ini mendokumentasikan pekerjaan pada dataset "
+            "kanonik proyek; hasilnya tidak dihitung ulang dari CSV yang sedang diunggah. "
+            "Gunakan halaman analisis untuk hasil dinamis file aktif.",
+            title="Dokumentasi proyek kanonik",
+            kind="info",
+            icon=":material/info:",
+        )
     if not has_active_real_data():
         return
     colors = get_color_tokens()
