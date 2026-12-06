@@ -14,7 +14,7 @@ LOGO_LIGHT_PATH = BRAND_DIR / "logo_full_light.svg"
 LOGO_DARK_PATH = BRAND_DIR / "logo_full_dark.svg"
 
 st.set_page_config(
-    page_title="Sleep Insights — Analisis Pola Tidur & Aktivitas Fisik",
+    page_title="Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health",
     page_icon=str(FAVICON_PATH) if FAVICON_PATH.is_file() else ":material/bedtime:",
     layout="wide",
     initial_sidebar_state="expanded",

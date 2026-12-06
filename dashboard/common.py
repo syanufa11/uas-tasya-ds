@@ -48,10 +48,10 @@ MAIN_PERIOD_END = pd.Timestamp("2026-11-18").date()
 FULL_PERIOD_START = pd.Timestamp("2024-11-09").date()
 FULL_PERIOD_END = pd.Timestamp("2026-11-18").date()
 
-APP_NAME = "Sleep Insights — Sleep & Physical Activity Analytics"
+APP_NAME = "Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health"
 RESEARCH_LABEL = (
     "PENELITIAN FINAL — Descriptive, Exploratory & Chronological Regression Benchmark "
-    "(N = 1 · Periode Utama: 1 Okt 2025 – 18 Nov 2026 · 2 Model Regresi: COMPLETED)"
+    "(N = 1 · Benchmark COMPLETED · Split 335/84 · 3 Model)"
 )
 
 PALETTE = BRAND_PALETTE
@@ -107,7 +107,7 @@ def setup(title: str, subtitle: str = "") -> None:
         badges=[
             ("N = 1 · Samsung Health", "blue", ":material/person:"),
             ("Periode Utama: 414 Hari", "violet", ":material/calendar_month:"),
-            ("Deskriptif & Benchmark Regresi", "green", ":material/insights:"),
+            ("Benchmark COMPLETED · 335/84", "green", ":material/insights:"),
         ],
     )
 
