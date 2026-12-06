@@ -1,5 +1,6 @@
 """Meaningful public-demo regression checks, independent of private data."""
 
+import logging
 import sys
 from pathlib import Path
 
@@ -42,6 +43,26 @@ def test_quality_is_computed_and_correlation_handles_insufficient_data():
     assert association(constant, "step_count")[1] is None
     linear = pd.DataFrame({"step_count": [1, 2, 3], "duration_h": [2, 4, 6]})
     assert association(linear, "step_count") == (3, 1.0)
+
+
+def test_filter_control_preserves_preloaded_value_without_default_warning(caplog):
+    source = (
+        "import streamlit as st\n"
+        "st.session_state['period_preset'] = 'Seluruh Dataset'\n"
+        "from components import render_filter_control\n"
+        "render_filter_control('Cakupan periode', ['Periode Utama', 'Seluruh Dataset'], "
+        "default='Periode Utama', key='period_preset')\n"
+    )
+    caplog.set_level(logging.WARNING)
+    at = AppTest.from_string(source).run()
+
+    assert not at.exception
+    assert at.segmented_control(key="period_preset").value == "Seluruh Dataset"
+    assert not any(
+        "created with a default value but also had its value set via the Session State API"
+        in record.getMessage()
+        for record in caplog.records
+    )
 
 
 _SEED_UPLOAD_SETUP = """\

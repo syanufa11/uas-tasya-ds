@@ -1,5 +1,6 @@
 """Synthetic-only safety, temporal boundaries and untrained model specifications."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -79,6 +80,42 @@ def test_readiness_passes_on_valid_synthetic_dataset(tmp_path):
     assert audit["train_samples"] == 4
     assert audit["test_samples"] == 1
     require_ready(audit)
+
+
+def test_diagnostics_write_ready_audit_and_completed_benchmark(tmp_path):
+    from src.modeling.eda import write_diagnostics
+
+    dates = pd.date_range("2026-01-01", periods=10)
+    frame = pd.DataFrame(
+        {
+            "date": dates.strftime("%d/%m/%Y"),
+            "sleep_start_local": [
+                f"{date:%Y-%m-%d}T00:30:00+07:00" for date in dates
+            ],
+            "sleep_end_local": [
+                f"{date:%Y-%m-%d}T07:30:00+07:00" for date in dates
+            ],
+            "sleep_duration_minutes": [400 + index * 3 for index in range(10)],
+            "step_count": [1000 + index * 100 for index in range(10)],
+            "active_time_minutes": [10 + index for index in range(10)],
+            "day_of_week": dates.dayofweek,
+            "is_weekend": [int(day >= 5) for day in dates.dayofweek],
+        }
+    )
+    source = tmp_path / "synthetic.csv"
+    frame.to_csv(source, index=False)
+    output = tmp_path / "diagnostics"
+
+    audit = write_diagnostics(source, output)
+
+    results = json.loads((output / "model_results.json").read_text(encoding="utf-8"))
+    assert audit["status"] == "READY"
+    assert audit["effective_training_samples"] == 10
+    assert audit["train_samples"] == 8
+    assert audit["test_samples"] == 2
+    assert results["status"] == "COMPLETED (Exploratory Chronological Benchmark)"
+    assert results["train_samples"] == 8
+    assert results["test_samples"] == 2
 
 
 def test_readiness_rejects_zero_effective_samples(tmp_path):

@@ -206,13 +206,71 @@ def setup_plot_style() -> None:
     )
 
 
-def save_fig(fig: plt.Figure, filename: str) -> str:
+def save_fig(
+    fig: plt.Figure, filename: str, *, tight_layout: bool = True
+) -> str:
     VIS_DIR.mkdir(parents=True, exist_ok=True)
     path = VIS_DIR / filename
-    fig.tight_layout()
+    if tight_layout:
+        fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)
     return path.relative_to(ROOT).as_posix()
+
+
+def spearman_correlation_figure(
+    df_main: pd.DataFrame, df_full: pd.DataFrame
+) -> plt.Figure:
+    """Create comparable Spearman heatmaps with a separate shared colorbar."""
+    cols = ["sleep_duration_minutes", "step_count", "active_time_minutes"]
+    short_labels = [
+        "Durasi Tidur\n(menit)",
+        "Step Count\n(langkah)",
+        "Active Time\n(menit kand.)",
+    ]
+    periods = [
+        (df_main, "Korelasi Spearman — Periode Utama\n(2025-10-01 s.d. 2026-11-18)"),
+        (df_full, "Korelasi Spearman — Seluruh Periode\n(2024-11-09 s.d. 2026-11-18)"),
+    ]
+    fig = plt.figure(figsize=(11.2, 6.0))
+    grid = fig.add_gridspec(1, 3, width_ratios=(1, 1, 0.04), wspace=0.18)
+    axes = [fig.add_subplot(grid[0, index]) for index in range(2)]
+    colorbar_axis = fig.add_subplot(grid[0, 2])
+    images = []
+    for ax, (sub_df, title) in zip(axes, periods, strict=True):
+        corr_mat = sub_df[cols].corr(method="spearman")
+        image = ax.imshow(corr_mat, vmin=-1, vmax=1, cmap="coolwarm")
+        images.append(image)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels(short_labels, fontsize=9)
+        ax.set_yticks(range(3))
+        ax.set_yticklabels(short_labels, fontsize=9)
+        if ax is axes[1]:
+            ax.tick_params(axis="y", labelleft=False)
+        ax.set_title(title)
+        for i in range(3):
+            for j in range(3):
+                pair_n = int(sub_df[[cols[i], cols[j]]].dropna().shape[0])
+                value = corr_mat.iloc[i, j]
+                text_color = "white" if abs(value) > 0.6 else "black"
+                ax.text(
+                    j,
+                    i,
+                    f"{value:.3f}\n(n={pair_n})",
+                    ha="center",
+                    va="center",
+                    color=text_color,
+                    fontsize=9,
+                )
+
+    fig.subplots_adjust(left=0.15, right=0.94, bottom=0.19, top=0.83)
+    colorbar = fig.colorbar(
+        images[-1],
+        cax=colorbar_axis,
+        ticks=np.linspace(-1.0, 1.0, 5),
+    )
+    colorbar.set_label("Koefisien Korelasi Spearman (ρ)")
+    return fig
 
 
 def generate_visualizations(
@@ -647,37 +705,10 @@ def generate_visualizations(
     created.append(save_fig(fig, "fokus-scatter-aktivitas-tidur.png"))
 
     # 11. Heatmap korelasi (Spearman: Periode Utama vs Seluruh Periode)
-    cols = ["sleep_duration_minutes", "step_count", "active_time_minutes"]
-    short_labels = ["Durasi Tidur\n(menit)", "Step Count\n(langkah)", "Active Time\n(menit kand.)"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6))
-    for ax, sub_df, title in [
-        (ax1, df_main, "Korelasi Spearman — Periode Utama\n(2025-10-01 s.d. 2026-11-18)"),
-        (ax2, df_full, "Korelasi Spearman — Seluruh Periode\n(2024-11-09 s.d. 2026-11-18)"),
-    ]:
-        corr_mat = sub_df[cols].corr(method="spearman")
-        im = ax.imshow(corr_mat, vmin=-1, vmax=1, cmap="coolwarm")
-        ax.set_xticks(range(3))
-        ax.set_xticklabels(short_labels, fontsize=9)
-        ax.set_yticks(range(3))
-        ax.set_yticklabels(short_labels, fontsize=9)
-        ax.set_title(title)
-        for i in range(3):
-            for j in range(3):
-                pair_n = int(sub_df[[cols[i], cols[j]]].dropna().shape[0])
-                val = corr_mat.iloc[i, j]
-                txt_color = "white" if abs(val) > 0.6 else "black"
-                ax.text(
-                    j,
-                    i,
-                    f"{val:.3f}\n(n={pair_n})",
-                    ha="center",
-                    va="center",
-                    color=txt_color,
-                    fontsize=9,
-                )
-    cbar = fig.colorbar(im, ax=[ax1, ax2], shrink=0.85, pad=0.03)
-    cbar.set_label("Koefisien Korelasi Spearman (ρ)")
-    created.append(save_fig(fig, "fokus-heatmap-korelasi.png"))
+    fig = spearman_correlation_figure(df_main, df_full)
+    created.append(
+        save_fig(fig, "fokus-heatmap-korelasi.png", tight_layout=False)
+    )
 
     return created
 

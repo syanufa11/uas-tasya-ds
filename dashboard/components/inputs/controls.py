@@ -254,13 +254,14 @@ def render_filter_control(
     full_width: bool = True,
     label_visibility: LabelVisibility = "visible",
 ) -> str:
-    """Render a segmented filter control (shadcn-style) with safe fallback to default."""
+    """Render a segmented filter, using its default only when session state is unset."""
     fallback = default if default is not None else (options[0] if options else "")
     width: Literal["stretch", "content"] = "stretch" if full_width else "content"
+    widget_default = fallback if key not in st.session_state else None
     selected = st.segmented_control(
         label,
         options=list(options),
-        default=fallback,
+        default=widget_default,
         key=key,
         help=help_text,
         on_change=on_change,
