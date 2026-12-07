@@ -297,6 +297,8 @@ def render_modeling_conclusions_page() -> None:
         )
         return
 
+    best = min(metrics, key=lambda row: row["Test MAE (menit)"])
+
     if uploaded:
         benchmark_scope = (
             "Perhitungan memakai seluruh CSV yang diunggah, terlepas dari filter visual "
@@ -328,7 +330,6 @@ def render_modeling_conclusions_page() -> None:
 
     if tab == "Hasil Benchmark Model":
         metric_by_model = {row["Model"]: row for row in metrics}
-        best = min(metrics, key=lambda row: row["Test MAE (menit)"])
         baseline = metric_by_model.get("DummyRegressor (Baseline Median)")
         random_forest = metric_by_model.get("RandomForestRegressor")
 
