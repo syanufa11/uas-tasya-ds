@@ -100,7 +100,7 @@ Dari root repositori:
 - **`ModuleNotFoundError: No module named 'views'` atau `'common'`:**
   Pastikan entrypoint disetel ke `dashboard/app.py` dan `sys.path.insert(0, str(Path(__file__).parent))` tetap ada di `dashboard/app.py`.
 - **Dependensi gagal terinstal di Streamlit Community Cloud:**
-  Periksa apakah paket tercantum di `requirements.txt` (root) dan `dashboard/requirements.txt`, serta tidak ada paket khusus OS Windows yang ditambahkan.
+  Periksa apakah paket tercantum di `requirements.txt` (root) dan `dashboard/requirements.txt`, serta tidak ada paket khusus OS Windows yang ditambahkan. Kedua berkas dependensi harus menyertakan `scikit-learn==1.7.2` karena halaman kesimpulan pemodelan memuat modul benchmark yang mengimpor `sklearn`.
 - **Konfigurasi tema tidak terbaca:**
   Pastikan `.streamlit/config.toml` di root dan `dashboard/.streamlit/config.toml` berformat TOML yang valid.
 - **Error `ImportError: DLL load failed` pada `pyarrow` di Windows lokal:**
