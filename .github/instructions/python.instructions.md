@@ -12,3 +12,4 @@ applyTo: "**/*.py"
 - Hindari path mesin yang ditanam langsung, state global tersembunyi, dan penanganan exception yang menyembunyikan kegagalan.
 - Tempatkan logika parsing, validasi, cleaning, dan metrik yang dapat dipakai ulang di `src/`; jaga agar tetap ringan dan kompatibel dengan Google Colab maupun Streamlit.
 - Patuhi konvensi PEP 8/`ruff`, sertakan docstring ringkas pada fungsi publik, dan verifikasi perubahan dengan `pytest` menggunakan fixture sintetis tanpa data kesehatan pribadi.
+- Sebelum menyelesaikan perubahan Python, jalankan `ruff check .`; perbaiki semua temuan hingga perintah berhasil dengan exit code 0.
