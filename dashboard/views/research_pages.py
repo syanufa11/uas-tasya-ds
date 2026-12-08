@@ -22,6 +22,7 @@ from common import (
     format_date_id,
     has_uploaded_dataset,
     load_uploaded_benchmark_results,
+    load_research_dataset,
     metric_cards,
     render_analysis_filter_popover,
     require_active_dataset,
@@ -50,7 +51,7 @@ from views import activity, consistency, patterns, relationship, stages
 
 def render_analysis_page() -> None:
     """Group the three exploratory views behind one clear navigation destination."""
-    setup("Hasil Analisis", "Pilih topik: tidur, aktivitas, atau hubungannya.")
+    setup("Hasil Analisis", "Pola tidur, aktivitas fisik, dan asosiasi pada tanggal yang sama.")
     topic = render_tabs(
         ["Tidur", "Aktivitas", "Hubungan"],
         key="analysis_topic",
@@ -67,7 +68,7 @@ def render_analysis_page() -> None:
 
 def render_research_page() -> None:
     """Group source quality, model evaluation, and the technical appendix."""
-    setup("Data & Kesimpulan", "Periksa datanya, lihat hasil model, atau baca tahapannya.")
+    setup("Data & Kesimpulan", "Kualitas data, evaluasi prediksi, dan batas kesimpulan penelitian.")
     topic = render_tabs(
         ["Data", "Model", "Tahap"],
         key="research_topic",
@@ -253,14 +254,18 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
                     "Catatan tanpa tidur tetap dipertahankan; nilai tidur yang hilang tidak diisi. "
                     "Nilai dan tanggal pada tabel mengikuti filter aktif."
                 )
-            render_callout(
-                "Rencana PPT: 653 sesi tidur mentah dan 740 catatan aktivitas digabung menjadi "
-                "740 baris × 12 kolom (9 Nov 2024–18 Nov 2026). Lima field utama: "
-                "`sleep_start_local`, `sleep_end_local`, `sleep_duration_minutes`, `step_count`, "
-                "dan `active_time_minutes*`. Catatan tidur kosong pada 43,4% baris; satuan "
-                "waktu aktif masih perlu konfirmasi.",
-                title="Cakupan akuisisi dataset kanonik",
-                kind="info",
+            canonical = load_research_dataset()
+            canonical_sleep = int(canonical["sleep_duration_minutes"].notna().sum())
+            canonical_missing = len(canonical) - canonical_sleep
+            canonical_period = (
+                f"{format_date_id(canonical['date'].min())} sampai "
+                f"{format_date_id(canonical['date'].max())}"
+            )
+            st.caption(
+                f"Dataset kanonik lengkap: {len(canonical):,} hari, "
+                f"{len(canonical.columns)} kolom, {canonical_period}; "
+                f"{canonical_sleep:,} catatan tidur terisi dan "
+                f"{canonical_missing:,} kosong. Nilai kosong tidak diimputasi."
             )
 
     elif tab == "Pemeriksaan":
@@ -319,7 +324,7 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
 def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
     """Render the benchmark for the active upload or canonical project dataset."""
     if show_header:
-        setup("Model & Kesimpulan", "Rencana menguji tiga model; halaman ini menampilkan benchmark yang tersedia.")
+        setup("Model & Kesimpulan", "Benchmark regresi kronologis yang dijalankan pada data berlabel.")
     if not require_active_dataset():
         return
 
@@ -329,6 +334,13 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
         render_callout(
             res.get("reason", "Data aktif belum memenuhi persyaratan benchmark."),
             title="Benchmark tidak dijalankan untuk file aktif",
+            kind="warning",
+        )
+        return
+    if res.get("status") == "UNAVAILABLE":
+        render_callout(
+            res.get("reason", "Dependency pemodelan belum tersedia."),
+            title="Hasil benchmark belum tersedia",
             kind="warning",
         )
         return
@@ -365,7 +377,7 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
             "pada halaman ini."
         )
     render_callout(
-        f"Rencana awal mencantumkan Dummy Regressor, Linear Regression, dan Random Forest, "
+        f"Benchmark membandingkan Dummy Regressor, Linear Regression, dan Random Forest, "
         f"dengan evaluasi MAE, RMSE, dan R². {benchmark_scope} Benchmark yang tersedia "
         f"mencakup "
         f"**{int(res.get('total_labeled', train_n + test_n))} target valid** "

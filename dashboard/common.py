@@ -638,7 +638,21 @@ def load_uploaded_benchmark_results() -> dict[str, Any]:
         if isinstance(result, dict):
             return result
 
-    from src.modeling.models import run_chronological_benchmark
+    try:
+        from src.modeling.models import run_chronological_benchmark
+    except ImportError:
+        results = {
+            "status": "UNAVAILABLE",
+            "reason": (
+                "Benchmark untuk file unggahan memerlukan scikit-learn. "
+                "Pasang dependency yang tercantum di dashboard/requirements.txt."
+            ),
+        }
+        st.session_state["_uploaded_model_results"] = {
+            "file_hash": upload_hash,
+            "results": results,
+        }
+        return results
 
     frame = load_research_dataset()
     try:

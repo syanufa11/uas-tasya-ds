@@ -200,10 +200,10 @@ html {{
 /* SERVER360 body and heading typography */
 body, .stApp {{
   color: {colors.text_secondary};
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.8;
-  letter-spacing: 1px;
+  line-height: 1.7;
+  letter-spacing: 0;
 }}
 
 h1, h2, h3, h4 {{
@@ -1783,7 +1783,7 @@ img[data-testid="stLogo"] {{
 /* SERVER360 Card & Statistic Box Polish */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   border-radius: 15px !important;
-  box-shadow: 0px 4px 20px 0px rgba(44, 101, 144, 0.08) !important;
+  box-shadow: none !important;
   border-color: {colors.border} !important;
   background-color: {colors.surface} !important;
 }}

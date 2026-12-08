@@ -9,15 +9,14 @@ from common import (
     analysis_data,
     empty_state,
     format_date_id,
+    has_uploaded_dataset,
     require_active_dataset,
     section_header,
     setup,
 )
 from sot import compute_correlations, correlation_strength_label
-from ui_components import (
-    render_data_explorer,
-    render_insight_panel,
-)
+from ui_components import render_data_explorer
+from views import stages
 
 def _format_number(value: float, decimals: int = 1) -> str:
     """Format a finite number using Indonesian decimal and thousands separators."""
@@ -90,93 +89,73 @@ def render() -> None:
     period_label = (
         f"{format_date_id(df['date'].min())} – {format_date_id(df['date'].max())}"
     )
-    with st.container(border=True):
-        hero_left, hero_right = st.columns([1, 2], gap="large", vertical_alignment="center")
-        with hero_left:
-            st.metric(
-                "Rata-rata durasi tidur tercatat",
-                f"{_format_number(mean_min, 0)} menit" if not sleep_df.empty else "Belum ada data",
-                delta=(
-                    f"{_format_number(mean_min / 60, 1)} jam · median "
-                    f"{_format_number(median_min, 0)} menit"
-                    if not sleep_df.empty
-                    else None
-                ),
-                delta_color="off",
-                border=False,
-            )
-        with hero_right:
-            st.markdown(
-                "## Apa yang dicatat?\n"
-                "Catatan harian sulit dibaca sebagai pola. Proyek ini merapikan data Samsung "
-                "Health dan menyajikan eksplorasi tidur serta aktivitas, bukan sebab-akibat."
-            )
-            st.caption(
-                f"{period_label} · {len(df)} hari · {len(sleep_df)} catatan tidur "
-                f"({missing_sleep} tanggal kosong)"
-            )
-
-    st.info(
-        "**Rencana proyek:** bersihkan dan gabungkan data → eksplorasi pola → sajikan lewat "
-        "dashboard. Prediksi durasi tidur hanya dilanjutkan jika data lolos validasi.",
-        icon=":material/route:",
+    st.markdown("### Analisis pola tidur dan aktivitas fisik")
+    st.markdown(
+        "Studi eksploratif atas catatan harian Samsung Health milik satu pengguna. "
+        "Analisis menggambarkan pola tidur dan aktivitas, serta menguji nilai prediksi "
+        "catatan hari sebelumnya."
+    )
+    st.caption(
+        f"Periode {period_label} | {len(df)} hari | {len(sleep_df)} catatan tidur | "
+        f"{missing_sleep} tanggal tanpa catatan tidur"
     )
 
-    metric_cols = st.columns(2, gap="medium")
-    with metric_cols[0]:
-        st.metric(
-            "Rata-rata langkah harian",
-            f"{_format_number(mean_steps, 0)} langkah",
-            border=True,
-        )
-    with metric_cols[1]:
-        st.metric(
-            "Kelengkapan catatan tidur",
-            f"{coverage_pct:.1f}%",
-            f"{len(sleep_df)} dari {len(df)} hari",
-            delta_color="off",
-            border=True,
-        )
+    k1, k2, k3 = st.columns(3, gap="medium")
+    with k1:
+        st.metric("Rata-rata tidur", f"{_format_number(mean_min, 0)} menit",
+                  f"Median {_format_number(median_min, 0)} menit", delta_color="off", border=True)
+    with k2:
+        st.metric("Rata-rata langkah", f"{_format_number(mean_steps, 0)} langkah/hari", border=True)
+    with k3:
+        st.metric("Catatan tidur terisi", f"{coverage_pct:.1f}%",
+                  f"{len(sleep_df)} dari {len(df)} hari", delta_color="off", border=True)
 
     # 3. Ringkasan temuan dihitung dari file aktif dan filter yang sama.
     section_header(
-        "Apa yang terlihat",
+        "Temuan pada periode terpilih",
         f"Berdasarkan {source_label} pada periode terpilih.",
     )
     f1, f2 = st.columns(2, gap="medium")
     with f1:
-        render_insight_panel(
-            "Perbedaan menurut jenis hari",
-            [schedule_summary],
-            accent="cyan",
-        )
+        st.markdown("**Hari kerja dan akhir pekan**")
+        st.write(schedule_summary)
     with f2:
-        render_insight_panel(
-            "Aktivitas dan durasi tidur",
-            [
-                correlation_summary,
-            ],
-            accent="purple",
-        )
+        st.markdown("**Langkah dan durasi tidur**")
+        st.write(correlation_summary)
+
+    if not has_uploaded_dataset():
+        benchmark = stages._load_model_results()
+        model_rows = benchmark.get("metrics", [])
+        if model_rows:
+            best = min(model_rows, key=lambda row: row["Test MAE (menit)"])
+            st.markdown("#### Uji prediksi")
+            st.write(
+                f"Audit data lolos. Evaluasi berurutan memakai {benchmark.get('train_samples', 0)} "
+                f"hari latih dan {benchmark.get('test_samples', 0)} hari uji. "
+                f"{best['Model']} mencatat MAE terendah: "
+                f"**{_format_number(best['Test MAE (menit)'], 2)} menit** "
+                f"(R2 {best['Test R2']:.3f}). Daya jelasnya rendah; rincian ada di "
+                "halaman Data & Kesimpulan."
+            )
 
     # 4. Unified Data Explorer (ONLY explorer in the entire app)
-    render_data_explorer(
-        df,
-        key_prefix="overview",
-        title="Jelajahi catatan harian",
-        description="Cari tanggal, pilih kolom, atau unduh CSV sesuai filter aktif.",
-        default_columns=[
-            "date",
-            "weekday",
-            "sleep_duration_minutes",
-            "bedtime_hour",
-            "wake_hour",
-            "step_count",
-            "active_time_minutes",
-            "is_weekend",
-        ],
-        filename="samsung_health_filtered.csv",
-        alt="Tabel eksplorasi dataset Samsung Health sesuai filter aktif",
-    )
-
+    with st.expander("Catatan harian dan unduhan", icon=":material/table_view:"):
+        render_data_explorer(
+            df,
+            key_prefix="overview",
+            title="Jelajahi catatan harian",
+            description="Cari tanggal, pilih kolom, atau unduh CSV sesuai filter aktif.",
+            default_columns=[
+                "date",
+                "weekday",
+                "sleep_duration_minutes",
+                "bedtime_hour",
+                "wake_hour",
+                "step_count",
+                "active_time_minutes",
+                "is_weekend",
+            ],
+            filename="samsung_health_filtered.csv",
+            alt="Tabel eksplorasi dataset Samsung Health sesuai filter aktif",
+        )
     st.caption("Waktu aktif merupakan konversi dari file sumber; satuannya belum diverifikasi.")

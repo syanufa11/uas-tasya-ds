@@ -81,7 +81,7 @@ LIGHT_COLORS = ColorTokens(
     info="#00d0ff",
     violet="#4e37b2",
     grid="rgba(0, 0, 0, 0.06)",
-    chart_series=("#4e37b2", "#00d0ff", "#1ee2ac", "#ffdd31", "#ff7750", "#a09e9e"),
+    chart_series=("#4e37b2", "#0088b3", "#15803d", "#D97706", "#c4421d", "#a09e9e"),
 )
 
 DARK_COLORS = ColorTokens(
@@ -113,15 +113,15 @@ DARK_COLORS = ColorTokens(
 
 # Legacy-compatible named brand palette (used across charts and existing tests)
 BRAND_PALETTE: dict[str, str] = {
-    "navy": "#0C0D10",
-    "navy_surface": "#14161B",
-    "indigo": "#0F4C5C",
-    "indigo_soft": "#2A6F82",
-    "cyan": "#0369A1",
-    "cyan_bright": "#2DD4BF",
+    "navy": "#20202A",
+    "navy_surface": "#FFFFFF",
+    "indigo": "#4e37b2",
+    "indigo_soft": "#7566C1",
+    "cyan": "#0088b3",
+    "cyan_bright": "#4B9B91",
     "amber": "#D97706",
     "emerald": "#15803D",
-    "rose": "#B91C1C",
+    "rose": "#c4421d",
 }
 
 
