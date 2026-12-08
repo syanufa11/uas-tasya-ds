@@ -52,13 +52,38 @@ def render_tabs(
 
 
 def render_breadcrumb(items: Sequence[str], *, separator: str = "/") -> None:
-    """Render a clean muted breadcrumb trail."""
+    """Render SERVER360-style breadcrumb trail with home icon and '/' separator."""
     if not items:
         return
-    trail = f" {separator} ".join(
-        f"**{item}**" if idx == len(items) - 1 else item for idx, item in enumerate(items)
+    from html import escape
+
+    parts: list[str] = []
+    for idx, item in enumerate(items):
+        safe_item = escape(str(item))
+        is_last = idx == len(items) - 1
+        home_icon = (
+            '<span class="si-bc-home" aria-hidden="true">'
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" '
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+            '<polyline points="9 22 9 12 15 12 15 22"/>'
+            "</svg></span>"
+            if idx == 0
+            else ""
+        )
+        if is_last:
+            parts.append(
+                f'<li class="si-bc-item active" aria-current="page">{home_icon}{safe_item}</li>'
+            )
+        else:
+            parts.append(f'<li class="si-bc-item">{home_icon}<span>{safe_item}</span></li>')
+            parts.append(f'<li class="si-bc-sep" aria-hidden="true">{escape(separator)}</li>')
+
+    st.html(
+        '<nav aria-label="breadcrumb" class="si-bc-nav">'
+        f'<ol class="si-bc-list">{"".join(parts)}</ol>'
+        "</nav>"
     )
-    st.caption(f":material/home: {trail}")
 
 
 def render_pagination(

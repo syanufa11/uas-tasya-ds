@@ -56,16 +56,32 @@ def render(
                 value=True,
                 key="sleep_patterns_ref_line",
                 help_text=(
-                    "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
-                    "sebagai pembanding visual."
+                    "Garis 7 jam hanya menjadi pembanding visual, bukan target pribadi "
+                    "atau penilaian kesehatan."
                 ),
             )
+
+    weekday_means = sleep_df.groupby("is_weekend")["sleep_duration_minutes"].agg(
+        ["mean", "count"]
+    )
+    if False in weekday_means.index and True in weekday_means.index:
+        weekday_mean = float(weekday_means.loc[False, "mean"])
+        weekend_mean = float(weekday_means.loc[True, "mean"])
+        difference = weekend_mean - weekday_mean
+        direction = "lebih panjang" if difference > 0 else "lebih pendek"
+        st.info(
+            f"Dari {len(sleep_df)} catatan tidur, rata-rata durasi akhir pekan "
+            f"{direction} {abs(difference):.1f} menit dibanding hari kerja "
+            f"({weekend_mean:.1f} vs {weekday_mean:.1f} menit). Ini perbandingan "
+            "deskriptif pada satu akun; bukan uji sebab-akibat.",
+            title="Temuan utama pada filter aktif",
+        )
 
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
         section_header(
             "Distribusi durasi tidur",
-            "Histogram durasi tidur (menit) dengan garis rata-rata (cyan) dan referensi 7 jam.",
+            "Sumbu mendatar menunjukkan durasi tersimpan; tinggi batang adalah jumlah malam.",
             icon=":material/bar_chart:",
         )
         mean_val = float(sleep_df["sleep_duration_minutes"].mean())
@@ -117,7 +133,7 @@ def render(
     with c2, st.container(border=True):
         section_header(
             "Rata-rata durasi per hari",
-            "Perbandingan rata-rata durasi tidur (jam) Senin–Minggu (akhir pekan disorot cyan).",
+            "Rata-rata per hari dalam minggu; jumlah malam dapat berbeda antarhari.",
             icon=":material/calendar_view_week:",
         )
         weekday_summary = summarize_weekday_duration(sleep_df).copy()

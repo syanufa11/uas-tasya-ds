@@ -25,6 +25,7 @@ from components import (
     render_expandable_panel,
     render_filter_control,
     render_kpi_grid,
+    render_breadcrumb,
     render_page_header,
     render_section_header,
     render_select,
@@ -98,30 +99,17 @@ def format_datetime_id(value: Any) -> str:
 
 
 def setup(title: str, subtitle: str = "") -> None:
-    """Render shared page heading and explicit research provenance."""
+    """Render page heading and explicit research provenance."""
     if not has_active_real_data():
         render_page_header(title, subtitle)
         return
     if has_uploaded_dataset():
         file_name = Path(str(st.session_state.get("uploaded_csv_name") or "dataset.csv")).name
-        render_page_header(
-            title,
-            subtitle,
-            badges=[
-                (f"CSV upload · {file_name}", "blue", ":material/upload_file:"),
-                ("Hasil mengikuti file aktif", "green", ":material/analytics:"),
-            ],
-        )
+        render_page_header(title, subtitle)
+        st.caption(f"Sumber: {file_name} · Hasil mengikuti file aktif")
         return
-    render_page_header(
-        title,
-        subtitle,
-        badges=[
-            ("N = 1 · Samsung Health", "blue", ":material/person:"),
-            ("Periode Utama: 414 Hari", "violet", ":material/calendar_month:"),
-            ("Benchmark COMPLETED · 335/84", "green", ":material/insights:"),
-        ],
-    )
+    render_page_header(title, subtitle)
+    st.caption("N = 1 · Samsung Health · Periode utama 414 hari")
 
 
 def _dataset_date_bounds() -> tuple:
@@ -313,7 +301,7 @@ def render_analysis_filter_popover() -> None:
 
     active_count = _active_filter_count()
     label = f"Filter analisis ({active_count})" if active_count > 0 else "Filter analisis"
-    with st.popover(label, icon=":material/tune:", use_container_width=True):
+    with st.popover(label, icon=":material/tune:", width="stretch"):
         if has_uploaded_dataset():
             st.caption("Rentang awal mengikuti seluruh tanggal pada file yang diunggah.")
         else:
@@ -389,13 +377,13 @@ def _confirm_remove_csv_dialog(file_name: str) -> None:
     )
     col_cancel, col_confirm = st.columns(2, gap="small")
     with col_cancel:
-        if st.button("Batal", use_container_width=True, key="confirm_csv_cancel_btn"):
+        if st.button("Batal", width="stretch", key="confirm_csv_cancel_btn"):
             st.rerun()
     with col_confirm:
         if st.button(
             "Hapus",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             key="confirm_csv_delete_btn",
         ):
             _clear_uploaded_csv_state()

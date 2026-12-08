@@ -1,5 +1,6 @@
 """Entry point. Run: streamlit run dashboard/app.py"""
 
+import html
 import sys
 from pathlib import Path
 
@@ -65,44 +66,84 @@ data_model_items = [
     ),
 ]
 
-nav_sections = build_sidebar_navigation(
-    {
-        "Ringkasan Penelitian": [
-            NavItem(
-                "Ringkasan & Temuan Utama",
-                "overview",
-                ":material/dashboard:",
-                overview.render,
-                default=True,
-            ),
-        ],
-        "Hasil Analisis Pola": [
-            NavItem(
-                "Pola & Konsistensi Tidur",
-                "sleep-patterns",
-                ":material/bedtime:",
-                research_pages.render_sleep_page,
-            ),
-            NavItem(
-                "Pola Aktivitas Fisik",
-                "physical-activity",
-                ":material/directions_walk:",
-                research_pages.render_activity_page,
-            ),
-            NavItem(
-                "Hubungan Aktivitas & Tidur",
-                "relationship",
-                ":material/scatter_plot:",
-                research_pages.render_relationship_page,
-            ),
-        ],
-        "Data, Model & Kesimpulan": data_model_items,
-    }
-)
+_SECTION_ITEMS = {
+    "Ringkasan Penelitian": [
+        NavItem(
+            "Ringkasan & Temuan Utama",
+            "overview",
+            ":material/dashboard:",
+            overview.render,
+            default=True,
+        ),
+    ],
+    "Hasil Analisis Pola": [
+        NavItem(
+            "Pola & Konsistensi Tidur",
+            "sleep-patterns",
+            ":material/bedtime:",
+            research_pages.render_sleep_page,
+        ),
+        NavItem(
+            "Pola Aktivitas Fisik",
+            "physical-activity",
+            ":material/directions_walk:",
+            research_pages.render_activity_page,
+        ),
+        NavItem(
+            "Hubungan Aktivitas & Tidur",
+            "relationship",
+            ":material/scatter_plot:",
+            research_pages.render_relationship_page,
+        ),
+    ],
+    "Data, Model & Kesimpulan": data_model_items,
+}
+_SECTION_BY_URL = {
+    item.url_path: section_name
+    for section_name, items in _SECTION_ITEMS.items()
+    for item in items
+}
+nav_sections = build_sidebar_navigation(_SECTION_ITEMS)
 
 _configure_brand_logo()
 selected = st.navigation(nav_sections, position="sidebar")
 inject_global_styles()
+
+_current_section = _SECTION_BY_URL.get(selected.url_path, "")
+_section_crumb = (
+    f'<span class="si-server360-breadcrumb-root">{html.escape(_current_section)}</span>'
+    '<span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>'
+    if _current_section
+    else ""
+)
+
+_is_stage_detail = (
+    selected.url_path == "ten-stages"
+    and isinstance(st.session_state.get("ten_stages_open_detail"), int)
+)
+_title_crumb = (
+    f'<a href="/ten-stages" target="_self" style="color:inherit;text-decoration:none;font-weight:600;">{html.escape(selected.title)}</a>'
+    if _is_stage_detail
+    else f"<strong>{html.escape(selected.title)}</strong>"
+)
+
+st.html(
+    f"""
+    <div class="si-server360-topbar" role="banner" aria-label="Baris informasi workspace">
+      <div class="si-server360-breadcrumb">
+        <span class="si-server360-breadcrumb-root">Sleep Insights</span>
+        <span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>
+        {_section_crumb}
+        {_title_crumb}
+      </div>
+      <div class="si-server360-status" aria-label="Status dataset aktif">
+        <span class="si-server360-status-dot" aria-hidden="true"></span>
+        <span>Dataset aktif</span>
+      </div>
+    </div>
+    """
+)
+
 sidebar_controls()
 if st.session_state.pop("data_just_refreshed", False):
     st.toast("Dataset diperbarui otomatis — statistik & grafik disegarkan.", icon=":material/sync:")

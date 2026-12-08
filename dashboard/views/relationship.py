@@ -115,11 +115,17 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         ]
     )
 
+    result_text = (
+        f"Pada {n} tanggal dengan kedua catatan, hubungan linear {label.lower()} dan durasi tidur "
+        f"tergolong {_strength_label(pearson_r)} (Pearson r = {pearson_r:.3f}). "
+        if pearson_r is not None
+        else f"Hubungan belum dapat dihitung dari {n} pasangan catatan lengkap. "
+    )
     render_callout(
-        "Korelasi bersifat deskriptif/eksploratif pada tanggal bangun yang sama dan "
-        "**tidak menunjukkan hubungan sebab-akibat**. Perbedaan hari kerja vs akhir pekan "
-        "serta faktor eksternal yang tidak tercatat dapat memengaruhi asosiasi.",
-        title="Batasan interpretasi korelasi",
+        result_text
+        + "Ini hanya asosiasi pada tanggal yang sama, bukan bukti sebab-akibat; faktor lain "
+        "yang tidak tercatat juga dapat berperan.",
+        title="Temuan dan batas interpretasi",
         kind="info",
     )
 
@@ -182,7 +188,6 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     with rel_insight_col:
         rel_bullets = [
-            f"**Pasangan valid:** {n} hari memiliki catatan {label.lower()} dan durasi tidur.",
             "**Korelasi linear (Pearson r):** "
             + (
                 f"{pearson_r:.4f} ({_strength_label(pearson_r)})."
@@ -273,8 +278,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             alt="Ringkasan korelasi aktivitas dan durasi tidur dipisahkan menurut jenis hari",
         )
         st.caption(
-            "Pemisahan ini membantu mengidentifikasi potensi *confounding* oleh jadwal "
-            "hari kerja vs akhir pekan."
+            "Jumlah observasi pada tiap kelompok penting saat membandingkan korelasi; "
+            "korelasi subkelompok tetap bersifat deskriptif."
         )
 
     st.caption(

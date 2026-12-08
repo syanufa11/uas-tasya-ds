@@ -131,7 +131,7 @@ def render_data_quality_page() -> None:
     """Data & Kualitas Dataset: profile and audit the currently active CSV."""
     setup(
         "Data & Kualitas Dataset",
-        "Skema, kelengkapan, rentang waktu, statistik deskriptif, dan keterbatasan file aktif.",
+        "Asal catatan, kelengkapan, pemeriksaan data, dan hal yang belum dapat dipastikan.",
     )
     if not require_active_dataset():
         return
@@ -220,9 +220,16 @@ def render_data_quality_page() -> None:
                 "Provenance Dataset Kanonik", icon=":material/account_tree:"
             ):
                 st.markdown(
-                    "Dataset kanonik berasal dari pipeline integrasi lokal yang "
-                    "didokumentasikan di proyek. Angka akuisisi historis hanya berlaku "
-                    "untuk dataset kanonik ini, bukan untuk CSV lain yang diunggah."
+                    "File harian menggabungkan ringkasan aktivitas dan sesi tidur Samsung "
+                    "menurut tanggal. Durasi tidur yang dianalisis adalah nilai tersimpan; "
+                    "selisih waktu mulai-selesai merupakan kolom terpisah. Angka ini hanya "
+                    "berlaku untuk dataset kanonik, bukan file yang diunggah."
+                )
+                st.caption(
+                    "Sebelum dianalisis, catatan disusun menjadi satu baris per tanggal dan "
+                    "diperiksa untuk tanggal ganda, nilai kosong, serta nilai yang tidak wajar. "
+                    "Tanggal tanpa catatan tidur tetap ada; nilai tidur yang hilang tidak diisi. "
+                    "Analisis eksploratif merangkum sebaran, waktu, tren, dan asosiasi."
                 )
 
     elif tab == "Audit Kualitas & Statistik":
@@ -251,12 +258,13 @@ def render_data_quality_page() -> None:
             [
                 f"**Kelengkapan file aktif:** {valid_sleep} dari {len(df)} baris memiliki "
                 "target tidur valid; nilai kosong tidak diimputasi.",
-                "**Semantik dan satuan:** Dashboard tidak menyimpulkan arti atau satuan "
-                "kolom dari namanya saja. Periksa dokumentasi sumber file.",
-                "**Cakupan subjek:** Jumlah subjek tidak dapat dipastikan dari skema harian "
-                "ini; hasil hanya merangkum observasi yang tersedia pada file aktif.",
-                "**Prediksi:** Benchmark hanya dihitung jika file memenuhi kontrak fitur, "
-                "urutan tanggal, dan jumlah label minimum. Hasil tetap eksploratif.",
+                "**Satuan dan waktu:** Waktu aktif merupakan konversi empiris; batas hari "
+                "aktivitas dan zona waktu belum dikonfirmasi secara independen.",
+                "**Cakupan subjek:** Data penelitian berasal dari satu akun (N=1); hasil "
+                "merangkum catatan tersebut dan tidak mewakili populasi.",
+                "**Kebocoran informasi:** `sleep_interval_minutes` hampir identik dengan "
+                "target karena berasal dari sesi yang sama, sehingga tidak digunakan sebagai "
+                "prediktor. Benchmark memakai fitur hari sebelumnya dan tetap eksploratif.",
             ],
             icon=":material/warning_amber:",
         )
@@ -266,8 +274,8 @@ def render_modeling_conclusions_page() -> None:
     """Render the benchmark for the active upload or canonical project dataset."""
     setup(
         "Benchmark Model & Kesimpulan",
-        "Benchmark regresi kronologis dihitung dari file aktif jika kontrak fitur dan "
-        "jumlah label memenuhi syarat.",
+        "Perbandingan dengan patokan sederhana pada satu pembagian waktu; bukan bukti "
+        "kesiapan prediksi untuk penggunaan sehari-hari.",
     )
     if not require_active_dataset():
         return
@@ -388,12 +396,17 @@ def render_modeling_conclusions_page() -> None:
             )
 
         render_callout(
-            f"{best['Model']} memiliki Test MAE terendah pada split ini "
-            f"({best['Test MAE (menit)']:.2f} menit; Test R² = {best['Test R2']:.4f}). "
-            "Performa pada satu holdout kronologis tidak membuktikan generalisasi atau "
-            "kesiapan penggunaan operasional.",
+            f"{best['Model']} memiliki galat absolut rata-rata terendah pada periode uji "
+            f"({best['Test MAE (menit)']:.1f} menit). R² = {best['Test R2']:.3f} menunjukkan "
+            "bahwa model hanya menjelaskan sebagian kecil variasi pada periode ini. Satu "
+            "periode uji belum membuktikan kinerja pada periode atau pengguna lain.",
             title="Interpretasi hasil evaluasi",
             kind="info",
+        )
+        st.caption(
+            "MAE adalah rata-rata selisih absolut antara prediksi dan catatan aktual, dalam "
+            "menit; lebih rendah berarti galat rata-rata lebih kecil. R² membandingkan "
+            "kemampuan model menjelaskan variasi dengan patokan rata-rata."
         )
 
     elif tab == "Interpretasi Fitur":
@@ -425,12 +438,14 @@ def render_modeling_conclusions_page() -> None:
         render_insight_panel(
             "Kesimpulan & rekomendasi",
             [
-                f"Benchmark menghasilkan {train_n} observasi latih dan {test_n} observasi uji "
-                "secara kronologis.",
-                f"Model dengan Test MAE terendah adalah `{best['Model']}` "
-                f"({best['Test MAE (menit)']:.2f} menit).",
-                "Bandingkan hasil ini dengan baseline dan validasi pada periode lain sebelum "
-                "menarik kesimpulan tentang kemampuan prediksi.",
+                f"Benchmark memakai {train_n} catatan untuk melatih dan {test_n} untuk menguji; "
+                "pemisahan mengikuti urutan waktu.",
+                f"Galat rata-rata terkecil pada periode uji berasal dari `{best['Model']}` "
+                f"({best['Test MAE (menit)']:.1f} menit), dibanding baseline sederhana "
+                f"({baseline['Test MAE (menit)']:.1f} menit) bila tersedia.",
+                "Selisih dari baseline kecil dan R² rendah. Data tambahan, definisi waktu yang "
+                "terverifikasi, dan pengujian pada periode lain diperlukan sebelum menilai "
+                "manfaat prediksi.",
                 "Periksa dokumentasi sumber untuk memastikan definisi target, satuan, dan "
                 "ketersediaan fitur; hasil benchmark tidak menyelesaikan verifikasi provenance.",
             ],
@@ -452,26 +467,6 @@ def render_ten_stages_page() -> None:
         clean_title = info.title.split(". ", 1)[1] if ". " in info.title else info.title
         is_done = info.status.upper() == "COMPLETED"
         badge_cls = "si-hero-badge-ok" if is_done else "si-hero-badge-warn"
-
-        # Minimal AdminCN-style Breadcrumb Bar (no bulky Prev/Next buttons)
-        bc_l, bc_r = st.columns([2.1, 9.9], vertical_alignment="center")
-        with bc_l:
-            if st.button(
-                "10 Tahap Data Science",
-                key="back_to_ten_stages_btn",
-                icon=":material/arrow_back:",
-                type="tertiary",
-            ):
-                st.session_state["ten_stages_open_detail"] = None
-                st.rerun()
-        with bc_r:
-            st.html(
-                f'<div style="font-size:0.84rem;color:{colors.text_muted};padding-top:2px;">'
-                f'<span style="margin-right:0.5rem;color:{colors.text_muted};">›</span>'
-                f'<span style="color:{colors.text_primary};font-weight:500;">'
-                f"{html.escape(info.title)}</span>"
-                f"</div>"
-            )
 
         # Hero Profile Banner (AdminCN-style; CSS lives globally in theme/styles.py)
         st.html(
@@ -551,7 +546,7 @@ def render_ten_stages_page() -> None:
                         key=f"substage_nav_{active_detail}_{idx}",
                         icon=":material/description:" if is_active else ":material/article:",
                         type="secondary" if is_active else "tertiary",
-                        use_container_width=True,
+                        width="stretch",
                     ):
                         st.session_state[sub_state_key] = sub
                         st.rerun()
@@ -601,8 +596,8 @@ def render_ten_stages_page() -> None:
 
     setup(
         "10 Tahap Data Science",
-        "Dokumentasi terstruktur 10 tahapan Data Science (1.1 – 10.2). "
-        "Klik tombol Lihat Detail pada masing-masing kartu untuk membuka halaman detailnya.",
+        "Lampiran proses untuk melihat keputusan teknis, pemeriksaan data, dan bukti tiap tahap. "
+        "Ringkasan untuk pembaca umum tersedia pada halaman penelitian di atas.",
     )
 
     cols_per_row = 3
@@ -654,7 +649,7 @@ def render_ten_stages_page() -> None:
                     key=f"open_stage_page_{stage.number}",
                     type="primary",
                     icon=":material/arrow_forward:",
-                    use_container_width=True,
+                    width="stretch",
                 ):
                     st.session_state["ten_stages_open_detail"] = stage.number
                     st.rerun()

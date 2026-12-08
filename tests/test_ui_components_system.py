@@ -43,6 +43,12 @@ def test_theme_tokens_and_global_css() -> None:
     assert "--si-motion-fast" in GLOBAL_CSS
     assert ".si-skeleton" in GLOBAL_CSS
     assert ".si-avatar" in GLOBAL_CSS
+    assert "width: 300px" in GLOBAL_CSS
+    assert "min-height: 73px" in GLOBAL_CSS
+    assert "border-radius: 15px" in GLOBAL_CSS
+    assert "88dvw" in GLOBAL_CSS
+    assert "si-server360-topbar" in GLOBAL_CSS
+    assert "si-server360-status-dot" in GLOBAL_CSS
     assert "prefers-reduced-motion: reduce" in GLOBAL_CSS
 
 

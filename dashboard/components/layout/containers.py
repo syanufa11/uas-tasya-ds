@@ -28,22 +28,6 @@ PAGE_MATERIAL_ICONS: dict[str, str] = {
 }
 
 
-PAGE_BREADCRUMB_SECTIONS: dict[str, str] = {
-    "Dashboard": "Overview",
-    "Overview": "Overview",
-    "Sleep Overview & Patterns": "Sleep Analytics",
-    "Sleep Analytics": "Sleep Analytics",
-    "Activity Overview": "Physical Activity",
-    "Physical Activity": "Physical Activity",
-    "Sleep vs Activity": "Data Insights",
-    "Sleep & Activity Relationship": "Data Insights",
-    "Data Quality": "System & Research",
-    "Model Evaluation": "System & Research",
-    "Methodology": "System & Research",
-    "UI Component Playground": "System & Research",
-}
-
-
 def render_page_header(
     title: str,
     subtitle: str = "",
@@ -52,15 +36,12 @@ def render_page_header(
     badges: Sequence[tuple[str, BadgeVariant, str | None]] = (),
     icon: str | None = None,
 ) -> None:
-    """Render an AdminCN-style page header with breadcrumb trail, title, and provenance popover."""
-    section_name = PAGE_BREADCRUMB_SECTIONS.get(title, "Analytics")
-    st.caption(f"Sleep Insights  /  {section_name}  /  **{title}**")
-
+    """Render the shared SERVER360 page title and description hierarchy."""
     h_left, h_right = st.columns([3.5, 1], vertical_alignment="bottom")
     with h_left:
         st.title(title, anchor=False)
         if subtitle:
-            st.caption(subtitle)
+            st.markdown(f'<p class="si-page-description">{escape(subtitle)}</p>', unsafe_allow_html=True)
     with h_right:
         if research_label:
             with st.popover("Konteks penelitian", icon=":material/info:", width="stretch"):
@@ -283,10 +264,6 @@ def render_card_header(
     st.html(
         f'<div style="padding-bottom:10px;border-bottom:1px solid {div_color};margin-bottom:4px;">'
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">'
-        f'<div style="width:28px;height:28px;border-radius:6px;background:{bg};'
-        f'border:1px solid {bdr};color:{fg};display:flex;align-items:center;'
-        f'justify-content:center;font-weight:600;font-size:13px;flex-shrink:0;">'
-        f"{glyph}</div>"
         f'<div style="font-size:0.95rem;font-weight:600;color:{title_color};'
         f'letter-spacing:-0.01em;">{escape(title)}</div>'
         f"{badge_html}"

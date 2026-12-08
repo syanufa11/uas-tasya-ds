@@ -22,94 +22,84 @@ def build_global_css(mode: ThemeMode | None = None) -> str:
     resolved_mode = mode or "light"
     is_dark = resolved_mode == "dark"
     colors = get_color_tokens(resolved_mode)
-    tab_track_bg = "#16191F" if is_dark else "#EFEFE9"
-    tab_track_border = "#262B34" if is_dark else "#E4E4E0"
-    tab_inactive_text = "#8B94A0" if is_dark else "#6B7280"
-    tab_active_bg = "#222730" if is_dark else "#FFFFFF"
-    tab_active_text = "#F1F3F5" if is_dark else "#14171A"
-    tab_active_border = "#323946" if is_dark else "#D6D6D0"
+    tab_track_bg = "#14161B" if is_dark else "#F1EFEA"
+    tab_track_border = "#27272A" if is_dark else "#E4E2DD"
+    tab_inactive_text = "#A1A1AA" if is_dark else "#52525B"
+    tab_active_bg = "#1B1E24" if is_dark else "#FFFFFF"
+    tab_active_text = "#F4F4F5" if is_dark else "#4e37b2"
+    tab_active_border = "#3F3F46" if is_dark else "#D4D2CC"
     tab_active_shadow = (
         "0 1px 2px rgba(0, 0, 0, 0.25)"
         if is_dark
-        else "0 1px 2px rgba(20, 23, 26, 0.06)"
+        else "0 1px 2px rgba(0, 0, 0, 0.05)"
     )
     toggle_on_track = colors.primary
     toggle_on_thumb = "#FFFFFF"
-    toggle_off_track = "#323946" if is_dark else "#D1D5DB"
+    toggle_off_track = "#3F3F46" if is_dark else "#D4D4D8"
     toggle_off_thumb = "#FFFFFF"
-    tag_bg = "#1E222A" if is_dark else "#EFEFE9"
+    tag_bg = "#1B1E24" if is_dark else "#F1EFEA"
     tag_text = colors.text_primary
-    tag_border = "#2E3440" if is_dark else "#E4E4E0"
+    tag_border = "#27272A" if is_dark else "#E4E2DD"
     card_bg = colors.surface
     container_bg = colors.container
     card_border = colors.border
-    card_hover_border = "#3B4352" if is_dark else "#C8C8C0"
-    nav_active_bg = "rgba(129, 140, 248, 0.14)" if is_dark else "rgba(99, 102, 241, 0.09)"
-    nav_active_border = "rgba(129, 140, 248, 0.30)" if is_dark else "rgba(99, 102, 241, 0.22)"
+    card_hover_border = "#3F3F46" if is_dark else "#C8C5BE"
+    nav_active_bg = "rgba(45, 212, 191, 0.10)" if is_dark else "rgba(78, 55, 178, 0.08)"
+    nav_active_border = "rgba(45, 212, 191, 0.24)" if is_dark else "rgba(78, 55, 178, 0.20)"
     nav_active_shadow = "none"
-    nav_active_text = "#C7D2FE" if is_dark else "#4338CA"
+    nav_active_text = "#5EEAD4" if is_dark else "#4e37b2"
     nav_active_icon = colors.primary
     nav_active_dot_ring = (
-        "rgba(129, 140, 248, 0.24)" if is_dark else "rgba(99, 102, 241, 0.20)"
+        "rgba(45, 212, 191, 0.20)" if is_dark else "rgba(15, 76, 92, 0.16)"
     )
     expander_bg = colors.surface
-    expander_header_hover_bg = "#1E222A" if is_dark else "#EFEFE9"
+    expander_header_hover_bg = "#1B1E24" if is_dark else "#F1EFEA"
     expander_text = colors.text_primary
-    expander_icon = "#C2C8D0" if is_dark else "#47505A"
+    expander_icon = "#A1A1AA" if is_dark else "#52525B"
     expander_border = colors.border
-    dropzone_bg = "#16191F" if is_dark else "#F7F7F5"
-    dropzone_border = "#323946" if is_dark else "#D6D6D0"
-    dropzone_btn_bg = "#1E222A" if is_dark else "#FFFFFF"
-    dropzone_btn_border = "#323946" if is_dark else "#D6D6D0"
+    dropzone_bg = "#14161B" if is_dark else "#F8F7F4"
+    dropzone_border = "#27272A" if is_dark else "#D4D2CC"
+    dropzone_btn_bg = "#1B1E24" if is_dark else "#FFFFFF"
+    dropzone_btn_border = "#3F3F46" if is_dark else "#D4D2CC"
     dropzone_btn_text = colors.text_primary
-    dropzone_btn_hover_bg = "#262B34" if is_dark else "#EFEFE9"
-    sidebar_ctrl_bg = "#181B21" if is_dark else "#FFFFFF"
-    sidebar_ctrl_border = "#2E3440" if is_dark else "#D6D6D0"
-    sidebar_ctrl_hover_bg = "#222730" if is_dark else "#EFEFE9"
-    uploaded_card_bg = "#181B21" if is_dark else "#FFFFFF"
-    uploaded_icon_bg = "#27272A" if is_dark else "#EEF2FF"
-    uploaded_icon_text = "#FAFAFA" if is_dark else "#4338CA"
-    sync_ver_bg = "#1E222A" if is_dark else "#EFEFE9"
+    dropzone_btn_hover_bg = "#27272A" if is_dark else "#F1EFEA"
+    sidebar_ctrl_bg = "#14161B" if is_dark else "#FFFFFF"
+    sidebar_ctrl_border = "#27272A" if is_dark else "#E4E2DD"
+    sidebar_ctrl_hover_bg = "#1B1E24" if is_dark else "#EAE7E1"
+    uploaded_card_bg = "#14161B" if is_dark else "#FFFFFF"
+    uploaded_icon_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    uploaded_icon_text = "#5EEAD4" if is_dark else "#0F4C5C"
+    sync_ver_bg = "#1B1E24" if is_dark else "#F1EFEA"
     sidebar_footer_bg = colors.sidebar_bg
-    sidebar_avatar_bg = "#1E222A" if is_dark else "#E4E4E0"
-    sidebar_avatar_border = "#323946" if is_dark else "#D4D4CE"
-    gauge_track_bg = "#262B34" if is_dark else "#E4E4E0"
-    info_alert_bg = "#1E1B4B" if is_dark else "#EEF2FF"
-    info_alert_border = "rgba(129, 140, 248, 0.30)" if is_dark else "rgba(99, 102, 241, 0.22)"
-    ref_code_bg = "#1E222A" if is_dark else "#EFEFE9"
-    ref_code_text = "#C7D2FE" if is_dark else "#4338CA"
-    ref_blue_bg = "rgba(129, 140, 248, 0.14)" if is_dark else "#EEF2FF"
-    ref_blue_border = "rgba(129, 140, 248, 0.30)" if is_dark else "#C7D2FE"
-    ref_amber_bg = "rgba(224, 145, 69, 0.14)" if is_dark else "#FEF7EC"
-    ref_amber_border = "rgba(224, 145, 69, 0.32)" if is_dark else "#F3D9B1"
-    ref_emerald_bg = "rgba(78, 168, 142, 0.14)" if is_dark else "#EDF5F2"
-    ref_emerald_border = "rgba(78, 168, 142, 0.32)" if is_dark else "#C4DFD6"
-    ref_purple_bg = "rgba(167, 139, 190, 0.14)" if is_dark else "#F5F1F8"
-    ref_purple_border = "rgba(167, 139, 190, 0.32)" if is_dark else "#DFD3E7"
-    ref_other_bg = "rgba(139, 148, 160, 0.12)" if is_dark else "#EFEFE9"
-    ref_other_border = "rgba(139, 148, 160, 0.28)" if is_dark else "#D6D6D0"
-    ref_callout_shadow = (
-        "0 10px 25px -10px rgba(0, 0, 0, 0.32)"
-        if is_dark
-        else "0 6px 18px -10px rgba(20, 23, 26, 0.14)"
-    )
-    hero_grid_line = "rgba(255,255,255,0.05)" if is_dark else "rgba(99,102,241,0.07)"
-    hero_banner_bg = "#18181B" if is_dark else "#EEF2FF"
-    hero_avatar_bg = (
-        "linear-gradient(180deg, #A5B4FC 0%, #6366F1 100%)"
-        if is_dark
-        else "linear-gradient(180deg, #818CF8 0%, #4F46E5 100%)"
-    )
-    hero_avatar_shadow = (
-        "0 8px 20px rgba(0,0,0,0.35)" if is_dark else "0 6px 16px rgba(20,23,26,0.14)"
-    )
-    sub_active_bg = "rgba(129, 140, 248, 0.14)" if is_dark else "rgba(99, 102, 241, 0.10)"
-    sub_hover_bg = "rgba(255, 255, 255, 0.05)" if is_dark else "rgba(20, 23, 26, 0.05)"
-    stage_pill_neutral_bg = "#1E222A" if is_dark else "#EFEFE9"
-    stage_avatar_bg = "rgba(129, 140, 248, 0.14)" if is_dark else "#EEF2FF"
+    sidebar_avatar_bg = "#1B1E24" if is_dark else "#EAE7E1"
+    sidebar_avatar_border = "#27272A" if is_dark else "#D4D2CC"
+    gauge_track_bg = "#27272A" if is_dark else "#E4E2DD"
+    info_alert_bg = "#0C2335" if is_dark else "#F0F9FF"
+    info_alert_border = "rgba(56, 189, 248, 0.25)" if is_dark else "rgba(3, 105, 161, 0.20)"
+    ref_code_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    ref_code_text = "#5EEAD4" if is_dark else "#0F4C5C"
+    ref_blue_bg = "rgba(56, 189, 248, 0.10)" if is_dark else "#F0F9FF"
+    ref_blue_border = "rgba(56, 189, 248, 0.24)" if is_dark else "#BAE6FD"
+    ref_amber_bg = "rgba(251, 191, 36, 0.10)" if is_dark else "#FFFBEB"
+    ref_amber_border = "rgba(251, 191, 36, 0.24)" if is_dark else "#FDE68A"
+    ref_emerald_bg = "rgba(74, 222, 128, 0.10)" if is_dark else "#F0FDF4"
+    ref_emerald_border = "rgba(74, 222, 128, 0.24)" if is_dark else "#BBF7D0"
+    ref_purple_bg = "rgba(167, 139, 250, 0.10)" if is_dark else "#F5F3FF"
+    ref_purple_border = "rgba(167, 139, 250, 0.24)" if is_dark else "#DDD6FE"
+    ref_other_bg = "rgba(161, 161, 170, 0.10)" if is_dark else "#F1EFEA"
+    ref_other_border = "rgba(161, 161, 170, 0.22)" if is_dark else "#E4E2DD"
+    ref_callout_shadow = "none"
+    hero_grid_line = "transparent"
+    hero_banner_bg = "#14161B" if is_dark else "#F1EFEA"
+    hero_avatar_bg = "#2DD4BF" if is_dark else "#0F4C5C"
+    hero_avatar_shadow = "none"
+    sub_active_bg = "rgba(45, 212, 191, 0.10)" if is_dark else "rgba(15, 76, 92, 0.08)"
+    sub_hover_bg = "rgba(255, 255, 255, 0.04)" if is_dark else "rgba(24, 24, 27, 0.04)"
+    stage_pill_neutral_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    stage_avatar_bg = "rgba(45, 212, 191, 0.12)" if is_dark else "rgba(15, 76, 92, 0.08)"
     scrollbar_track = colors.background
-    scrollbar_thumb = "#2A303B" if is_dark else "#D4D4CE"
-    scrollbar_thumb_hover = "#3B4352" if is_dark else "#A8A8A0"
+    scrollbar_thumb = "#27272A" if is_dark else "#D4D2CC"
+    scrollbar_thumb_hover = "#3F3F46" if is_dark else "#A1A1AA"
     return f"""
 <style>
 :root {{
@@ -189,28 +179,52 @@ html {{
   font-family: var(--si-font-sans);
 }}
 
-/* Balanced AdminCN main container rhythm (max-w-360 = 1440px, px-6 py-6) */
+/* SERVER360 uses a fluid Bootstrap container with 15px gutters. */
 .stMainBlockContainer {{
-  max-width: 1440px;
+  max-width: none;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1rem, 2vw, 1.5rem);
-  padding-right: clamp(1rem, 2vw, 1.5rem);
+  padding-left: clamp(0.9375rem, 2vw, 1.875rem);
+  padding-right: clamp(0.9375rem, 2vw, 1.875rem);
 }}
 
-/* Give the sidebar its own surface, distinct from the main container and cards. */
+/* Give the sidebar its own surface, distinct from the main body background (#fafbfe). */
 [data-testid="stAppViewContainer"] > .main {{
-  background-color: {container_bg};
+  background-color: {colors.background};
 }}
 
 [data-testid="stSidebar"] {{
   background-color: {colors.sidebar_bg} !important;
 }}
 
-/* Consistent AdminCN typography hierarchy */
+/* SERVER360 body and heading typography */
+body, .stApp {{
+  color: {colors.text_secondary};
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 1px;
+}}
+
 h1, h2, h3, h4 {{
   font-family: var(--si-font-sans);
-  letter-spacing: -0.025em;
+  color: {colors.text_primary};
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+}}
+
+[data-testid="stMainBlockContainer"] h1 {{
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  margin-top: 0.35rem;
+  margin-bottom: 0.25rem;
+}}
+
+.si-page-description {{
+  margin: 0;
+  color: {colors.text_secondary};
+  font-size: 0.875rem;
+  line-height: 1.8;
 }}
 
 [data-testid="stCaptionContainer"] {{
@@ -221,7 +235,133 @@ h1, h2, h3, h4 {{
 
 /* Editorial top header with crisp 1px structural hairline */
 [data-testid="stHeader"] {{
+  min-height: 73px;
+  height: 73px;
+  background: {colors.surface};
+  box-shadow: none;
   border-bottom: 1px solid {card_border};
+}}
+
+/* Server360-inspired top workspace bar */
+.si-server360-topbar {{
+  position: fixed;
+  z-index: 99;
+  top: 0;
+  left: max(300px, calc((100vw - 300px) * 0.16));
+  right: 0;
+  height: 73px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1rem, 2vw, 1.5rem);
+  border-bottom: 1px solid {card_border};
+  background: {colors.surface};
+  font-family: var(--si-font-sans);
+  pointer-events: none;
+}}
+
+.si-server360-breadcrumb {{
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  color: {colors.text_muted};
+  font-size: 0.82rem;
+  letter-spacing: 0;
+}}
+
+.si-server360-breadcrumb strong {{
+  overflow: hidden;
+  color: {colors.text_primary};
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}}
+
+.si-server360-breadcrumb-separator {{
+  opacity: 0.65;
+}}
+
+.si-server360-status {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  color: {colors.text_secondary};
+  font-size: 0.78rem;
+  letter-spacing: 0;
+}}
+
+.si-server360-status-dot {{
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: {colors.success};
+  box-shadow: 0 0 0 4px color-mix(in srgb, {colors.success} 16%, transparent);
+}}
+
+/* Native Streamlit navigation approximates the SERVER360 300px desktop sidebar. */
+[data-testid="stSidebar"] {{
+  width: 300px !important;
+  border-right: 1px solid {card_border};
+}}
+
+[data-testid="stMainBlockContainer"] {{
+  padding-top: 6.5rem;
+  padding-bottom: 2rem;
+}}
+
+[data-testid="stSidebarNavSectionHeader"] {{
+  color: {colors.text_muted};
+  font-weight: 500;
+  letter-spacing: 0;
+}}
+
+[data-testid="stSidebarNavLink"] {{
+  min-height: 42px;
+  border-radius: 0.375rem;
+  letter-spacing: 0;
+}}
+
+[data-testid="stSidebarNavLink"][aria-current="page"] {{
+  color: {nav_active_text} !important;
+  background: {colors.primary_soft} !important;
+  border-color: transparent !important;
+  box-shadow: none;
+}}
+
+@media (max-width: 768px) {{
+  [data-testid="stHeader"] {{
+    min-height: 64px;
+    height: 64px;
+  }}
+
+  .si-server360-topbar {{
+    left: 0;
+    right: 0;
+    height: 64px;
+    padding: 0 0.875rem 0 3.75rem;
+  }}
+
+  .si-server360-breadcrumb-root,
+  .si-server360-breadcrumb-separator,
+  .si-server360-status {{
+    display: none;
+  }}
+
+  [data-testid="stSidebar"] {{
+    width: min(300px, 88dvw) !important;
+  }}
+
+  [data-testid="stMainBlockContainer"] {{
+    padding-top: 5.75rem;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }}
+
+  [data-testid="stSidebarNavLink"] {{
+    min-height: 44px;
+  }}
 }}
 
 /* Hide Deploy button, Stop/Status icon, Streamlit footer, and Print/version in 3-dot menu */
@@ -242,9 +382,9 @@ footer,
 /* Matte editorial card surfaces with crisp 1px structural hairline */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   background: {card_bg};
-  border-radius: 0.375rem;
+  border-radius: 15px;
   border-color: {card_border};
-  box-shadow: none;
+  box-shadow: 0 4px 20px rgba(44, 101, 144, 0.08);
   transition: border-color 0.18s ease;
 }}
 
@@ -825,8 +965,9 @@ img[data-testid="stLogo"] {{
 }}
 
 [data-testid="stSidebarNavLink"] {{
-  border-radius: 0.5rem;
-  padding: 0.42rem 0.75rem;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  padding: 0.56rem 0.75rem;
   margin: 0.08rem 0.35rem;
   font-size: 0.84rem;
   font-weight: 500;
@@ -1603,6 +1744,50 @@ img[data-testid="stLogo"] {{
   color: {colors.text_muted};
 }}
 
+/* SERVER360 Breadcrumb */
+.si-bc-nav {{
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}}
+.si-bc-list {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}}
+.si-bc-item {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: {colors.primary};
+}}
+.si-bc-item.active {{
+  color: {colors.text_muted};
+  font-weight: 400;
+}}
+.si-bc-sep {{
+  color: {colors.text_muted};
+  user-select: none;
+}}
+.si-bc-home {{
+  display: inline-flex;
+  align-items: center;
+}}
+
+/* SERVER360 Card & Statistic Box Polish */
+[data-testid="stVerticalBlockBorderWrapper"] {{
+  border-radius: 15px !important;
+  box-shadow: 0px 4px 20px 0px rgba(44, 101, 144, 0.08) !important;
+  border-color: {colors.border} !important;
+  background-color: {colors.surface} !important;
+}}
+
 /* Accessible reduced-motion override */
 @media (prefers-reduced-motion: reduce) {{
   html {{
@@ -1620,6 +1805,11 @@ img[data-testid="stLogo"] {{
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }}
+
+  .si-server360-topbar {{
+    left: 0 !important;
+    right: 0 !important;
   }}
 }}
 </style>

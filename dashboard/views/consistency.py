@@ -45,27 +45,29 @@ def render(
                 value=f"{metrics['bedtime_sd_min']:.1f} mnt",
                 caption="SD jadwal mulai tidur",
                 help_text=(
-                    "Standar deviasi waktu mulai tidur; semakin kecil berarti semakin konsisten."
+                    "Simpangan baku menunjukkan seberapa menyebar waktu mulai tidur dari rata-rata. "
+                    "Nilai lebih kecil berarti waktunya lebih berdekatan."
                 ),
             ),
             KPIItem(
                 label="Simpangan jam bangun",
                 value=f"{metrics['waketime_sd_min']:.1f} mnt",
                 caption="SD jadwal bangun",
-                help_text="Standar deviasi waktu bangun harian.",
+                help_text="Simpangan baku menunjukkan seberapa menyebar waktu bangun dari rata-rata.",
             ),
             KPIItem(
                 label="Simpangan midpoint",
                 value=f"{metrics['midpoint_sd_min']:.1f} mnt",
                 caption="SD titik tengah tidur",
-                help_text="Variabilitas titik tengah tidur (indikator stabilitas ritme sirkadian).",
+                help_text="Variasi waktu titik tengah antara mulai tidur dan bangun; bukan diagnosis.",
             ),
             KPIItem(
                 label="Social jetlag",
                 value=f"{metrics['social_jetlag_min']:.1f} mnt",
                 caption="selisih akhir pekan vs kerja",
                 help_text=(
-                    "Selisih rata-rata titik tengah tidur akhir pekan dibandingkan hari kerja."
+                    "Selisih rata-rata titik tengah tidur akhir pekan dan hari kerja; "
+                    "bukan ukuran klinis."
                 ),
             ),
         ]
@@ -207,9 +209,9 @@ def render(
         )
 
     render_callout(
-        f"Simpangan titik tengah tidur tercatat **{metrics['midpoint_sd_min']:.1f} menit** "
-        f"dengan *social jetlag* sebesar **{metrics['social_jetlag_min']:.1f} menit** "
-        "antara akhir pekan dan hari kerja pada periode aktif.",
-        title="Ringkasan konsistensi ritme tidur",
+        "Istilah *social jetlag* di sini berarti selisih rata-rata waktu titik tengah tidur "
+        f"akhir pekan dan hari kerja: **{metrics['social_jetlag_min']:.1f} menit**. "
+        "Ini ringkasan jadwal pada data aktif, bukan penilaian kesehatan.",
+        title="Perbedaan jadwal menurut jenis hari",
         kind="info",
     )

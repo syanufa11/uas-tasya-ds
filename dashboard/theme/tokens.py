@@ -23,6 +23,7 @@ class ColorTokens:
     # Brand & accent
     primary: str
     primary_soft: str
+    primary_hover: str
     secondary: str
     accent_cyan: str
     accent_cyan_bright: str
@@ -57,68 +58,70 @@ class ColorTokens:
 
 
 LIGHT_COLORS = ColorTokens(
-    primary="#18181B",
-    primary_soft="#3F3F46",
-    secondary="#52525B",
-    accent_cyan="#6366F1",
-    accent_cyan_bright="#818CF8",
-    background="#FAFAFA",
-    container="#F4F4F5",
-    surface="#FFFFFF",
-    surface_muted="rgba(24, 24, 27, 0.04)",
-    surface_hover="rgba(99, 102, 241, 0.06)",
-    sidebar_bg="#F4F4F5",
-    text_primary="#18181B",
-    text_secondary="#52525B",
-    text_muted="#71717A",
-    border="#E4E4E7",
-    border_subtle="rgba(24, 24, 27, 0.09)",
-    success="#059669",
-    warning="#D97706",
-    danger="#DC2626",
-    info="#4F46E5",
-    violet="#7C3AED",
-    grid="rgba(24, 24, 27, 0.09)",
-    chart_series=("#6366F1", "#10B981", "#F59E0B", "#8B5CF6", "#EF4444", "#06B6D4"),
+    primary="#4e37b2",
+    primary_soft="#dbd7f0",
+    primary_hover="#452abb",
+    secondary="#a09e9e",
+    accent_cyan="#00d0ff",
+    accent_cyan_bright="#4e37b2",
+    background="#fafbfe",
+    container="#f4f0ff",
+    surface="#ffffff",
+    surface_muted="rgba(78, 55, 178, 0.04)",
+    surface_hover="rgba(78, 55, 178, 0.08)",
+    sidebar_bg="#ffffff",
+    text_primary="#000000",
+    text_secondary="#585858",
+    text_muted="#a09e9e",
+    border="#f1f1f1",
+    border_subtle="rgba(0, 0, 0, 0.06)",
+    success="#1ee2ac",
+    warning="#ffdd31",
+    danger="#ff7750",
+    info="#00d0ff",
+    violet="#4e37b2",
+    grid="rgba(0, 0, 0, 0.06)",
+    chart_series=("#4e37b2", "#00d0ff", "#1ee2ac", "#ffdd31", "#ff7750", "#a09e9e"),
 )
 
 DARK_COLORS = ColorTokens(
-    primary="#818CF8",
-    primary_soft="#A5B4FC",
+    primary="#2DD4BF",
+    primary_soft="#5EEAD4",
+    primary_hover="#5EEAD4",
     secondary="#A1A1AA",
-    accent_cyan="#818CF8",
-    accent_cyan_bright="#A5B4FC",
-    background="#09090B",
-    container="#18181B",
-    surface="#18181B",
+    accent_cyan="#38BDF8",
+    accent_cyan_bright="#5EEAD4",
+    background="#0C0D10",
+    container="#1B1E24",
+    surface="#14161B",
     surface_muted="rgba(255, 255, 255, 0.04)",
-    surface_hover="rgba(129, 140, 248, 0.10)",
-    sidebar_bg="#09090B",
-    text_primary="#FAFAFA",
-    text_secondary="#D4D4D8",
-    text_muted="#A1A1AA",
+    surface_hover="rgba(45, 212, 191, 0.08)",
+    sidebar_bg="#101216",
+    text_primary="#F4F4F5",
+    text_secondary="#A1A1AA",
+    text_muted="#71717A",
     border="#27272A",
     border_subtle="rgba(255, 255, 255, 0.08)",
-    success="#34D399",
+    success="#4ADE80",
     warning="#FBBF24",
     danger="#F87171",
-    info="#818CF8",
+    info="#38BDF8",
     violet="#A78BFA",
-    grid="rgba(255, 255, 255, 0.08)",
-    chart_series=("#818CF8", "#34D399", "#FBBF24", "#A78BFA", "#F87171", "#22D3EE"),
+    grid="rgba(255, 255, 255, 0.07)",
+    chart_series=("#2DD4BF", "#F59E0B", "#60A5FA", "#4ADE80", "#A78BFA", "#F87171"),
 )
 
 # Legacy-compatible named brand palette (used across charts and existing tests)
 BRAND_PALETTE: dict[str, str] = {
-    "navy": "#09090B",
-    "navy_surface": "#18181B",
-    "indigo": "#6366F1",
-    "indigo_soft": "#818CF8",
-    "cyan": "#6366F1",
-    "cyan_bright": "#818CF8",
-    "amber": "#F59E0B",
-    "emerald": "#10B981",
-    "rose": "#EF4444",
+    "navy": "#0C0D10",
+    "navy_surface": "#14161B",
+    "indigo": "#0F4C5C",
+    "indigo_soft": "#2A6F82",
+    "cyan": "#0369A1",
+    "cyan_bright": "#2DD4BF",
+    "amber": "#D97706",
+    "emerald": "#15803D",
+    "rose": "#B91C1C",
 }
 
 
@@ -127,7 +130,7 @@ class TypographyTokens:
     """Font families, size scale, and weight scale."""
 
     font_sans: str = (
-        "'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, "
+        "'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "
         "'Segoe UI', Roboto, sans-serif"
     )
     font_mono: str = "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -160,21 +163,21 @@ class SpacingTokens:
 
 @dataclass(frozen=True)
 class RadiusTokens:
-    """Border radius tokens."""
+    """Border radius tokens — SERVER360 15px card geometry."""
 
     sm: str = "0.375rem"    # 6px (buttons, inputs)
     md: str = "0.5rem"      # 8px (pills, nav items)
-    lg: str = "0.75rem"     # 12px (cards, panels)
+    lg: str = "0.9375rem"   # 15px (SERVER360 cards, panels)
     full: str = "9999px"    # avatars, circular badges
 
 
 @dataclass(frozen=True)
 class ShadowTokens:
-    """Subtle elevation shadows."""
+    """SERVER360 soft elevation shadows."""
 
-    xs: str = "0 1px 2px rgba(15, 23, 42, 0.08)"
-    sm: str = "0 1px 3px rgba(15, 23, 42, 0.16)"
-    md: str = "0 10px 24px -14px rgba(15, 23, 42, 0.25)"
+    xs: str = "0 1px 3px rgba(44, 101, 144, 0.06)"
+    sm: str = "0px 0px 20px 0px rgba(44, 101, 144, 0.1)"
+    md: str = "0px 4px 24px 0px rgba(44, 101, 144, 0.14)"
 
 
 @dataclass(frozen=True)

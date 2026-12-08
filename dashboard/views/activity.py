@@ -121,26 +121,25 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         bullets = []
         if not wk_vals.empty and not we_vals.empty:
             bullets.append(
-                f"**Hari kerja:** rata-rata {wk_vals.mean():,.1f} {unit} "
+                f"**Hari kerja (n={len(wk_vals)}):** rata-rata {wk_vals.mean():,.1f} {unit} "
                 f"(median {wk_vals.median():,.1f})."
             )
             bullets.append(
-                f"**Akhir pekan:** rata-rata {we_vals.mean():,.1f} {unit} "
+                f"**Akhir pekan (n={len(we_vals)}):** rata-rata {we_vals.mean():,.1f} {unit} "
                 f"(median {we_vals.median():,.1f})."
             )
         bullets.append(f"**Hari dengan 0 langkah:** {zero_days} hari (dipertahankan apa adanya).")
         bullets.append(
-            f"**Outlier 1,5×IQR:** {step_outliers} observasi langkah dipertahankan "
-            "sesuai preprocessing non-destruktif."
+            f"**Nilai langkah di luar batas 1,5 rentang antar kuartil:** {step_outliers}; "
+            "tetap dipertahankan dalam data."
         )
 
         with st.expander("Ringkasan pola aktivitas", expanded=True):
             for bullet in bullets:
                 st.markdown(f"- {bullet}")
             st.caption(
-                "Nilai 0 dipertahankan apa adanya (dapat berarti tidak ada langkah tercatat "
-                "atau perangkat tidak dipakai penuh); satuan waktu aktif merupakan konversi "
-                "empiris*."
+                "Angka nol dipertahankan; bisa berarti tidak ada langkah tercatat atau "
+                "perangkat tidak dipakai penuh. Satuan waktu aktif merupakan konversi empiris."
             )
 
         clean_col = frame[column].dropna()
@@ -231,7 +230,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         )
 
     st.caption(
-        "*Catatan: Satuan `active_time_minutes` merupakan konversi empiris; "
-        "outlier 1,5×IQR dipertahankan (non-destruktif). Untuk eksplorasi records harian, "
-        "lihat halaman *Ringkasan & Temuan Utama*."
+        "`active_time_minutes` merupakan konversi empiris dan satuan sumber belum diverifikasi. "
+        "Rentang antar kuartil menandai nilai jauh dari mayoritas; nilai tersebut tidak dihapus. "
+        "Angka pada grafik mengikuti filter aktif."
     )
