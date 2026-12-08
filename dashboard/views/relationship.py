@@ -28,7 +28,6 @@ from ui_components import (
     render_callout,
     render_data_table,
     render_filter_control,
-    render_insight_panel,
     render_toggle,
 )
 
@@ -47,23 +46,23 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         vertical_alignment="center",
     ):
         label = render_filter_control(
-            "Variabel aktivitas",
-            options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)*"],
-            default="Langkah (step_count)",
+            "Bandingkan tidur dengan",
+            options=["Langkah harian", "Waktu aktif"],
+            default="Langkah harian",
             key="relationship_metric",
             full_width=False,
             label_visibility="collapsed",
         )
         show_trend = render_toggle(
-            "Tampilkan garis tren linear (eksploratif)",
+            "Tampilkan garis kecenderungan",
             value=True,
             key="relationship_trendline",
             help_text=(
-                "Menambahkan garis regresi linear OLS sederhana hanya sebagai panduan visual."
+                "Garis ini hanya membantu melihat arah umum; bukan garis prediksi."
             ),
         )
 
-    column = "step_count" if label.startswith("Langkah") else "active_time_minutes"
+    column = "step_count" if label == "Langkah harian" else "active_time_minutes"
     n, pearson_r, spearman_rho = _correlations(frame, column, "sleep_duration_minutes")
     paired_plot = frame.dropna(subset=[column, "sleep_duration_minutes"]).copy()
     paired_plot["Kelompok"] = paired_plot["is_weekend"].map(
@@ -72,41 +71,39 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     quartiles = _quartile_summary(paired_plot, column)
     q_diff_str = "—"
-    q_diff_caption = "perlu ≥ 8 pasangan lengkap"
     if len(quartiles) >= 2:
         q_low = float(quartiles.iloc[0]["mean_min"])
         q_high = float(quartiles.iloc[-1]["mean_min"])
         diff = q_high - q_low
         q_diff_str = f"{diff:+.1f} mnt"
-        q_diff_caption = f"{quartiles.iloc[-1]['Kuartil']} vs {quartiles.iloc[0]['Kuartil']}"
 
     coverage_pct = (n / len(frame) * 100.0) if len(frame) else 0.0
     metric_cards(
         [
             KPIItem(
-                label="Pasangan lengkap",
+                label="Hari dengan kedua catatan",
                 value=str(n),
                 caption=f"{coverage_pct:.1f}% dari {len(frame)} hari aktif",
                 help_text="Jumlah hari yang memiliki data tidur dan aktivitas secara bersamaan.",
             ),
             KPIItem(
-                label="Pearson r",
+                label="Hubungan lurus",
                 value="Tidak tersedia" if pearson_r is None else f"{pearson_r:.4f}",
                 caption=_strength_label(pearson_r),
-                help_text="Mengukur kekuatan asosiasi linear eksploratif (bukan kausalitas).",
+                help_text="Menunjukkan seberapa dekat titik data mengikuti garis lurus.",
             ),
             KPIItem(
-                label="Spearman ρ",
+                label="Hubungan berdasarkan urutan",
                 value="Tidak tersedia" if spearman_rho is None else f"{spearman_rho:.4f}",
                 caption=_strength_label(spearman_rho),
                 help_text=(
-                    "Mengukur kekuatan asosiasi monotonik berbasis peringkat (tahan outlier)."
+                    "Membandingkan urutan naik-turun dua nilai; lebih tahan terhadap nilai ekstrem."
                 ),
             ),
             KPIItem(
-                label="Selisih tidur Q4 vs Q1",
+                label="Selisih tidur aktivitas tinggi-rendah",
                 value=q_diff_str,
-                caption=q_diff_caption,
+                caption="kelompok aktivitas tertinggi vs terendah",
                 help_text=(
                     "Perbedaan rata-rata durasi tidur antara kuartil aktivitas tertinggi "
                     "dan terendah."
@@ -117,7 +114,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     result_text = (
         f"Pada {n} tanggal dengan kedua catatan, hubungan linear {label.lower()} dan durasi tidur "
-        f"tergolong {_strength_label(pearson_r)} (Pearson r = {pearson_r:.3f}). "
+        f"tergolong {_strength_label(pearson_r)} (ukuran hubungan lurus: {pearson_r:.3f}). "
         if pearson_r is not None
         else f"Hubungan belum dapat dihitung dari {n} pasangan catatan lengkap. "
     )
@@ -132,9 +129,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
     if pearson_r is None:
         empty_state("Minimal 3 pasangan lengkap dengan variasi kedua variabel diperlukan.")
 
-    scatter_col, rel_insight_col = st.columns([8, 4], gap="medium")
-
-    with scatter_col, st.container(border=True):
+    with st.container(border=True):
         section_header(
             "Sebaran aktivitas dan durasi tidur",
             (
@@ -186,36 +181,6 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             height=370,
         )
 
-    with rel_insight_col:
-        rel_bullets = [
-            "**Korelasi linear (Pearson r):** "
-            + (
-                f"{pearson_r:.4f} ({_strength_label(pearson_r)})."
-                if pearson_r is not None
-                else "data tidak cukup."
-            ),
-            "**Korelasi peringkat (Spearman ρ):** "
-            + (
-                f"{spearman_rho:.4f} ({_strength_label(spearman_rho)})."
-                if spearman_rho is not None
-                else "data tidak cukup."
-            ),
-        ]
-        if len(quartiles) >= 2:
-            rel_bullets.append(
-                f"**Perbandingan kuartil:** selisih rata-rata tidur Q4 vs Q1 sebesar "
-                f"{q_diff_str}."
-            )
-        render_insight_panel(
-            "Interpretasi asosiasi eksploratif",
-            rel_bullets,
-            icon=":material/insights:",
-            footnote=(
-                "Asosiasi dihitung pada tanggal bangun yang sama dan tidak membuktikan "
-                "pengaruh sebab-akibat."
-            ),
-        )
-
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
         section_header(
@@ -256,8 +221,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     with c2, st.container(border=True):
         section_header(
-            "Korelasi menurut jenis hari",
-            "Memeriksa apakah asosiasi berubah saat hari kerja dan akhir pekan dipisahkan.",
+            "Hubungan menurut jenis hari",
+            "Perbandingan dipisah antara hari kerja dan akhir pekan.",
             icon=":material/splitscreen:",
         )
         subgroup_rows = []

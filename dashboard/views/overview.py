@@ -108,13 +108,19 @@ def render() -> None:
         with hero_right:
             st.markdown(
                 "## Apa yang dicatat?\n"
-                "Langkah harian dan sesi tidur Samsung Health diringkas menurut tanggal. "
-                "Perbandingan menunjukkan pola pada file ini, bukan sebab-akibat."
+                "Catatan harian sulit dibaca sebagai pola. Proyek ini merapikan data Samsung "
+                "Health dan menyajikan eksplorasi tidur serta aktivitas, bukan sebab-akibat."
             )
             st.caption(
                 f"{period_label} · {len(df)} hari · {len(sleep_df)} catatan tidur "
                 f"({missing_sleep} tanggal kosong)"
             )
+
+    st.info(
+        "**Rencana proyek:** bersihkan dan gabungkan data → eksplorasi pola → sajikan lewat "
+        "dashboard. Prediksi durasi tidur hanya dilanjutkan jika data lolos validasi.",
+        icon=":material/route:",
+    )
 
     metric_cols = st.columns(2, gap="medium")
     with metric_cols[0]:

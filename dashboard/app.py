@@ -21,7 +21,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from common import sidebar_controls  # noqa: E402
+from common import has_active_real_data, sidebar_controls  # noqa: E402
 from components import (  # noqa: E402
     NavItem,
     build_sidebar_navigation,
@@ -75,6 +75,7 @@ selected = st.navigation(nav_sections, position="sidebar")
 inject_global_styles()
 
 _title_crumb = f"<strong>{html.escape(selected.title)}</strong>"
+_dataset_status = "Data siap" if has_active_real_data() else "Menunggu CSV"
 
 st.html(
     f"""
@@ -84,9 +85,9 @@ st.html(
         <span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>
         {_title_crumb}
       </div>
-      <div class="si-server360-status" aria-label="Status dataset aktif">
+      <div class="si-server360-status" aria-label="Status data: {_dataset_status}">
         <span class="si-server360-status-dot" aria-hidden="true"></span>
-        <span>Dataset aktif</span>
+        <span>{_dataset_status}</span>
       </div>
     </div>
     """

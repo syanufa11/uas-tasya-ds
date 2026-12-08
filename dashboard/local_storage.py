@@ -15,7 +15,7 @@ _MAX_PERSISTED_CSV_BYTES = 3_500_000  # ~3.5 MB raw (~4.6 MB base64) to stay und
 
 _VALID_PERIOD_PRESETS = {"Periode Utama", "Seluruh Dataset"}
 _VALID_DAY_TYPES = {"Semua", "Hari kerja", "Akhir pekan"}
-_VALID_SLEEP_AVAILABILITY = {"Semua", "Ada tidur", "Tanpa tidur"}
+_VALID_SLEEP_AVAILABILITY = {"Semua", "Ada catatan", "Tidak tercatat"}
 _VALID_INTERVALS = {2, 5, 10, 30}
 
 _JS = """
@@ -125,6 +125,10 @@ def _apply_restored_preferences(raw_json: str) -> bool:
         applied = True
 
     sleep_avail = parsed.get("sleep_availability")
+    sleep_avail = {
+        "Ada tidur": "Ada catatan",
+        "Tanpa tidur": "Tidak tercatat",
+    }.get(sleep_avail, sleep_avail)
     if sleep_avail in _VALID_SLEEP_AVAILABILITY:
         st.session_state["sleep_availability"] = sleep_avail
         applied = True

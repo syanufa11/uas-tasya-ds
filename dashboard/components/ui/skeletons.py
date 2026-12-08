@@ -217,7 +217,7 @@ def _render_overview_skeleton() -> str:
 
 
 def _render_sleep_skeleton(tab: str) -> str:
-    if tab == "Konsistensi & Tren Mingguan":
+    if tab == "Jadwal & konsistensi":
         body = "".join(
             [
                 _kpi_row_html(4),
@@ -277,7 +277,7 @@ def _render_relationship_skeleton() -> str:
 
 
 def _render_data_quality_skeleton(tab: str) -> str:
-    if tab == "Audit Kualitas & Statistik":
+    if tab == "Pemeriksaan":
         body = "".join(
             [
                 _section_header_html(),
@@ -286,7 +286,7 @@ def _render_data_quality_skeleton(tab: str) -> str:
                 _table_html(5),
             ]
         )
-    elif tab == "Keterbatasan Data":
+    elif tab == "Batasan":
         body = _panel_html(6, with_bullets=True)
     else:
         body = "".join(
@@ -296,15 +296,15 @@ def _render_data_quality_skeleton(tab: str) -> str:
                 _table_html(6),
             ]
         )
-    return _page_header_html() + _kpi_row_html(4) + _tabs_bar_html(3) + body
+    return _page_header_html() + _kpi_row_html(4) + body
 
 
 def _render_modeling_conclusions_skeleton(tab: str) -> str:
-    if tab == "Interpretasi Fitur":
+    if tab == "Fitur penting":
         body = _two_col_html(_chart_card_html(280), _chart_card_html(280)) + _panel_html(
             4, with_bullets=True
         )
-    elif tab == "Kesimpulan & Rekomendasi":
+    elif tab == "Kesimpulan":
         body = _two_col_html(_panel_html(6, with_bullets=True), _panel_html(6, with_bullets=True))
     else:
         body = "".join(
@@ -317,7 +317,7 @@ def _render_modeling_conclusions_skeleton(tab: str) -> str:
                 _callout_html(),
             ]
         )
-    return _page_header_html() + _callout_html() + _tabs_bar_html(3) + body
+    return _page_header_html() + _callout_html() + body
 
 
 def _render_ten_stages_grid_skeleton() -> str:
@@ -420,23 +420,23 @@ def render_page_skeleton(page_key: str) -> None:
         elif topic == "Hubungan":
             markup = _render_relationship_skeleton()
         else:
-            tab = str(st.session_state.get("sleep_page_tab", "Pola & Distribusi Tidur"))
+            tab = str(st.session_state.get("sleep_page_tab", "Pola & distribusi"))
             markup = _render_sleep_skeleton(tab)
     elif page_key == "data-quality":
         topic = str(st.session_state.get("research_topic", "Data"))
         if topic == "Model":
             tab = str(
-                st.session_state.get("modeling_conclusions_tab", "Hasil Benchmark Model")
+                st.session_state.get("modeling_conclusions_tab", "Hasil model")
             )
             markup = _render_modeling_conclusions_skeleton(tab)
-        elif topic == "Proses":
+        elif topic == "Tahap":
             active_detail = st.session_state.get("ten_stages_open_detail")
             if isinstance(active_detail, int) and 1 <= active_detail <= 10:
                 markup = _render_ten_stages_detail_skeleton()
             else:
                 markup = _render_ten_stages_grid_skeleton()
         else:
-            tab = str(st.session_state.get("data_quality_tab", "Sumber & Variabel"))
+            tab = str(st.session_state.get("data_quality_tab", "Sumber data"))
             markup = _render_data_quality_skeleton(tab)
     else:
         markup = _page_header_html() + _kpi_row_html(4) + _chart_card_html(280)

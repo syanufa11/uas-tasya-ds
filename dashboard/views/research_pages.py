@@ -10,6 +10,8 @@ Separates the communicative website experience from the technical 10-stage noteb
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 import streamlit as st
 from common import (
@@ -48,7 +50,7 @@ from views import activity, consistency, patterns, relationship, stages
 
 def render_analysis_page() -> None:
     """Group the three exploratory views behind one clear navigation destination."""
-    setup("Hasil Analisis", "Pilih aspek yang ingin ditelusuri.")
+    setup("Hasil Analisis", "Pilih topik: tidur, aktivitas, atau hubungannya.")
     topic = render_tabs(
         ["Tidur", "Aktivitas", "Hubungan"],
         key="analysis_topic",
@@ -65,9 +67,9 @@ def render_analysis_page() -> None:
 
 def render_research_page() -> None:
     """Group source quality, model evaluation, and the technical appendix."""
-    setup("Data & Kesimpulan", "Sumber, metode, hasil model, dan proses.")
+    setup("Data & Kesimpulan", "Periksa datanya, lihat hasil model, atau baca tahapannya.")
     topic = render_tabs(
-        ["Data", "Model", "Proses"],
+        ["Data", "Model", "Tahap"],
         key="research_topic",
         default="Data",
         label="Bagian laporan",
@@ -78,6 +80,12 @@ def render_research_page() -> None:
         render_modeling_conclusions_page(show_header=False)
     else:
         render_ten_stages_page(show_header=False)
+
+
+def _page_choice(label: str, options: Sequence[str], *, key: str, default: str) -> str:
+    """Show one clear page selector in the sidebar instead of nested tab bars."""
+    st.sidebar.selectbox(label, options, index=options.index(default), key=key)
+    return str(st.session_state[key])
 
 
 def render_sleep_page(*, show_header: bool = True) -> None:
@@ -91,36 +99,29 @@ def render_sleep_page(*, show_header: bool = True) -> None:
         empty_state()
         return
 
-    with st.container(
-        horizontal=True,
-        horizontal_alignment="distribute",
-        vertical_alignment="center",
-    ):
-        tab = render_tabs(
-            ["Pola & Distribusi Tidur", "Konsistensi & Tren Mingguan"],
-            key="sleep_page_tab",
-            default="Pola & Distribusi Tidur",
-            label="Tampilan analisis tidur",
+    tab = _page_choice(
+        "Tampilan tidur",
+        ["Pola & distribusi", "Jadwal & konsistensi"],
+        key="sleep_page_tab",
+        default="Pola & distribusi",
+    )
+    show_ref = True
+    smooth_7d = False
+    if tab == "Pola & distribusi":
+        show_ref = render_toggle(
+            "Tampilkan garis referensi 7 jam (420 menit)",
+            value=True,
+            key="sleep_patterns_ref_line",
+            help_text="Garis 7 jam hanya pembanding visual, bukan target pribadi.",
         )
-        show_ref = True
-        smooth_7d = False
-        if tab == "Pola & Distribusi Tidur":
-            show_ref = render_toggle(
-                "Tampilkan garis referensi 7 jam (420 menit)",
-                value=True,
-                key="sleep_patterns_ref_line",
-                help_text=(
-                    "Menampilkan garis acuan durasi tidur umum dewasa (7 jam) "
-                    "sebagai pembanding visual."
-                ),
-            )
-        else:
-            smooth_7d = render_toggle(
-                "Haluskan garis jadwal dengan rata-rata bergerak 7 hari",
-                value=False,
-                key="sleep_consistency_smooth",
-            )
-    if tab == "Pola & Distribusi Tidur":
+    else:
+        smooth_7d = render_toggle(
+            "Rata-ratakan 7 catatan tidur terakhir",
+            value=False,
+            key="sleep_consistency_smooth",
+            help_text="Membuat perubahan jadwal lebih mudah dilihat; bukan ringkasan per minggu kalender.",
+        )
+    if tab == "Pola & distribusi":
         patterns.render(df=df, embedded=True, show_ref=show_ref)
     else:
         consistency.render(df=df, embedded=True, smooth_7d=smooth_7d)
@@ -172,7 +173,7 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
     metric_cards(
         [
             KPIItem(
-                label="Baris pada filter aktif",
+                label="Hari dalam pilihan",
                 value=f"{len(df):,}",
                 caption=f"{len(df.columns)} kolom",
                 help_text=f"Sumber: {source_label}.",
@@ -184,9 +185,9 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
                 help_text="Tanggal minimum dan maksimum dihitung dari file aktif.",
             ),
             KPIItem(
-                label="Target tidur valid",
-                value=f"{valid_sleep:,} / {len(df):,}",
-                caption=f"{sleep_pct:.1f}% · missing {len(df) - valid_sleep:,}",
+                label="Hari dengan catatan tidur",
+                value=f"{valid_sleep:,} dari {len(df):,}",
+                caption=f"{sleep_pct:.1f}% · {len(df) - valid_sleep:,} kosong",
                 help_text="Nilai kosong tetap dipertahankan dan tidak diimputasi.",
             ),
             KPIItem(
@@ -198,17 +199,17 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
         ]
     )
 
-    tab = render_tabs(
-        ["Sumber & Variabel", "Audit Kualitas & Statistik", "Keterbatasan Data"],
+    tab = _page_choice(
+        "Bagian data",
+        ["Sumber data", "Pemeriksaan", "Batasan"],
         key="data_quality_tab",
-        default="Sumber & Variabel",
-        label="Bagian data & kualitas",
+        default="Sumber data",
     )
 
-    if tab == "Sumber & Variabel":
+    if tab == "Sumber data":
         section_header(
             "Skema File Aktif",
-            "Kolom, tipe data, nilai valid, dan missing dihitung ulang dari file aktif.",
+            "Jumlah data terisi dan kosong dihitung ulang dari file aktif.",
             icon=":material/table_rows:",
         )
         if has_uploaded_dataset():
@@ -218,7 +219,7 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
                         "Kolom": column,
                         "Tipe": str(df[column].dtype),
                         "Valid": int(df[column].notna().sum()),
-                        "Missing": int(df[column].isna().sum()),
+                        "Kosong": int(df[column].isna().sum()),
                         "Semantik": "Mengikuti file sumber; belum diverifikasi.",
                     }
                     for column in df.columns
@@ -249,13 +250,20 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
                     "berlaku untuk dataset kanonik, bukan file yang diunggah."
                 )
                 st.caption(
-                    "Sebelum dianalisis, catatan disusun menjadi satu baris per tanggal dan "
-                    "diperiksa untuk tanggal ganda, nilai kosong, serta nilai yang tidak wajar. "
-                    "Tanggal tanpa catatan tidur tetap ada; nilai tidur yang hilang tidak diisi. "
-                    "Analisis eksploratif merangkum sebaran, waktu, tren, dan asosiasi."
+                    "Catatan tanpa tidur tetap dipertahankan; nilai tidur yang hilang tidak diisi. "
+                    "Nilai dan tanggal pada tabel mengikuti filter aktif."
                 )
+            render_callout(
+                "Rencana PPT: 653 sesi tidur mentah dan 740 catatan aktivitas digabung menjadi "
+                "740 baris × 12 kolom (9 Nov 2024–18 Nov 2026). Lima field utama: "
+                "`sleep_start_local`, `sleep_end_local`, `sleep_duration_minutes`, `step_count`, "
+                "dan `active_time_minutes*`. Catatan tidur kosong pada 43,4% baris; satuan "
+                "waktu aktif masih perlu konfirmasi.",
+                title="Cakupan akuisisi dataset kanonik",
+                kind="info",
+            )
 
-    elif tab == "Audit Kualitas & Statistik":
+    elif tab == "Pemeriksaan":
         _, checks_table = compute_quality_audit(df)
         section_header(
             "Hasil Pemeriksaan Kualitas Data (Sesuai Filter Aktif)",
@@ -311,7 +319,7 @@ def render_data_quality_page(*, show_header: bool = True) -> None:
 def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
     """Render the benchmark for the active upload or canonical project dataset."""
     if show_header:
-        setup("Model & Kesimpulan", "Perbandingan model pada satu pembagian waktu.")
+        setup("Model & Kesimpulan", "Rencana menguji tiga model; halaman ini menampilkan benchmark yang tersedia.")
     if not require_active_dataset():
         return
 
@@ -357,7 +365,9 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
             "pada halaman ini."
         )
     render_callout(
-        f"{benchmark_scope} Benchmark regresi kronologis mencakup "
+        f"Rencana awal mencantumkan Dummy Regressor, Linear Regression, dan Random Forest, "
+        f"dengan evaluasi MAE, RMSE, dan R². {benchmark_scope} Benchmark yang tersedia "
+        f"mencakup "
         f"**{int(res.get('total_labeled', train_n + test_n))} target valid** "
         f"(split tanpa pengacakan: "
         f"{train_n} latih `{format_date_dmy(train_range[0])}–{format_date_dmy(train_range[1])}` "
@@ -368,14 +378,14 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
         kind="info",
     )
 
-    tab = render_tabs(
-        ["Hasil Benchmark Model", "Interpretasi Fitur", "Kesimpulan & Rekomendasi"],
+    tab = _page_choice(
+        "Bagian model",
+        ["Hasil model", "Fitur penting", "Kesimpulan"],
         key="modeling_conclusions_tab",
-        default="Hasil Benchmark Model",
-        label="Bagian model & kesimpulan",
+        default="Hasil model",
     )
 
-    if tab == "Hasil Benchmark Model":
+    if tab == "Hasil model":
         metric_by_model = {row["Model"]: row for row in metrics}
         baseline = metric_by_model.get("DummyRegressor (Baseline Median)")
         random_forest = metric_by_model.get("RandomForestRegressor")
@@ -448,7 +458,7 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
             "kemampuan model menjelaskan variasi dengan patokan rata-rata."
         )
 
-    elif tab == "Interpretasi Fitur":
+    elif tab == "Fitur penting":
         if rf_imp or lr_coef:
             stages._render_feature_interpretation_charts(rf_imp, lr_coef)
         feature_bullets = []

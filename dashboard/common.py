@@ -184,8 +184,8 @@ def require_active_dataset() -> bool:
         return False
     if not has_active_real_data():
         render_alert(
-            "Data tidak ditemukan.. silahkan upload csv terlebih dahulu.",
-            title="Data Tidak Ditemukan",
+            "Unggah CSV Samsung Health dari bagian Sumber data di sidebar untuk mulai melihat analisis.",
+            title="Belum ada data",
             kind="info",
             icon=":material/upload_file:",
         )
@@ -300,8 +300,9 @@ def render_analysis_filter_popover() -> None:
         )
 
     active_count = _active_filter_count()
-    label = f"Filter analisis ({active_count})" if active_count > 0 else "Filter analisis"
+    label = f"Filter data ({active_count})" if active_count > 0 else "Filter data"
     with st.popover(label, icon=":material/tune:", width="stretch"):
+        st.caption("Filter ini berlaku untuk semua halaman analisis.")
         if has_uploaded_dataset():
             st.caption("Rentang awal mengikuti seluruh tanggal pada file yang diunggah.")
         else:
@@ -328,13 +329,11 @@ def render_analysis_filter_popover() -> None:
             key="day_type",
         )
         render_filter_control(
-            "Ketersediaan data tidur",
-            options=["Semua", "Ada tidur", "Tanpa tidur"],
+            "Catatan tidur",
+            options=["Semua", "Ada catatan", "Tidak tercatat"],
             default="Semua",
             key="sleep_availability",
-            help_text=(
-                "Filter observasi berdasarkan kelengkapan catatan tidur (tanpa imputasi)."
-            ),
+            help_text="Memilih hari berdasarkan ada atau tidaknya catatan tidur.",
         )
         render_clear_filter_button(
             key="reset_filters_btn",
@@ -486,9 +485,7 @@ def sidebar_controls() -> None:
                     st.session_state["uploaded_csv_error"] = str(exc)
                     st.caption(f"Aktif tetapi tidak valid: **{safe_name}**")
 
-        with render_expandable_panel(
-            "Pengaturan & sync", expanded=True
-        ):
+        with render_expandable_panel("Pengaturan sinkronisasi", expanded=False):
             render_toggle(
                 "Pembaruan otomatis",
                 value=True,
@@ -496,7 +493,7 @@ def sidebar_controls() -> None:
                 help_text="Deteksi perubahan dataset secara otomatis dan segarkan seluruh grafik.",
             )
             render_select(
-                "Interval cek (detik)",
+                "Periksa setiap (detik)",
                 [2, 5, 10, 30],
                 index=1,
                 key="auto_refresh_interval_s",
@@ -707,9 +704,9 @@ def analysis_data() -> pd.DataFrame:
             mask &= frame["is_weekend"]
 
         sleep_avail = st.session_state.get("sleep_availability") or "Semua"
-        if sleep_avail == "Ada tidur":
+        if sleep_avail in {"Ada tidur", "Ada catatan"}:
             mask &= frame["sleep_duration_minutes"].notna()
-        elif sleep_avail == "Tanpa tidur":
+        elif sleep_avail in {"Tanpa tidur", "Tidak tercatat"}:
             mask &= frame["sleep_duration_minutes"].isna()
 
         result = frame.loc[mask].copy()

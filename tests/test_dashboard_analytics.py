@@ -130,12 +130,12 @@ def test_all_pages_and_shared_filters(page):
         assert not at.exception
     if page == "activity":
         at.segmented_control(key="activity_metric").set_value(
-            "Waktu aktif (active_time_minutes)"
+            "Waktu aktif"
         ).run()
         assert not at.exception
     if page == "relationship":
         at.segmented_control(key="relationship_metric").set_value(
-            "Waktu aktif (active_time_minutes)*"
+            "Waktu aktif"
         ).run()
         assert not at.exception
 

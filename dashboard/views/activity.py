@@ -9,7 +9,6 @@ from charts import show_altair_chart
 from common import PALETTE, analysis_data, empty_state, section_header
 from sot import iqr_outlier_count
 from ui_components import (
-    render_filter_control,
     render_select,
 )
 
@@ -24,12 +23,12 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     step_outliers = iqr_outlier_count(frame["step_count"])
 
-    metric = render_filter_control(
+    metric = render_select(
         "Metrik aktivitas",
-        options=["Langkah (step_count)", "Waktu aktif (active_time_minutes)"],
-        default="Langkah (step_count)",
+        options=["Langkah harian", "Waktu aktif"],
+        index=0,
         key="activity_metric",
-        label_visibility="collapsed",
+        help_text="Pilih ukuran yang ditampilkan pada grafik aktivitas.",
     )
 
     column = "step_count" if metric.startswith("Langkah") else "active_time_minutes"
@@ -130,8 +129,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             )
         bullets.append(f"**Hari dengan 0 langkah:** {zero_days} hari (dipertahankan apa adanya).")
         bullets.append(
-            f"**Nilai langkah di luar batas 1,5 rentang antar kuartil:** {step_outliers}; "
-            "tetap dipertahankan dalam data."
+            f"**Hari dengan langkah jauh dari sebaran utama:** {step_outliers}; "
+            "tetap ditampilkan dalam data."
         )
 
         with st.expander("Ringkasan pola aktivitas", expanded=True):
@@ -147,11 +146,11 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
             with st.expander("Statistik sebaran", expanded=False):
                 summary_df = pd.DataFrame(
                     [
-                        ("Mean", f"{clean_col.mean():{fmt}} {unit}"),
+                        ("Rata-rata", f"{clean_col.mean():{fmt}} {unit}"),
                         ("Median", f"{clean_col.median():{fmt}} {unit}"),
-                        ("SD", f"{clean_col.std():{fmt}} {unit}"),
+                        ("Simpangan baku", f"{clean_col.std():{fmt}} {unit}"),
                         (
-                            "Q1 – Q3",
+                            "Rentang tengah",
                             f"{clean_col.quantile(0.25):{fmt}} – "
                             f"{clean_col.quantile(0.75):{fmt}} {unit}",
                         ),
@@ -170,8 +169,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     with dist_l, st.container(border=True):
         section_header(
-            "Distribusi frekuensi aktivitas",
-            f"Histogram sebaran {metric.lower()} dengan garis rata-rata dan median.",
+            "Sebaran aktivitas per hari",
+            f"Jumlah hari pada tiap rentang {metric.lower()}; garis menunjukkan rata-rata dan median.",
             icon=":material/equalizer:",
         )
         clean_plot = plot_df.dropna(subset=[column])
@@ -203,8 +202,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     with dist_r, st.container(border=True):
         section_header(
-            "Variasi hari kerja vs akhir pekan",
-            f"Box plot sebaran dan variasi {metric.lower()} menurut jenis hari.",
+            "Sebaran menurut jenis hari",
+            f"Bandingkan nilai tengah dan rentang {metric.lower()} tiap kelompok.",
             icon=":material/compare:",
         )
         box_chart = (
