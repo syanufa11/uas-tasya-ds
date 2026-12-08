@@ -10,7 +10,7 @@
 
 | SERVER360 Component | Source Reference | Data Science Application Equivalent | Implementation Strategy in Streamlit |
 |---|---|---|---|
-| `.iq-sidebar` & `.iq-sidebar-menu` | `index.html` L29–205 | `st.navigation(..., position="sidebar")` in `dashboard/app.py` | Keep `st.navigation` with grouped sections (`_SECTION_ITEMS`); style sidebar background, active states, and logo via `st.logo()` + CSS. |
+| `.iq-sidebar` & `.iq-sidebar-menu` | `index.html` L29–205 | `st.navigation(..., position="sidebar")` in `dashboard/app.py` | Keep three top-level destinations; place related views in concise page-level selectors. Preserve native navigation, sidebar controls, and logo. |
 | `.navbar-breadcrumb` | `index.html` L224–227 | Page header & breadcrumb (`dashboard/app.py` L112–118, `render_breadcrumb`) | Already partially adopted (`si-server360-breadcrumb-root`); align typography, spacing, and subtitle styling with SERVER360. |
 | `.iq-card` (KPI Stat Card) | `index.html` L438–478 | `KPIItem` & `render_kpi_grid` in `dashboard/common.py` | Reproduce `.iq-card` (`border-radius: 15px`, soft shadow, `.iq-icon-box`, trend indicator, progress bar) using custom HTML/CSS or styled containers. |
 | `.iq-card` (Content / Chart Card) | `index.html` L378–436 | Section containers in `dashboard/views/*.py` | Wrap Plotly/Altair charts and analysis insights in bordered/shadowed card containers matching SERVER360 spacing. |

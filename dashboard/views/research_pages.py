@@ -46,13 +46,44 @@ from ui_components import (
 from views import activity, consistency, patterns, relationship, stages
 
 
-def render_sleep_page() -> None:
-    """Pola & Konsistensi Tidur: durasi, jadwal tidur/bangun, hari kerja vs akhir pekan, tren."""
-    setup(
-        "Pola & Konsistensi Tidur",
-        "Distribusi durasi tidur, ritme jam tidur dan bangun, perbandingan hari kerja vs "
-        "akhir pekan, serta konsistensi jadwal dari waktu ke waktu.",
+def render_analysis_page() -> None:
+    """Group the three exploratory views behind one clear navigation destination."""
+    setup("Hasil Analisis", "Pilih aspek yang ingin ditelusuri.")
+    topic = render_tabs(
+        ["Tidur", "Aktivitas", "Hubungan"],
+        key="analysis_topic",
+        default="Tidur",
+        label="Aspek analisis",
     )
+    if topic == "Tidur":
+        render_sleep_page(show_header=False)
+    elif topic == "Aktivitas":
+        render_activity_page(show_header=False)
+    else:
+        render_relationship_page(show_header=False)
+
+
+def render_research_page() -> None:
+    """Group source quality, model evaluation, and the technical appendix."""
+    setup("Data & Kesimpulan", "Sumber, metode, hasil model, dan proses.")
+    topic = render_tabs(
+        ["Data", "Model", "Proses"],
+        key="research_topic",
+        default="Data",
+        label="Bagian laporan",
+    )
+    if topic == "Data":
+        render_data_quality_page(show_header=False)
+    elif topic == "Model":
+        render_modeling_conclusions_page(show_header=False)
+    else:
+        render_ten_stages_page(show_header=False)
+
+
+def render_sleep_page(*, show_header: bool = True) -> None:
+    """Pola & Konsistensi Tidur: durasi, jadwal tidur/bangun, hari kerja vs akhir pekan, tren."""
+    if show_header:
+        setup("Pola & Konsistensi Tidur", "Durasi dan jadwal tidur sepanjang periode.")
     if not require_active_dataset():
         return
     df = analysis_data()
@@ -95,13 +126,10 @@ def render_sleep_page() -> None:
         consistency.render(df=df, embedded=True, smooth_7d=smooth_7d)
 
 
-def render_activity_page() -> None:
+def render_activity_page(*, show_header: bool = True) -> None:
     """Pola Aktivitas Fisik: tren langkah & waktu aktif, distribusi, variasi mingguan."""
-    setup(
-        "Pola Aktivitas Fisik",
-        "Eksplorasi jumlah langkah harian dan waktu aktif (*active_time_minutes*) "
-        "berdasarkan tren periode, distribusi, serta perbedaan hari kerja dan akhir pekan.",
-    )
+    if show_header:
+        setup("Pola Aktivitas Fisik", "Langkah dan waktu aktif selama periode terpilih.")
     if not require_active_dataset():
         return
     df = analysis_data()
@@ -111,13 +139,10 @@ def render_activity_page() -> None:
     activity.render(df=df, embedded=True)
 
 
-def render_relationship_page() -> None:
+def render_relationship_page(*, show_header: bool = True) -> None:
     """Hubungan Aktivitas & Tidur: korelasi eksploratif, kuartil aktivitas, dan subkelompok."""
-    setup(
-        "Hubungan Aktivitas Fisik & Pola Tidur",
-        "Analisis korelasi eksploratif (Pearson & Spearman), perbandingan kuartil aktivitas, "
-        "dan pemisahan hari kerja vs akhir pekan — bersifat deskriptif, bukan kausal.",
-    )
+    if show_header:
+        setup("Hubungan Aktivitas & Tidur", "Perbandingan aktivitas dan tidur pada tanggal yang sama.")
     if not require_active_dataset():
         return
     df = analysis_data()
@@ -127,12 +152,10 @@ def render_relationship_page() -> None:
     relationship.render(df=df, embedded=True)
 
 
-def render_data_quality_page() -> None:
+def render_data_quality_page(*, show_header: bool = True) -> None:
     """Data & Kualitas Dataset: profile and audit the currently active CSV."""
-    setup(
-        "Data & Kualitas Dataset",
-        "Asal catatan, kelengkapan, pemeriksaan data, dan hal yang belum dapat dipastikan.",
-    )
+    if show_header:
+        setup("Data & Kualitas Dataset", "Asal, kelengkapan, dan batas data aktif.")
     if not require_active_dataset():
         return
     df = analysis_data()
@@ -217,7 +240,7 @@ def render_data_quality_page() -> None:
             )
         else:
             with render_content_panel(
-                "Provenance Dataset Kanonik", icon=":material/account_tree:"
+                "Asal dataset kanonik", icon=":material/account_tree:"
             ):
                 st.markdown(
                     "File harian menggabungkan ringkasan aktivitas dan sesi tidur Samsung "
@@ -253,30 +276,42 @@ def render_data_quality_page() -> None:
         )
 
     else:
+        limitations = [
+            f"**Kelengkapan file aktif:** {valid_sleep} dari {len(df)} baris memiliki "
+            "catatan durasi tidur; baris tanpa catatan tidak diisi dengan perkiraan.",
+            "**Satuan dan waktu:** Makna kolom, batas hari aktivitas, dan zona waktu perlu "
+            "dibaca bersama dokumentasi file sumber.",
+        ]
+        if has_uploaded_dataset():
+            limitations.extend(
+                [
+                    "**Cakupan subjek:** Jumlah subjek dan asal data tidak dapat dipastikan "
+                    "dari tabel harian saja.",
+                    "**Interpretasi:** Hasil dan benchmark bergantung pada definisi variabel "
+                    "serta waktu pencatatan dalam file yang diunggah.",
+                ]
+            )
+        else:
+            limitations.extend(
+                [
+                    "**Cakupan subjek:** Data kanonik berasal dari satu pengguna (N=1) dan "
+                    "tidak mewakili populasi.",
+                    "**Kebocoran informasi:** `sleep_interval_minutes` hampir identik dengan "
+                    "target karena dihitung dari sesi yang sama. Kolom ini tidak dipakai "
+                    "sebagai prediktor; benchmark menggunakan fitur hari sebelumnya.",
+                ]
+            )
         render_insight_panel(
-            "Keterbatasan Data & Transparansi Metodologis",
-            [
-                f"**Kelengkapan file aktif:** {valid_sleep} dari {len(df)} baris memiliki "
-                "target tidur valid; nilai kosong tidak diimputasi.",
-                "**Satuan dan waktu:** Waktu aktif merupakan konversi empiris; batas hari "
-                "aktivitas dan zona waktu belum dikonfirmasi secara independen.",
-                "**Cakupan subjek:** Data penelitian berasal dari satu akun (N=1); hasil "
-                "merangkum catatan tersebut dan tidak mewakili populasi.",
-                "**Kebocoran informasi:** `sleep_interval_minutes` hampir identik dengan "
-                "target karena berasal dari sesi yang sama, sehingga tidak digunakan sebagai "
-                "prediktor. Benchmark memakai fitur hari sebelumnya dan tetap eksploratif.",
-            ],
+            "Keterbatasan data dan metode",
+            limitations,
             icon=":material/warning_amber:",
         )
 
 
-def render_modeling_conclusions_page() -> None:
+def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
     """Render the benchmark for the active upload or canonical project dataset."""
-    setup(
-        "Benchmark Model & Kesimpulan",
-        "Perbandingan dengan patokan sederhana pada satu pembagian waktu; bukan bukti "
-        "kesiapan prediksi untuk penggunaan sehari-hari.",
-    )
+    if show_header:
+        setup("Model & Kesimpulan", "Perbandingan model pada satu pembagian waktu.")
     if not require_active_dataset():
         return
 
@@ -306,6 +341,10 @@ def render_modeling_conclusions_page() -> None:
         return
 
     best = min(metrics, key=lambda row: row["Test MAE (menit)"])
+    baseline = next(
+        (row for row in metrics if row["Model"] == "DummyRegressor (Baseline Median)"),
+        None,
+    )
 
     if uploaded:
         benchmark_scope = (
@@ -440,9 +479,14 @@ def render_modeling_conclusions_page() -> None:
             [
                 f"Benchmark memakai {train_n} catatan untuk melatih dan {test_n} untuk menguji; "
                 "pemisahan mengikuti urutan waktu.",
-                f"Galat rata-rata terkecil pada periode uji berasal dari `{best['Model']}` "
-                f"({best['Test MAE (menit)']:.1f} menit), dibanding baseline sederhana "
-                f"({baseline['Test MAE (menit)']:.1f} menit) bila tersedia.",
+                (
+                    f"Galat rata-rata terkecil pada periode uji berasal dari `{best['Model']}` "
+                    f"({best['Test MAE (menit)']:.1f} menit), dibanding baseline sederhana "
+                    f"({baseline['Test MAE (menit)']:.1f} menit)."
+                    if baseline
+                    else f"Galat rata-rata model terbaik adalah {best['Test MAE (menit)']:.1f} "
+                    "menit; hasil baseline tidak tersedia untuk perbandingan."
+                ),
                 "Selisih dari baseline kecil dan R² rendah. Data tambahan, definisi waktu yang "
                 "terverifikasi, dan pengujian pada periode lain diperlukan sebelum menilai "
                 "manfaat prediksi.",
@@ -453,7 +497,7 @@ def render_modeling_conclusions_page() -> None:
         )
 
 
-def render_ten_stages_page() -> None:
+def render_ten_stages_page(*, show_header: bool = True) -> None:
     """3-column profile-style stage cards -> AdminCN-style profile detail view."""
     import html
 
@@ -492,6 +536,14 @@ def render_ten_stages_page() -> None:
             </div>
             """
         )
+        if st.button(
+            "Kembali ke daftar tahap",
+            icon=":material/arrow_back:",
+            type="tertiary",
+            key="back_to_ten_stages_btn",
+        ):
+            st.session_state["ten_stages_open_detail"] = None
+            st.rerun()
 
         # 2-Column AdminCN Profile Body (Left Info + Controls Rail | Right Stage Content)
         left_rail, main_area = st.columns([3.4, 8.6], gap="medium")
@@ -594,11 +646,8 @@ def render_ten_stages_page() -> None:
                 st.session_state["_external_stage_tab"] = None
         return
 
-    setup(
-        "10 Tahap Data Science",
-        "Lampiran proses untuk melihat keputusan teknis, pemeriksaan data, dan bukti tiap tahap. "
-        "Ringkasan untuk pembaca umum tersedia pada halaman penelitian di atas.",
-    )
+    if show_header:
+        setup("Tahap Data Science", "Lampiran teknis berisi keputusan dan bukti tiap tahap.")
 
     cols_per_row = 3
     for row_start in range(0, len(STAGE_REGISTRY), cols_per_row):

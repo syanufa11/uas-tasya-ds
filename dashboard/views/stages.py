@@ -514,15 +514,9 @@ def render_stage_3() -> None:
         render_data_table(desc_df, alt="Tabel statistik deskriptif kanonik")
 
         render_alert(
-            "Untuk menghindari duplikasi, visualisasi interaktif lengkap disajikan terpisah "
-            "pada menu **Hasil Analisis Pola** di sidebar:\n"
-            "- **Pola & Konsistensi Tidur:** distribusi durasi, jam tidur/bangun, hari kerja vs "
-            "akhir pekan, dan tren mingguan.\n"
-            "- **Pola Aktivitas Fisik:** tren langkah & waktu aktif, histogram, serta variasi "
-            "mingguan.\n"
-            "- **Hubungan Aktivitas & Tidur:** scatter plot, korelasi Pearson/Spearman, kuartil "
-            "aktivitas, dan pemisahan hari kerja vs akhir pekan.",
-            title="Visualisasi Lengkap Tersedia di Menu Utama",
+            "Pilih **Tidur**, **Aktivitas**, atau **Hubungan** pada halaman **Hasil Analisis** "
+            "untuk membuka grafik interaktif.",
+            title="Visualisasi interaktif",
             kind="info",
             icon=":material/insights:",
         )

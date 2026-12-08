@@ -73,7 +73,7 @@ def render(
             f"Dari {len(sleep_df)} catatan tidur, rata-rata durasi akhir pekan "
             f"{direction} {abs(difference):.1f} menit dibanding hari kerja "
             f"({weekend_mean:.1f} vs {weekday_mean:.1f} menit). Ini perbandingan "
-            "deskriptif pada satu akun; bukan uji sebab-akibat.",
+            "deskriptif pada file aktif; bukan uji sebab-akibat.",
             title="Temuan utama pada filter aktif",
         )
 
@@ -264,8 +264,7 @@ def render(
     render_callout(
         "Observasi dengan nilai tidur hilang **tidak diimputasi menjadi nol**. "
         "Tahapan tidur (REM/Deep), Sleep Score, dan Sleep Efficiency tidak tersedia "
-        "pada ekspor dataset Samsung Health ini. Untuk eksplorasi records harian, "
-        "lihat **Eksplorasi Dataset Terfilter** pada halaman *Ringkasan & Temuan Utama*.",
+        "pada ekspor Samsung Health yang tersedia.",
         title="Batasan data tidur",
         kind="info",
     )

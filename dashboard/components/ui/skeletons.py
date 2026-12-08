@@ -401,14 +401,11 @@ def resolve_page_skeleton_key(page_key: str) -> str:
             return f"ten-stages:detail:{active_detail}"
         return "ten-stages:grid"
     if page_key == "sleep-patterns":
-        tab = st.session_state.get("sleep_page_tab", "Pola & Distribusi Tidur")
-        return f"sleep-patterns:{tab}"
+        topic = st.session_state.get("analysis_topic", "Tidur")
+        return f"analysis:{topic}"
     if page_key == "data-quality":
-        tab = st.session_state.get("data_quality_tab", "Sumber & Variabel")
-        return f"data-quality:{tab}"
-    if page_key == "modeling-conclusions":
-        tab = st.session_state.get("modeling_conclusions_tab", "Hasil Benchmark Model")
-        return f"modeling-conclusions:{tab}"
+        topic = st.session_state.get("research_topic", "Data")
+        return f"research:{topic}"
     return page_key
 
 
@@ -417,24 +414,30 @@ def render_page_skeleton(page_key: str) -> None:
     if page_key == "overview":
         markup = _render_overview_skeleton()
     elif page_key == "sleep-patterns":
-        tab = str(st.session_state.get("sleep_page_tab", "Pola & Distribusi Tidur"))
-        markup = _render_sleep_skeleton(tab)
-    elif page_key == "physical-activity":
-        markup = _render_activity_skeleton()
-    elif page_key == "relationship":
-        markup = _render_relationship_skeleton()
-    elif page_key == "data-quality":
-        tab = str(st.session_state.get("data_quality_tab", "Sumber & Variabel"))
-        markup = _render_data_quality_skeleton(tab)
-    elif page_key == "modeling-conclusions":
-        tab = str(st.session_state.get("modeling_conclusions_tab", "Hasil Benchmark Model"))
-        markup = _render_modeling_conclusions_skeleton(tab)
-    elif page_key == "ten-stages":
-        active_detail = st.session_state.get("ten_stages_open_detail")
-        if isinstance(active_detail, int) and 1 <= active_detail <= 10:
-            markup = _render_ten_stages_detail_skeleton()
+        topic = str(st.session_state.get("analysis_topic", "Tidur"))
+        if topic == "Aktivitas":
+            markup = _render_activity_skeleton()
+        elif topic == "Hubungan":
+            markup = _render_relationship_skeleton()
         else:
-            markup = _render_ten_stages_grid_skeleton()
+            tab = str(st.session_state.get("sleep_page_tab", "Pola & Distribusi Tidur"))
+            markup = _render_sleep_skeleton(tab)
+    elif page_key == "data-quality":
+        topic = str(st.session_state.get("research_topic", "Data"))
+        if topic == "Model":
+            tab = str(
+                st.session_state.get("modeling_conclusions_tab", "Hasil Benchmark Model")
+            )
+            markup = _render_modeling_conclusions_skeleton(tab)
+        elif topic == "Proses":
+            active_detail = st.session_state.get("ten_stages_open_detail")
+            if isinstance(active_detail, int) and 1 <= active_detail <= 10:
+                markup = _render_ten_stages_detail_skeleton()
+            else:
+                markup = _render_ten_stages_grid_skeleton()
+        else:
+            tab = str(st.session_state.get("data_quality_tab", "Sumber & Variabel"))
+            markup = _render_data_quality_skeleton(tab)
     else:
         markup = _page_header_html() + _kpi_row_html(4) + _chart_card_html(280)
 

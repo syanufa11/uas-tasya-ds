@@ -15,7 +15,7 @@ LOGO_LIGHT_PATH = BRAND_DIR / "logo_full_light.svg"
 LOGO_DARK_PATH = BRAND_DIR / "logo_full_dark.svg"
 
 st.set_page_config(
-    page_title="Analisis Pola Tidur dan Aktivitas Fisik Menggunakan Data Samsung Health",
+    page_title="Sleep Insights | Pola Tidur & Aktivitas",
     page_icon=str(FAVICON_PATH) if FAVICON_PATH.is_file() else ":material/bedtime:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -45,63 +45,28 @@ def _configure_brand_logo() -> None:
 
 hydrate_preferences_from_local_storage()
 
-data_model_items = [
-    NavItem(
-        "Data & Kualitas Dataset",
-        "data-quality",
-        ":material/database:",
-        research_pages.render_data_quality_page,
-    ),
-    NavItem(
-        "Benchmark Model & Kesimpulan",
-        "modeling-conclusions",
-        ":material/science:",
-        research_pages.render_modeling_conclusions_page,
-    ),
-    NavItem(
-        "10 Tahap Data Science",
-        "ten-stages",
-        ":material/map:",
-        research_pages.render_ten_stages_page,
-    ),
-]
-
 _SECTION_ITEMS = {
-    "Ringkasan Penelitian": [
+    "Laporan Penelitian": [
         NavItem(
-            "Ringkasan & Temuan Utama",
+            "Ringkasan",
             "overview",
             ":material/dashboard:",
             overview.render,
             default=True,
         ),
-    ],
-    "Hasil Analisis Pola": [
         NavItem(
-            "Pola & Konsistensi Tidur",
+            "Hasil Analisis",
             "sleep-patterns",
-            ":material/bedtime:",
-            research_pages.render_sleep_page,
+            ":material/analytics:",
+            research_pages.render_analysis_page,
         ),
         NavItem(
-            "Pola Aktivitas Fisik",
-            "physical-activity",
-            ":material/directions_walk:",
-            research_pages.render_activity_page,
+            "Data & Kesimpulan",
+            "data-quality",
+            ":material/menu_book:",
+            research_pages.render_research_page,
         ),
-        NavItem(
-            "Hubungan Aktivitas & Tidur",
-            "relationship",
-            ":material/scatter_plot:",
-            research_pages.render_relationship_page,
-        ),
-    ],
-    "Data, Model & Kesimpulan": data_model_items,
-}
-_SECTION_BY_URL = {
-    item.url_path: section_name
-    for section_name, items in _SECTION_ITEMS.items()
-    for item in items
+    ]
 }
 nav_sections = build_sidebar_navigation(_SECTION_ITEMS)
 
@@ -109,23 +74,7 @@ _configure_brand_logo()
 selected = st.navigation(nav_sections, position="sidebar")
 inject_global_styles()
 
-_current_section = _SECTION_BY_URL.get(selected.url_path, "")
-_section_crumb = (
-    f'<span class="si-server360-breadcrumb-root">{html.escape(_current_section)}</span>'
-    '<span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>'
-    if _current_section
-    else ""
-)
-
-_is_stage_detail = (
-    selected.url_path == "ten-stages"
-    and isinstance(st.session_state.get("ten_stages_open_detail"), int)
-)
-_title_crumb = (
-    f'<a href="/ten-stages" target="_self" style="color:inherit;text-decoration:none;font-weight:600;">{html.escape(selected.title)}</a>'
-    if _is_stage_detail
-    else f"<strong>{html.escape(selected.title)}</strong>"
-)
+_title_crumb = f"<strong>{html.escape(selected.title)}</strong>"
 
 st.html(
     f"""
@@ -133,7 +82,6 @@ st.html(
       <div class="si-server360-breadcrumb">
         <span class="si-server360-breadcrumb-root">Sleep Insights</span>
         <span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>
-        {_section_crumb}
         {_title_crumb}
       </div>
       <div class="si-server360-status" aria-label="Status dataset aktif">
