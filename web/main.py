@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,7 @@ import pandas as pd
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from scipy import stats
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT_DIR / "dashboard"
@@ -34,8 +36,95 @@ from sot import (  # noqa: E402
 app = FastAPI(title="Sleep Insights — SERVER360")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+
+@app.middleware("http")
+async def disable_api_cache(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 _UPLOADED_PATH = WEB_DIR / "uploaded_dataset.csv"
 _CANONICAL_DATASET_PATH = ROOT_DIR / "data_processed" / "samsung_health_merged.csv"
+_UPLOAD_PREVIEW: dict[str, pd.DataFrame] = {}
+_EXPECTED_UPLOAD_COLUMNS = [
+    "date", "sleep_duration_minutes", "sleep_interval_minutes", "sleep_start_local",
+    "sleep_end_local", "bedtime_hour", "wake_hour", "step_count", "active_time_minutes",
+    "secondary_sleep_session_count", "day_of_week", "is_weekend",
+]
+
+
+def _validate_upload(raw: str) -> tuple[pd.DataFrame, list[str]]:
+    df = pd.read_csv(io.StringIO(raw), dtype={"date": "string"})
+    if list(df.columns) != _EXPECTED_UPLOAD_COLUMNS:
+        raise ValueError(
+            "Kolom CSV harus sesuai skema Samsung Health 12 kolom, termasuk urutannya."
+        )
+    if df.empty:
+        raise ValueError("CSV tidak memiliki baris data.")
+    if df.duplicated().any() or df["date"].duplicated().any():
+        raise ValueError(
+            "Terdapat baris atau tanggal duplikat; perbaiki sumber sebelum mengunggah."
+        )
+
+    dates = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")
+    if dates.isna().any():
+        raise ValueError("Kolom date harus berformat tanggal dd/mm/yyyy yang valid.")
+    df["date"] = dates
+
+    timestamp_pattern = re.compile(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
+    )
+    for column in ("sleep_start_local", "sleep_end_local"):
+        present = df[column].notna()
+        if not df.loc[present, column].astype("string").str.fullmatch(timestamp_pattern).all():
+            raise ValueError(f"Timestamp {column} harus ISO-8601 dengan zona waktu.")
+        parsed = df.loc[present, column].map(
+            lambda value: pd.to_datetime(value, errors="coerce", utc=True)
+        )
+        if parsed.isna().any():
+            raise ValueError(f"Timestamp {column} mengandung nilai tidak valid.")
+
+    numeric = [
+        column
+        for column in _EXPECTED_UPLOAD_COLUMNS
+        if column not in {"date", "sleep_start_local", "sleep_end_local"}
+    ]
+    source_numeric = df[numeric].copy()
+    for column in numeric:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    if (df[numeric].isna() & source_numeric.notna()).any().any():
+        raise ValueError("Kolom numerik berisi teks atau nilai yang tidak dapat dibaca.")
+    if np.isinf(df[numeric].to_numpy(dtype=float, na_value=np.nan)).any():
+        raise ValueError("Kolom numerik tidak boleh berisi nilai tak hingga.")
+
+    domains = {
+        "sleep_duration_minutes": lambda s: s.le(0) | s.gt(1440),
+        "sleep_interval_minutes": lambda s: s.le(0) | s.gt(1440),
+        "step_count": lambda s: s.lt(0) | s.mod(1).ne(0),
+        "active_time_minutes": lambda s: s.lt(0) | s.gt(1440),
+    }
+    for column, invalid in domains.items():
+        if invalid(df[column].dropna()).any():
+            raise ValueError(f"Nilai {column} di luar rentang yang masuk akal.")
+
+    notes = [
+        f"{len(df)} baris dan {len(df.columns)} kolom lolos validasi format dan nilai.",
+        (
+            f"{int(df['sleep_duration_minutes'].notna().sum())} hari memiliki label tidur; "
+            f"{int(df['sleep_duration_minutes'].isna().sum())} hari tanpa tidur tetap "
+            "dipertahankan."
+        ),
+        (
+            "Pembersihan mengurai tanggal/numerik dan memeriksa nilai; tidak mengimputasi, "
+            "menghapus outlier statistik, atau membuang hari kosong."
+        ),
+        (
+            "740 baris kalender dapat tetap valid. Periode utama notebook "
+            "(1 Okt 2025–18 Nov 2026) adalah filter analisis terpisah, bukan aturan cleaning."
+        ),
+    ]
+    return df.sort_values("date").reset_index(drop=True), notes
 
 
 def _load_dataset() -> pd.DataFrame:
@@ -110,17 +199,50 @@ async def upload_csv(request: Request) -> JSONResponse:
     if not raw.strip():
         return JSONResponse({"error": "File CSV kosong."}, status_code=400)
     try:
-        df = pd.read_csv(io.StringIO(raw))
-        _UPLOADED_PATH.write_text(raw, encoding="utf-8")
-        return JSONResponse({"ok": True, "rows": int(len(df))})
+        df, notes = _validate_upload(raw)
+        token = str(id(df))
+        _UPLOAD_PREVIEW[token] = df
+        preview = df.copy()
+        preview["date"] = preview["date"].dt.strftime("%d-%m-%Y")
+        return JSONResponse({
+            "ok": True,
+            "token": token,
+            "rows": len(df),
+            "columns": list(df.columns),
+            "preview": (
+                preview.astype(object).where(preview.notna(), None).to_dict(orient="records")
+            ),
+            "notes": notes,
+        })
     except Exception as exc:
         return JSONResponse({"error": f"Gagal membaca CSV: {exc}"}, status_code=400)
+
+
+@app.post("/api/confirm-csv")
+async def confirm_csv(request: Request) -> JSONResponse:
+    payload = await request.json()
+    df = _UPLOAD_PREVIEW.pop(str(payload.get("token", "")), None)
+    if df is None:
+        return JSONResponse(
+            {"error": "Preview tidak ditemukan atau kedaluwarsa. Unggah ulang CSV."},
+            status_code=400,
+        )
+    df.to_csv(_UPLOADED_PATH, index=False, date_format="%d/%m/%Y", encoding="utf-8")
+    return JSONResponse({"ok": True, "rows": len(df)})
+
+
+@app.post("/api/discard-csv-preview")
+async def discard_csv_preview(request: Request) -> JSONResponse:
+    payload = await request.json()
+    _UPLOAD_PREVIEW.pop(str(payload.get("token", "")), None)
+    return JSONResponse({"ok": True})
 
 
 @app.post("/api/reset-csv")
 def reset_csv() -> JSONResponse:
     if _UPLOADED_PATH.is_file():
         _UPLOADED_PATH.unlink()
+    _UPLOAD_PREVIEW.clear()
     return JSONResponse({"ok": True})
 
 
@@ -146,6 +268,8 @@ def get_dashboard_data(
         if "active_time_minutes" in df.columns and df["active_time_minutes"].notna().any()
         else 0.0
     )
+
+
     coverage_pct = (len(sleep_df) / len(df) * 100.0) if len(df) else 0.0
 
     pair_n, pearson_r, spearman_r = compute_correlations(df, "step_count", "sleep_duration_minutes")
@@ -165,7 +289,11 @@ def get_dashboard_data(
 
     # Time series for charts (last 30 days)
     recent = df.tail(30).copy()
-    dates = recent["date"].dt.strftime("%d %b").fillna("").tolist() if "date" in recent.columns else []
+    dates = (
+        recent["date"].dt.strftime("%d %b").fillna("").tolist()
+        if "date" in recent.columns
+        else []
+    )
     sleep_series = [
         round(float(v), 1) if pd.notna(v) else None
         for v in recent.get("sleep_duration_minutes", pd.Series(dtype=float))
@@ -183,7 +311,11 @@ def get_dashboard_data(
     audit_counts, audit_df = compute_quality_audit(df)
     desc_df = compute_descriptive_table(df)
     paired_df = df.dropna(subset=["step_count", "sleep_duration_minutes"]).copy()
-    quartile_df = compute_quartile_summary(paired_df, "step_count") if len(paired_df) >= 4 else pd.DataFrame()
+    quartile_df = (
+        compute_quartile_summary(paired_df, "step_count")
+        if len(paired_df) >= 4
+        else pd.DataFrame()
+    )
 
     # Recent records table (last 20)
     table_cols = [
@@ -202,7 +334,7 @@ def get_dashboard_data(
     ]
     records_df = df[table_cols].tail(20).copy()
     if "date" in records_df.columns:
-        records_df["date"] = records_df["date"].dt.strftime("%Y-%m-%d")
+        records_df["date"] = records_df["date"].dt.strftime("%d-%m-%Y")
     records = records_df.fillna("—").to_dict(orient="records")
 
     benchmark = _load_benchmark()
@@ -236,7 +368,11 @@ def get_dashboard_data(
             "audit_counts": audit_counts,
             "audit_table": audit_df.fillna("—").to_dict(orient="records"),
             "descriptive_table": desc_df.fillna("—").to_dict(orient="records"),
-            "quartile_table": quartile_df.fillna("—").to_dict(orient="records") if not quartile_df.empty else [],
+            "quartile_table": (
+                quartile_df.fillna("—").to_dict(orient="records")
+                if not quartile_df.empty
+                else []
+            ),
             "stages": [
                 {"stage": s.number, "title": s.title, "summary": s.summary}
                 for s in STAGE_REGISTRY
@@ -251,17 +387,292 @@ def get_dashboard_data(
 @app.post("/api/predict-sleep")
 async def predict_sleep(request: Request) -> JSONResponse:
     payload = await request.json()
-    steps = float(payload.get("steps", 7000))
-    active = float(payload.get("active", 45))
+    try:
+        steps = float(payload.get("steps", 7000))
+        active = float(payload.get("active", 45))
+    except (TypeError, ValueError):
+        return JSONResponse(
+            {"error": "Langkah dan waktu aktif harus berupa angka."}, status_code=400
+        )
+    if not np.isfinite([steps, active]).all() or steps < 0 or active < 0:
+        return JSONResponse(
+            {"error": "Langkah dan waktu aktif harus bernilai positif."}, status_code=400
+        )
     df = _load_dataset()
-    cols = [c for c in ["step_count", "active_time_minutes", "sleep_duration_minutes"] if c in df.columns]
-    if len(cols) < 3:
-        return JSONResponse({"error": "Kolom fitur tidak lengkap."}, status_code=400)
-    clean = df[cols].dropna()
-    if len(clean) < 10:
-        return JSONResponse({"error": "Data tidak cukup untuk prediksi."}, status_code=400)
-    X = np.column_stack([np.ones(len(clean)), clean["step_count"].values, clean["active_time_minutes"].values])
-    y = clean["sleep_duration_minutes"].values
-    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    pred = float(beta[0] + beta[1] * steps + beta[2] * active)
-    return JSONResponse({"predicted_minutes": round(pred, 1), "predicted_hours": round(pred / 60.0, 2)})
+    try:
+        from src.modeling.models import BENCHMARK_FEATURES, build_benchmark_features, model_specs
+
+        featured = build_benchmark_features(df)
+        labeled = featured.dropna(subset=["sleep_duration_minutes"]).reset_index(drop=True)
+        split_at = int(np.floor(len(labeled) * 0.8))
+        if split_at < 10:
+            raise ValueError("Data berlabel belum cukup untuk model prediksi.")
+        model = model_specs()["LinearRegression"]
+        model.fit(
+            labeled.iloc[:split_at][BENCHMARK_FEATURES],
+            labeled.iloc[:split_at]["sleep_duration_minutes"],
+        )
+        latest = featured.iloc[-1]
+        sample = latest[BENCHMARK_FEATURES].to_frame().T.copy()
+        sample.loc[:, "prev_step_count"] = steps
+        sample.loc[:, "prev_active_time_minutes"] = active
+        pred = float(model.predict(sample)[0])
+    except (ImportError, ValueError, KeyError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse(
+        {
+            "predicted_minutes": round(pred, 1),
+            "predicted_hours": round(pred / 60.0, 2),
+            "model": "LinearRegression",
+            "context_date": latest["date"].strftime("%d-%m-%Y"),
+        }
+    )
+
+
+
+@app.get("/api/notebook-output")
+def get_notebook_output() -> JSONResponse:
+    df = _load_dataset()
+    if df.empty:
+        return JSONResponse({"error": "Dataset tidak ditemukan."}, status_code=404)
+    main = df[df.date.between("2025-10-01", "2026-11-18")].copy()
+    if main.empty:
+        main = df.copy()
+    summary_cols = [
+        c
+        for c in [
+            "sleep_duration_minutes",
+            "step_count",
+            "active_time_minutes",
+            "bedtime_hour",
+            "wake_hour",
+        ]
+        if c in df
+    ]
+
+    def describe(frame: pd.DataFrame) -> list[dict]:
+        return (
+            frame[summary_cols]
+            .describe()
+            .round(2)
+            .rename_axis("Statistik")
+            .reset_index()
+            .to_dict("records")
+        )
+
+    def circular(column: str) -> dict:
+        values = main[column].dropna().to_numpy(dtype=float)
+        if not len(values):
+            return {"mean_hour": None, "clock": "—", "resultant_length": None}
+        angles = values * 2 * np.pi / 24
+        sin_m, cos_m = np.sin(angles).mean(), np.cos(angles).mean()
+        mean_hour = float((np.arctan2(sin_m, cos_m) % (2 * np.pi)) * 24 / (2 * np.pi))
+        hour, minute = int(mean_hour) % 24, int(round((mean_hour % 1) * 60)) % 60
+        return {
+            "mean_hour": round(mean_hour, 2),
+            "clock": f"{hour:02d}:{minute:02d}",
+            "resultant_length": round(float(np.hypot(sin_m, cos_m)), 4),
+        }
+
+    paired_cols = [
+        c
+        for c in ["sleep_duration_minutes", "step_count", "active_time_minutes"]
+        if c in main
+    ]
+    paired = main[paired_cols].dropna()
+    corr_rows = []
+    for col in [c for c in ["step_count", "active_time_minutes"] if c in paired]:
+        pearson = stats.pearsonr(paired[col], paired.sleep_duration_minutes)
+        spearman = stats.spearmanr(paired[col], paired.sleep_duration_minutes)
+        corr_rows.append(
+            {
+                "Pasangan": f"{col} vs sleep_duration_minutes",
+                "n": len(paired),
+                "Pearson r": round(float(pearson.statistic), 4),
+                "Pearson p": round(float(pearson.pvalue), 4),
+                "Spearman rho": round(float(spearman.statistic), 4),
+                "Spearman p": round(float(spearman.pvalue), 4),
+            }
+        )
+
+    main["day_type"] = np.where(main.is_weekend.astype(bool), "Akhir Pekan", "Hari Kerja")
+    weekly = (
+        main.groupby("day_type")
+        .agg(
+            total_days=("date", "count"),
+            sleep_n=("sleep_duration_minutes", "count"),
+            sleep_mean=("sleep_duration_minutes", "mean"),
+            sleep_median=("sleep_duration_minutes", "median"),
+            step_mean=("step_count", "mean"),
+            step_median=("step_count", "median"),
+            active_mean=("active_time_minutes", "mean"),
+        )
+        .round(2)
+        .reset_index()
+        .to_dict("records")
+    )
+    quality = pd.DataFrame(
+        {
+            "Kolom": df.columns,
+            "Tipe": df.dtypes.astype(str).values,
+            "Terisi": df.notna().sum().values,
+            "Hilang": df.isna().sum().values,
+            "Hilang (%)": (df.isna().mean() * 100).round(2).values,
+            "Hilang periode utama": main.reindex(columns=df.columns).isna().sum().values,
+        }
+    )
+    q1, q3 = main.step_count.quantile([0.25, 0.75])
+    upper = q3 + 1.5 * (q3 - q1)
+    miss_dates = (
+        main.loc[main.sleep_duration_minutes.isna(), "date"].dt.strftime("%d-%m-%Y").tolist()
+    )
+    validation = [
+        {
+            "Pemeriksaan": "Duplikasi tanggal (penuh)",
+            "Temuan": int(df.date.duplicated().sum()),
+            "Status": "Lulus",
+        },
+        {
+            "Pemeriksaan": "Missing target tidur (penuh)",
+            "Temuan": int(df.sleep_duration_minutes.isna().sum()),
+            "Status": "Dicatat tanpa imputasi",
+        },
+        {
+            "Pemeriksaan": "Missing target tidur (periode utama)",
+            "Temuan": f"{len(miss_dates)} ({', '.join(miss_dates)})",
+            "Status": "Dicatat tanpa imputasi",
+        },
+        {
+            "Pemeriksaan": "Outlier IQR langkah (periode utama)",
+            "Temuan": int(main.step_count.gt(upper).sum()),
+            "Status": "Dipertahankan",
+        },
+        {
+            "Pemeriksaan": "Hari dengan 0 langkah (penuh / utama)",
+            "Temuan": f"{int(df.step_count.eq(0).sum())} / {int(main.step_count.eq(0).sum())}",
+            "Status": "Dicatat",
+        },
+    ]
+
+    def histogram(
+        series: pd.Series, bins: int, mean: float, median: float, value_range=None
+    ) -> dict:
+        counts, edges = np.histogram(series.dropna(), bins=bins, range=value_range)
+        return {
+            "labels": [f"{edges[i]:.0f}–{edges[i + 1]:.0f}" for i in range(len(counts))],
+            "values": counts.astype(int).tolist(),
+            "edges": edges.tolist(),
+            "centers": ((edges[:-1] + edges[1:]) / 2).tolist(),
+            "mean": mean,
+            "median": median,
+        }
+
+    monthly = main.set_index("date").resample("ME").sleep_duration_minutes.mean().dropna()
+    weekday_sleep = main.loc[~main.is_weekend.astype(bool), "sleep_duration_minutes"].dropna()
+    weekend_sleep = main.loc[main.is_weekend.astype(bool), "sleep_duration_minutes"].dropna()
+
+    def box_stats(values: pd.Series) -> list[float]:
+        if not len(values):
+            return []
+        return [
+            float(values.min()),
+            float(values.quantile(0.25)),
+            float(values.median()),
+            float(values.quantile(0.75)),
+            float(values.max()),
+        ]
+
+    benchmark = _load_benchmark()
+    from src.modeling.models import BENCHMARK_FEATURES, build_benchmark_features
+
+    featured = build_benchmark_features(df)
+    labeled = featured.dropna(subset=["sleep_duration_minutes"])
+    raw_preview = df.head().copy()
+    candidate_preview = featured.head().copy()
+    raw_preview["date"] = raw_preview["date"].dt.strftime("%d-%m-%Y")
+    candidate_preview["date"] = candidate_preview["date"].dt.strftime("%d-%m-%Y")
+    feature_rows = [
+        {
+            "Fitur": c,
+            "RF Feature Importance": benchmark.get("rf_feature_importance", {}).get(c),
+            "LR Standardized Coef": benchmark.get("lr_standardized_coef", {}).get(c),
+        }
+        for c in BENCHMARK_FEATURES
+    ]
+    n_labeled = len(labeled)
+    n_train = int(n_labeled * 0.8)
+    return JSONResponse(
+        {
+            "full_rows": len(df),
+            "main_rows": len(main),
+            "main_start": main.date.min().strftime("%d-%m-%Y"),
+            "main_end": main.date.max().strftime("%d-%m-%Y"),
+            "summary_full": describe(df),
+            "summary_main": describe(main),
+            "circular": {"bedtime": circular("bedtime_hour"), "wake": circular("wake_hour")},
+            "weekday_weekend": weekly,
+            "correlations": corr_rows,
+            "quality": quality.to_dict("records"),
+            "validation": validation,
+            "readiness": {
+                "status": "READY" if n_labeled >= 10 else "NOT_READY",
+                "effective_training_samples": n_labeled,
+                "train_samples": n_train,
+                "test_samples": n_labeled - n_train,
+                "features": BENCHMARK_FEATURES,
+            },
+            "benchmark": benchmark,
+            "feature_summary": feature_rows,
+            "raw_preview": (
+                raw_preview.astype(object)
+                .where(raw_preview.notna(), None)
+                .to_dict(orient="records")
+            ),
+            "candidate_preview": (
+                candidate_preview.astype(object)
+                .where(candidate_preview.notna(), None)
+                .to_dict(orient="records")
+            ),
+            "charts": {
+                "sleep_hist": histogram(
+                    main.sleep_duration_minutes,
+                    22,
+                    float(main.sleep_duration_minutes.mean()),
+                    float(main.sleep_duration_minutes.median()),
+                    (
+                        float(main.sleep_duration_minutes.min()),
+                        float(main.sleep_duration_minutes.max()),
+                    ),
+                ),
+                "steps_hist": histogram(
+                    main.step_count,
+                    25,
+                    float(main.step_count.mean()),
+                    float(main.step_count.median()),
+                    (0, float(main.step_count.max())),
+                ),
+                "monthly": {
+                    "labels": monthly.index.strftime("%b %Y").tolist(),
+                    "values": monthly.round(2).tolist(),
+                },
+                "weekday_sleep": [box_stats(weekday_sleep), box_stats(weekend_sleep)],
+            },
+            "conclusion": {
+                "sleep_n": int(main.sleep_duration_minutes.notna().sum()),
+                "sleep_mean": round(float(main.sleep_duration_minutes.mean()), 2),
+                "sleep_median": round(float(main.sleep_duration_minutes.median()), 2),
+                "missing_dates": miss_dates,
+                "notes": [
+                    "Studi kasus tunggal (N=1); hasil tidak digeneralisasi ke populasi.",
+                    "Batas hari aktivitas UTC/Asia-Jakarta dapat menggeser atribusi langkah.",
+                    "Satuan active_time_minutes bergantung pada ekspor Samsung Health.",
+                    (
+                        "Timestamp tidur dikonversi dari UTC ke +07:00; "
+                        "sesi terpanjang dipilih per tanggal bangun."
+                    ),
+                    "Target tanpa label tidak diimputasi dan tidak masuk ke pemodelan.",
+                    "Analisis eksploratif; bukan inferensi kausal atau rekomendasi medis.",
+                ],
+            },
+        }
+    )

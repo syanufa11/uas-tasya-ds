@@ -12,6 +12,16 @@
       <style>
          .dropdown-toggle::after { transition: transform .15s ease-in-out; }
          .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+         #uploadPreviewModal .modal-dialog { max-width: min(96vw, 1500px); }
+         #uploadPreviewModal .modal-body { padding: 1.25rem 1.5rem; }
+         #uploadPreviewModal .upload-preview-scroll { max-height: 38vh; overflow: auto; border: 1px solid #e6e9ef; border-radius: .35rem; }
+         #uploadPreviewModal .upload-preview-scroll table { min-width: 1100px; margin-bottom: 0; font-size: .82rem; }
+         #uploadPreviewModal .upload-preview-scroll thead { position: sticky; top: 0; z-index: 2; background: #f7f8fc; }
+         #uploadPreviewModal .upload-preview-scroll th { white-space: nowrap; }
+         #uploadPreviewModal .upload-preview-scroll td { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+         #uploadPreviewPagination .pagination { flex-wrap: wrap; }
+         #uploadPreviewPagination { position: sticky; bottom: -1.25rem; padding: .75rem 0; background: #fff; z-index: 3; }
+         #uploadPreviewColumnsMenu { max-height: 50vh; overflow-y: auto; }
       </style>
    </head>
    <body>
@@ -296,7 +306,66 @@
       <script src="/static/js/smooth-scrollbar.js"></script>
       <script src="/static/js/apexcharts.js"></script>
       <script src="/static/js/custom.js"></script>
+      <div class="modal fade" id="uploadPreviewModal" tabindex="-1" role="dialog" aria-labelledby="uploadModalTitle" aria-hidden="true">
+         <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="uploadModalTitle">Preview CSV</h5><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span>&times;</span></button></div>
+            <div class="modal-body"><div id="uploadRawStep"><p id="uploadRawDescription" class="text-muted mb-3"></p><div class="d-flex flex-wrap justify-content-between align-items-center mb-2"><input type="search" id="uploadPreviewSearch" class="form-control form-control-sm mb-2" style="width:260px" placeholder="Cari di semua kolom…" aria-label="Cari data preview"><div class="dropdown mb-2"><button type="button" id="uploadPreviewColumnsButton" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Pilih kolom</button><div id="uploadPreviewColumnsMenu" class="dropdown-menu p-3" style="min-width:250px"></div></div></div><div class="upload-preview-scroll"><table class="table table-sm table-bordered table-striped"><thead><tr id="uploadPreviewHead"></tr></thead><tbody id="uploadPreviewBody"></tbody></table></div><div id="uploadPreviewPagination" class="d-flex justify-content-between align-items-center flex-wrap mt-3"></div></div><div id="uploadCleanStep" class="d-none"><h6>Hasil validasi &amp; cleaning</h6><ul id="uploadCleanNotes"></ul></div></div>
+            <div class="modal-footer"><button id="uploadCancel" type="button" class="btn btn-outline-secondary" data-dismiss="modal">Batal</button><button id="uploadNext" type="button" class="btn btn-primary">Next</button><button id="uploadApply" type="button" class="btn btn-success d-none">Terapkan ke dashboard</button></div>
+         </div></div>
+      </div>
       <script>
+         let pendingUploadToken = null, uploadCleanNotes = [], uploadPreviewRows = [], uploadPreviewPage = 1;
+         const hiddenUploadColumns = new Set(), uploadPageSize = 8;
+         function escapeCell(value) { const el = document.createElement('span'); el.textContent = value ?? '—'; return el.innerHTML; }
+         function renderUploadTable(rows, columns) {
+            uploadPreviewRows = rows; uploadPreviewPage = 1; hiddenUploadColumns.clear();
+            document.getElementById('uploadPreviewSearch').value = '';
+            document.getElementById('uploadPreviewColumnsMenu').innerHTML = columns.map((c,i) => `<div class="dropdown-item"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="upload-col-${i}" data-column="${escapeCell(c)}" checked><label class="custom-control-label" for="upload-col-${i}">${escapeCell(c)}</label></div></div>`).join('');
+            document.getElementById('uploadPreviewColumnsMenu').onclick = e => e.stopPropagation();
+            document.getElementById('uploadPreviewColumnsMenu').onchange = e => { const c=e.target.dataset.column; if(!c)return; e.target.checked?hiddenUploadColumns.delete(c):hiddenUploadColumns.add(c); renderUploadPage(columns); };
+            document.getElementById('uploadPreviewSearch').oninput = () => { uploadPreviewPage=1; renderUploadPage(columns); };
+            renderUploadPage(columns);
+         }
+         function renderUploadPage(allColumns) {
+            const query=document.getElementById('uploadPreviewSearch').value.trim().toLocaleLowerCase('id-ID');
+            const rows=uploadPreviewRows.filter(r=>!query||allColumns.some(c=>String(r[c]??'').toLocaleLowerCase('id-ID').includes(query)));
+            const columns=allColumns.filter(c=>!hiddenUploadColumns.has(c)); const pages=Math.max(1,Math.ceil(rows.length/uploadPageSize)); uploadPreviewPage=Math.min(uploadPreviewPage,pages);
+            const visible=rows.slice((uploadPreviewPage-1)*uploadPageSize,uploadPreviewPage*uploadPageSize);
+            document.getElementById('uploadPreviewHead').innerHTML=columns.map(c=>`<th>${escapeCell(c)}</th>`).join('');
+            document.getElementById('uploadPreviewBody').innerHTML=visible.map(r=>`<tr>${columns.map(c=>`<td>${escapeCell(r[c])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${Math.max(columns.length,1)}" class="text-muted">Tidak ada baris yang cocok.</td></tr>`;
+            const first=rows.length?(uploadPreviewPage-1)*uploadPageSize+1:0,last=Math.min(uploadPreviewPage*uploadPageSize,rows.length);
+            const startPage=Math.max(1,Math.min(uploadPreviewPage-2,pages-4)), endPage=Math.min(pages,startPage+4);
+            const pageButtons=Array.from({length:endPage-startPage+1},(_,i)=>startPage+i).map(n=>`<li class="page-item ${n===uploadPreviewPage?'active':''}"><button class="page-link" data-page="${n}">${n}</button></li>`).join('');
+            const pager=document.getElementById('uploadPreviewPagination'); pager.innerHTML=`<small class="text-muted">Menampilkan ${first}–${last} dari ${rows.length} baris</small><nav><ul class="pagination pagination-sm mb-0"><li class="page-item ${uploadPreviewPage<=1?'disabled':''}"><button class="page-link" data-page="${uploadPreviewPage-1}">Sebelumnya</button></li>${uploadPreviewPage>3?'<li class="page-item disabled"><span class="page-link">…</span></li>':''}${pageButtons}${uploadPreviewPage<pages-2?'<li class="page-item disabled"><span class="page-link">…</span></li>':''}<li class="page-item ${uploadPreviewPage>=pages?'disabled':''}"><button class="page-link" data-page="${uploadPreviewPage+1}">Berikutnya</button></li></ul></nav>`;
+            pager.onclick=e=>{const b=e.target.closest('button[data-page]');if(b&&!b.closest('.disabled')){uploadPreviewPage=Number(b.dataset.page);renderUploadPage(allColumns)}};
+         }
+         async function previewUpload(file) {
+            const res = await fetch('/api/upload-csv', { method: 'POST', body: await file.text() });
+            const out = await res.json();
+            if (!res.ok) { alert(out.error || 'CSV tidak lolos validasi.'); return; }
+            pendingUploadToken = out.token; uploadCleanNotes = out.notes;
+            document.getElementById('uploadModalTitle').textContent = `Preview CSV — ${out.rows} baris`;
+            document.getElementById('uploadRawStep').classList.remove('d-none');
+            document.getElementById('uploadCleanStep').classList.add('d-none');
+            document.getElementById('uploadNext').classList.remove('d-none');
+            document.getElementById('uploadApply').classList.add('d-none');
+            document.getElementById('uploadRawDescription').textContent = `Preview seluruh ${out.rows} baris dari file yang diunggah.`;
+            renderUploadTable(out.preview, out.columns); $('#uploadPreviewModal').modal('show');
+         }
+         document.getElementById('csvUploadInput').addEventListener('change', e => { const file = e.target.files[0]; if (file) previewUpload(file); e.target.value = ''; });
+         document.getElementById('uploadNext').addEventListener('click', () => {
+            document.getElementById('uploadRawStep').classList.add('d-none'); document.getElementById('uploadCleanStep').classList.remove('d-none');
+            document.getElementById('uploadCleanNotes').innerHTML = uploadCleanNotes.map(n => `<li>${escapeCell(n)}</li>`).join('');
+            document.getElementById('uploadNext').classList.add('d-none'); document.getElementById('uploadApply').classList.remove('d-none');
+         });
+         document.getElementById('uploadApply').addEventListener('click', async () => {
+            const res = await fetch('/api/confirm-csv', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({token: pendingUploadToken}) });
+            const out = await res.json(); if (!res.ok) { alert(out.error || 'Gagal menerapkan CSV.'); return; }
+            $('#uploadPreviewModal').modal('hide'); document.getElementById('dataStatusBadge').textContent = `CSV tervalidasi: ${out.rows} baris`;
+            localStorage.setItem('sleepInsightsDataset', JSON.stringify({source:'upload', rows:out.rows}));
+            window.location.href = '/?dataset_updated=1';
+         });
+         document.getElementById('uploadCancel').addEventListener('click', () => { if (pendingUploadToken) fetch('/api/discard-csv-preview', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:pendingUploadToken})}); pendingUploadToken = null; });
          let sleepChart = null;
          let recordsPage = 1;
          const recordsPageSize = 8;
@@ -422,22 +491,9 @@
          document.getElementById("btnUploadCsv").addEventListener("click", () => {
             document.getElementById("csvUploadInput").click();
          });
-         document.getElementById("csvUploadInput").addEventListener("change", async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const text = await file.text();
-            const res = await fetch("/api/upload-csv", { method: "POST", body: text });
-            const out = await res.json();
-            if (res.ok) {
-               document.getElementById("dataStatusBadge").textContent = `CSV: ${out.rows} baris`;
-               loadOverview(document.getElementById("dayFilter").value);
-            } else {
-               alert(out.error || "Gagal mengunggah CSV.");
-            }
-            e.target.value = "";
-         });
          document.getElementById("btnResetCsv").addEventListener("click", async () => {
             await fetch("/api/reset-csv", { method: "POST" });
+            localStorage.removeItem('sleepInsightsDataset');
             document.getElementById("dataStatusBadge").textContent = "Data Siap";
             loadOverview(document.getElementById("dayFilter").value);
          });

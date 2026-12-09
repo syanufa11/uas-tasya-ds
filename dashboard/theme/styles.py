@@ -265,7 +265,11 @@ h1, h2, h3, h4 {{
   background: {colors.surface};
   border: 1px solid {card_border};
   border-radius: 0.9375rem;
-  box-shadow: {"0 0 20px 0 rgba(0, 0, 0, 0.25)" if is_dark else "0 0 20px 0 rgba(44, 101, 144, 0.08)"};
+  box-shadow: {
+      "0 0 20px 0 rgba(0, 0, 0, 0.25)"
+      if is_dark
+      else "0 0 20px 0 rgba(44, 101, 144, 0.08)"
+  };
   padding: 0 1.25rem;
   margin-bottom: 1.25rem;
   position: sticky;
@@ -441,7 +445,11 @@ footer,
   background: {card_bg};
   border-radius: 0.9375rem;
   border: 1px solid {card_border};
-  box-shadow: {"0 0 20px 0 rgba(0, 0, 0, 0.25)" if is_dark else "0 0 20px 0 rgba(44, 101, 144, 0.08)"};
+  box-shadow: {
+      "0 0 20px 0 rgba(0, 0, 0, 0.25)"
+      if is_dark
+      else "0 0 20px 0 rgba(44, 101, 144, 0.08)"
+  };
   transition:
     border-color var(--si-motion-fast) var(--si-motion-ease),
     box-shadow var(--si-motion-fast) var(--si-motion-ease);
