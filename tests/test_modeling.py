@@ -344,8 +344,8 @@ def test_public_model_page_renders_conclusion_tab():
     sys.path.insert(0, str(root / "dashboard"))
     script = (
         _MODEL_UPLOAD_SETUP
-        + 'st.session_state["modeling_conclusions_tab"] = "Kesimpulan & Rekomendasi"\n'
         + "import views.research_pages as research_pages\n"
+        + 'st.session_state["modeling_conclusions_tab"] = "Kesimpulan"\n'
         + "def capture_insight(title, bullets, **kwargs):\n"
         + '    st.session_state["conclusion_bullets"] = list(bullets)\n'
         + "research_pages.render_insight_panel = capture_insight\n"
@@ -355,7 +355,9 @@ def test_public_model_page_renders_conclusion_tab():
     at.run(timeout=30)
 
     assert not at.exception
-    assert "Model dengan Test MAE terendah adalah" in at.session_state["conclusion_bullets"][1]
+    assert "Galat rata-rata terkecil pada periode uji berasal dari" in at.session_state[
+        "conclusion_bullets"
+    ][1]
 
 
 def test_public_model_page_renders_with_missing_private_results():

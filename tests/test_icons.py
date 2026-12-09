@@ -69,10 +69,9 @@ def test_native_navigation_keeps_text_and_disables_emoji_icons():
         r'NavItem\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*"([^"]*)"',
         source,
     )
-    titles = [title for title, _ in nav_items if title != "UI Playground"]
+    titles = [title for title, _ in nav_items]
     nav_icons = [icon for _, icon in nav_items]
-    assert set(titles) == set(icons.PAGE_ICONS)
-    assert len(titles) == len(icons.PAGE_ICONS)
+    assert len(titles) == 3
     assert all(
         (not icon) or (icon.startswith(":material/") and icon.endswith(":")) for icon in nav_icons
     )

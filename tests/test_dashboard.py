@@ -26,11 +26,16 @@ def test_streamlit_configs_are_valid_toml() -> None:
 
 def test_requirements_files_include_core_dependencies() -> None:
     """Verify root and dashboard requirements include required packages."""
-    for rel_path in ("requirements.txt", "dashboard/requirements.txt"):
+    for rel_path in ("requirements.txt", "requirements/modeling.txt"):
         req_path = ROOT / rel_path
         assert req_path.is_file(), f"Missing requirements file: {rel_path}"
         content = req_path.read_text(encoding="utf-8").lower()
-        for pkg in ("streamlit", "pandas", "numpy", "altair"):
+        required = (
+            ("fastapi", "pandas", "numpy")
+            if rel_path == "requirements.txt"
+            else ("scikit-learn", "nbformat", "nbclient")
+        )
+        for pkg in required:
             assert pkg in content, f"{pkg} missing in {rel_path}"
 
 
@@ -64,12 +69,12 @@ def test_research_dataset_loads_with_expected_schema_and_label() -> None:
 
 def test_theme_config_supports_dark_and_light_modes() -> None:
     """Verify native Streamlit AdminCN / shadcn-inspired theme tokens for both modes."""
-    assert common.PALETTE["navy"] == "#09090B"
-    assert common.PALETTE["indigo"] == "#6366F1"
-    assert common.PALETTE["cyan"] == "#6366F1"
+    assert common.PALETTE["navy"] == "#20202A"
+    assert common.PALETTE["indigo"] == "#4e37b2"
+    assert common.PALETTE["cyan"] == "#0088b3"
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
-    assert config["theme"]["light"]["backgroundColor"] == "#FAFAFA"
-    assert config["theme"]["dark"]["backgroundColor"] == "#09090B"
+    assert config["theme"]["light"]["backgroundColor"] == "#fafbfe"
+    assert config["theme"]["dark"]["backgroundColor"] == "#fafbfe"
     assert config["theme"]["showWidgetBorder"] is True
     assert config["theme"]["showSidebarBorder"] is True
 

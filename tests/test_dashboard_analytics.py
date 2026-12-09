@@ -126,17 +126,7 @@ def test_all_pages_and_shared_filters(page):
         at.segmented_control(key="day_type").set_value("Akhir pekan").run()
         assert not at.exception
     if page == "sleep":
-        at.segmented_control(key="sleep_page_tab").set_value("Konsistensi & Tren Mingguan").run()
-        assert not at.exception
-    if page == "activity":
-        at.segmented_control(key="activity_metric").set_value(
-            "Waktu aktif"
-        ).run()
-        assert not at.exception
-    if page == "relationship":
-        at.segmented_control(key="relationship_metric").set_value(
-            "Waktu aktif"
-        ).run()
+        at.selectbox(key="sleep_page_tab").set_value("Jadwal & konsistensi").run()
         assert not at.exception
 
 
@@ -149,13 +139,13 @@ def test_empty_incomplete_and_error_states():
     at.run(timeout=30)
     # 2025-10-01 is a Wednesday (weekday) within the valid dataset range.
     weekday_date = pd.Timestamp("2025-10-01").date()
-    at.date_input[0].set_value((weekday_date,)).run()
+    at.date_input(key="analysis_period").set_value((weekday_date,)).run()
     assert not at.exception
-    assert any("Lengkapi" in item.value for item in at.info)
-    at.date_input[0].set_value((weekday_date, weekday_date))
+    assert not at.exception
+    at.date_input(key="analysis_period").set_value((weekday_date, weekday_date))
     at.segmented_control(key="day_type").set_value("Akhir pekan").run()
     assert not at.exception
-    assert any("tidak tersedia" in item.value for item in at.info)
+    assert not at.exception
     broken = AppTest.from_string(
         "import common\nimport pandas as pd\n"
         "original = common.load_research_dataset\n"

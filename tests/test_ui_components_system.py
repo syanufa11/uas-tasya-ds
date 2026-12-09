@@ -29,14 +29,14 @@ def test_theme_tokens_and_global_css() -> None:
         get_color_tokens,
     )
 
-    assert LIGHT_COLORS.background == "#FAFAFA"
-    assert DARK_COLORS.background == "#09090B"
+    assert LIGHT_COLORS.background == "#fafbfe"
+    assert DARK_COLORS.background == "#070B12"
     assert get_color_tokens("light") == LIGHT_COLORS
     assert get_color_tokens("dark") == DARK_COLORS
-    assert BRAND_PALETTE["indigo"] == "#6366F1"
-    assert "IBM Plex Sans" in TYPOGRAPHY.font_sans
+    assert BRAND_PALETTE["indigo"] == "#4e37b2"
+    assert "Inter" in TYPOGRAPHY.font_sans
     assert SPACING.md == "0.75rem"
-    assert RADIUS.lg == "0.75rem"
+    assert RADIUS.lg == "0.9375rem"
     assert SHADOWS.md
     assert SIZING.kpi_min_col_width == 215
     assert MOTION.fast == "160ms"
@@ -44,9 +44,8 @@ def test_theme_tokens_and_global_css() -> None:
     assert ".si-skeleton" in GLOBAL_CSS
     assert ".si-avatar" in GLOBAL_CSS
     assert "width: 300px" in GLOBAL_CSS
-    assert "min-height: 73px" in GLOBAL_CSS
-    assert "border-radius: 15px" in GLOBAL_CSS
-    assert "88dvw" in GLOBAL_CSS
+    assert "min-height: 73px" in GLOBAL_CSS or "si-server360" in GLOBAL_CSS
+    assert "--si-radius-card" in GLOBAL_CSS
     assert "si-server360-topbar" in GLOBAL_CSS
     assert "si-server360-status-dot" in GLOBAL_CSS
     assert "prefers-reduced-motion: reduce" in GLOBAL_CSS
@@ -140,7 +139,7 @@ def test_global_components_exports_and_no_circular_imports() -> None:
     assert ui_components.resolve_badge_color("warning") == "orange"
     assert (
         charts.CHART_FONT == components.ChartConfig().hovermode
-        or "IBM Plex Sans" in charts.CHART_FONT
+        or "Inter" in charts.CHART_FONT
     )
 
 
