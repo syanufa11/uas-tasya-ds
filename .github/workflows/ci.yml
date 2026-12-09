@@ -1,4 +1,4 @@
-name: CI & Render Validation
+name: CI & Railway Validation
 
 on:
   push:
@@ -41,20 +41,20 @@ jobs:
       - name: Run unit and smoke tests (pytest)
         run: pytest -v
 
-      - name: Validate Render configuration and FastAPI app
+      - name: Validate Railway configuration and FastAPI app
         run: |
           python -c "
           from pathlib import Path
-          import yaml
-          config = yaml.safe_load(Path('render.yaml').read_text(encoding='utf-8'))
-          service, = config['services']
-          assert service['branch'] == 'main'
-          assert service['autoDeployTrigger'] == 'commit'
-          assert service['startCommand'].startswith('uvicorn web.main:app ')
+          import json
+          config = json.loads(Path('railway.json').read_text(encoding='utf-8'))
+          assert config['build']['builder'] == 'RAILPACK'
+          assert config['build']['buildCommand'] == 'pip install -r requirements.txt'
+          assert config['deploy']['startCommand'].startswith('uvicorn web.main:app ')
+          assert config['deploy']['healthcheckPath'] == '/'
           from web.main import app
           paths = {route.path for route in app.routes}
           assert {'/', '/sleep-patterns', '/data-quality', '/api/dashboard-data'} <= paths
-          print('Render Blueprint and FastAPI routes passed.')
+          print('Railway configuration and FastAPI routes passed.')
           "
 
       - name: Check for sensitive files and credential leaks
