@@ -13,13 +13,6 @@ from src.samsung_health.realtime_pipeline import (
     compute_file_fingerprint,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "dashboard") not in sys.path:
-    sys.path.insert(0, str(ROOT / "dashboard"))
-
-import common  # noqa: E402
-
-
 def test_compute_file_fingerprint_missing_and_existing(tmp_path: Path) -> None:
     """Missing files return exists=False; existing files produce stable SHA-256."""
     target = tmp_path / "sample.csv"
@@ -79,44 +72,3 @@ def test_data_refresh_manager_detects_create_modify_and_delete(tmp_path: Path) -
     assert not snap4.primary_exists
 
 
-def test_cache_invalidation_and_consistent_reload_on_csv_change(
-    tmp_path: Path, monkeypatch
-) -> None:
-    """Modifying the underlying CSV automatically invalidates cache and reloads new rows."""
-    csv_path = tmp_path / "samsung_health_merged.csv"
-    csv_path.write_text(
-        "date,sleep_duration_minutes,sleep_interval_minutes,bedtime_hour,wake_hour,"
-        "step_count,active_time_minutes,secondary_sleep_session_count,is_weekend\n"
-        "01/10/2025,420.0,435.0,23.0,6.0,5000,45,0,False\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(common, "DATASET_PATH", csv_path)
-    common.invalidate_data_caches()
-
-    df_initial = common.load_research_dataset()
-    assert len(df_initial) == 1
-    assert float(df_initial["step_count"].iloc[0]) == 5000.0
-
-    # Append a new row to simulate live dataset update
-    csv_path.write_text(
-        "date,sleep_duration_minutes,sleep_interval_minutes,bedtime_hour,wake_hour,"
-        "step_count,active_time_minutes,secondary_sleep_session_count,is_weekend\n"
-        "01/10/2025,420.0,435.0,23.0,6.0,5000,45,0,False\n"
-        "02/10/2025,480.0,495.0,22.5,6.5,9200,70,0,False\n",
-        encoding="utf-8",
-    )
-
-    df_updated = common.load_research_dataset()
-    assert len(df_updated) == 2
-    assert float(df_updated["step_count"].iloc[-1]) == 9200.0
-
-
-def test_dashboard_renders_realtime_pipeline_controls() -> None:
-    """Smoke test that real-time controls and watcher render cleanly in Streamlit AppTest."""
-    app_path = ROOT / "dashboard" / "app.py"
-    at = AppTest.from_file(str(app_path))
-    at.run(timeout=30)
-    assert not at.exception, f"App raised exception: {at.exception}"
-    assert "active_data_fingerprint" in at.session_state
-    assert at.session_state["auto_refresh_enabled"] is True
-    assert at.session_state["auto_refresh_interval_s"] == 5

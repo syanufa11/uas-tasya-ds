@@ -1,9 +1,6 @@
-streamlit>=1.67,<2
 fastapi
 uvicorn[standard]
 scipy
 pandas
 numpy
-altair
-plotly>=6,<7
 scikit-learn==1.7.2

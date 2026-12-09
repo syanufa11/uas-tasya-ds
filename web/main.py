@@ -16,6 +16,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from scipy import stats
 
+from src.samsung_health.dashboard_data import demo_dataset
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT_DIR / "dashboard"
 WEB_DIR = Path(__file__).resolve().parent
@@ -137,25 +139,29 @@ def _format_local_timestamp(value: Any) -> str | None:
 
 
 def _load_dataset() -> pd.DataFrame:
-    """Load only the dataset uploaded during this server session."""
+    """Load an uploaded CSV or the explicitly synthetic public demo dataset."""
     if _ACTIVE_UPLOAD is not None:
         return _ACTIVE_UPLOAD.copy()
-    return pd.DataFrame()
+    frame = demo_dataset().rename(
+        columns={
+            "duration_h": "sleep_duration_minutes",
+            "bed_hour": "bedtime_hour",
+            "wake_hour": "wake_hour",
+            "active_min": "active_time_minutes",
+        }
+    )
+    frame["sleep_duration_minutes"] *= 60
+    frame["active_time_minutes"] = frame["active_time_minutes"].astype(float)
+    frame["weekday"] = frame["date"].dt.day_name()
+    frame["sleep_interval_minutes"] = frame["sleep_duration_minutes"]
+    frame["sleep_start_local"] = pd.NaT
+    frame["sleep_end_local"] = pd.NaT
+    frame["secondary_sleep_session_count"] = 0
+    frame["day_of_week"] = frame["weekday"]
+    return frame
 
 
 def _load_benchmark() -> dict[str, Any]:
-    # Prefer the archived benchmark for the canonical dataset.
-    path = (
-        ROOT_DIR / "reports" / "focused_analysis" / "model_results.json"
-        if _ACTIVE_UPLOAD is None
-        else None
-    )
-    if path is not None and path.is_file():
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-
     try:
         from src.modeling.models import run_chronological_benchmark
 

@@ -3,6 +3,7 @@ services:
     name: sleep-insights
     runtime: python
     plan: free
+    region: singapore
     branch: main
     autoDeployTrigger: commit
     buildCommand: pip install -r requirements.txt

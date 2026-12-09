@@ -18,14 +18,14 @@ def test_find_forbidden_paths_flags_sensitive_exports() -> None:
         "data_clean/sleep.parquet",
         ".env",
         ".env.example",
-        "dashboard/.streamlit/secrets.toml",
+        ".streamlit/secrets.toml",
     ]
     flagged = check_privacy.find_forbidden_paths(sample)
     assert "samsunghealth_user_123/sleep.csv" in flagged
     assert "data_audit/summary.csv" in flagged
     assert "data_clean/sleep.parquet" in flagged
     assert ".env" in flagged
-    assert "dashboard/.streamlit/secrets.toml" in flagged
+    assert ".streamlit/secrets.toml" in flagged
     assert "dashboard/app.py" not in flagged
     assert ".env.example" not in flagged
 

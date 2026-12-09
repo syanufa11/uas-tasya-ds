@@ -1,4 +1,4 @@
-name: CI & Streamlit Validation
+name: CI & Render Validation
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   validate:
-    name: Lint, Test, Privacy & Streamlit Check
+    name: Lint, Test, Privacy & FastAPI Check
     runs-on: ubuntu-latest
 
     steps:
@@ -26,15 +26,14 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements/modeling.txt
-            dashboard/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/modeling.txt pytest ruff
+          pip install -r requirements/modeling.txt pytest ruff pyyaml
 
       - name: Check Python syntax
-        run: python -m compileall -q src dashboard scripts tests
+        run: python -m compileall -q src dashboard/sot.py web scripts tests
 
       - name: Lint with Ruff
         run: ruff check .
@@ -42,27 +41,20 @@ jobs:
       - name: Run unit and smoke tests (pytest)
         run: pytest -v
 
-      - name: Validate Streamlit config and app import
+      - name: Validate Render configuration and FastAPI app
         run: |
           python -c "
-          import sys, tomllib
           from pathlib import Path
-          from streamlit.testing.v1 import AppTest
-
-          for cfg in ['.streamlit/config.toml', 'dashboard/.streamlit/config.toml']:
-              data = tomllib.loads(Path(cfg).read_text(encoding='utf-8'))
-              assert 'theme' in data, f'Missing [theme] in {cfg}'
-
-          sys.path.insert(0, str(Path('dashboard').resolve()))
-          from views import overview, research_pages, stages
-          assert hasattr(overview, 'render')
-          assert hasattr(research_pages, 'render_modeling_conclusions_page')
-          assert all(hasattr(stages, f'render_stage_{i}') for i in range(1, 11))
-
-          at = AppTest.from_file('dashboard/app.py')
-          at.run(timeout=30)
-          assert not at.exception, at.exception
-          print('Streamlit config, view imports, and AppTest passed.')
+          import yaml
+          config = yaml.safe_load(Path('render.yaml').read_text(encoding='utf-8'))
+          service, = config['services']
+          assert service['branch'] == 'main'
+          assert service['autoDeployTrigger'] == 'commit'
+          assert service['startCommand'].startswith('uvicorn web.main:app ')
+          from web.main import app
+          paths = {route.path for route in app.routes}
+          assert {'/', '/sleep-patterns', '/data-quality', '/api/dashboard-data'} <= paths
+          print('Render Blueprint and FastAPI routes passed.')
           "
 
       - name: Check for sensitive files and credential leaks
