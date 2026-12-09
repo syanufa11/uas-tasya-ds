@@ -44,9 +44,9 @@ async def disable_api_cache(request: Request, call_next):
         response.headers["Cache-Control"] = "no-store"
     return response
 
-_UPLOADED_PATH = WEB_DIR / "uploaded_dataset.csv"
 _CANONICAL_DATASET_PATH = ROOT_DIR / "data_processed" / "samsung_health_merged.csv"
 _UPLOAD_PREVIEW: dict[str, pd.DataFrame] = {}
+_ACTIVE_UPLOAD: pd.DataFrame | None = None
 _EXPECTED_UPLOAD_COLUMNS = [
     "date", "sleep_duration_minutes", "sleep_interval_minutes", "sleep_start_local",
     "sleep_end_local", "bedtime_hour", "wake_hour", "step_count", "active_time_minutes",
@@ -127,19 +127,23 @@ def _validate_upload(raw: str) -> tuple[pd.DataFrame, list[str]]:
     return df.sort_values("date").reset_index(drop=True), notes
 
 
-def _load_dataset() -> pd.DataFrame:
-    """Load the same canonical dataset used by the Streamlit dashboard.
+def _format_local_timestamp(value: Any) -> str | None:
+    """Format ISO timestamps in the website's dd-mm-yyyy hh:mm display format."""
+    if pd.isna(value):
+        return None
+    timestamp = pd.to_datetime(value, errors="coerce", utc=True)
+    if pd.isna(timestamp):
+        return str(value)
+    return timestamp.tz_convert("Asia/Jakarta").strftime("%d-%m-%Y %H:%M")
 
-    A CSV uploaded through the SERVER360 UI takes precedence, matching the
-    Streamlit dashboard's active-upload behavior. Otherwise both interfaces
-    read ``data_processed/samsung_health_merged.csv``.
-    """
-    if _UPLOADED_PATH.is_file():
-        df = pd.read_csv(_UPLOADED_PATH)
-    elif _CANONICAL_DATASET_PATH.is_file():
-        df = pd.read_csv(_CANONICAL_DATASET_PATH)
-    else:
+
+def _load_dataset() -> pd.DataFrame:
+    """Load the active in-memory upload or canonical merged dataset."""
+    if _ACTIVE_UPLOAD is not None:
+        return _ACTIVE_UPLOAD.copy()
+    if not _CANONICAL_DATASET_PATH.is_file():
         return pd.DataFrame()
+    df = pd.read_csv(_CANONICAL_DATASET_PATH)
 
     if "date" in df.columns:
         dates = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")
@@ -157,13 +161,12 @@ def _load_dataset() -> pd.DataFrame:
 
 
 def _load_benchmark() -> dict[str, Any]:
-    # Uploaded data is benchmarked using the same chronological pipeline as
-    # Streamlit. For the canonical dataset, prefer the archived Streamlit
-    # result when present and compute it from the active data otherwise.
-    if not _UPLOADED_PATH.is_file():
-        path = ROOT_DIR / "reports" / "focused_analysis" / "model_results.json"
-    else:
-        path = None
+    # Prefer the archived benchmark for the canonical dataset.
+    path = (
+        ROOT_DIR / "reports" / "focused_analysis" / "model_results.json"
+        if _ACTIVE_UPLOAD is None
+        else None
+    )
     if path is not None and path.is_file():
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -204,6 +207,8 @@ async def upload_csv(request: Request) -> JSONResponse:
         _UPLOAD_PREVIEW[token] = df
         preview = df.copy()
         preview["date"] = preview["date"].dt.strftime("%d-%m-%Y")
+        for column in ("sleep_start_local", "sleep_end_local"):
+            preview[column] = preview[column].map(_format_local_timestamp)
         return JSONResponse({
             "ok": True,
             "token": token,
@@ -220,6 +225,7 @@ async def upload_csv(request: Request) -> JSONResponse:
 
 @app.post("/api/confirm-csv")
 async def confirm_csv(request: Request) -> JSONResponse:
+    global _ACTIVE_UPLOAD
     payload = await request.json()
     df = _UPLOAD_PREVIEW.pop(str(payload.get("token", "")), None)
     if df is None:
@@ -227,7 +233,7 @@ async def confirm_csv(request: Request) -> JSONResponse:
             {"error": "Preview tidak ditemukan atau kedaluwarsa. Unggah ulang CSV."},
             status_code=400,
         )
-    df.to_csv(_UPLOADED_PATH, index=False, date_format="%d/%m/%Y", encoding="utf-8")
+    _ACTIVE_UPLOAD = df
     return JSONResponse({"ok": True, "rows": len(df)})
 
 
@@ -240,8 +246,8 @@ async def discard_csv_preview(request: Request) -> JSONResponse:
 
 @app.post("/api/reset-csv")
 def reset_csv() -> JSONResponse:
-    if _UPLOADED_PATH.is_file():
-        _UPLOADED_PATH.unlink()
+    global _ACTIVE_UPLOAD
+    _ACTIVE_UPLOAD = None
     _UPLOAD_PREVIEW.clear()
     return JSONResponse({"ok": True})
 
@@ -323,6 +329,8 @@ def get_dashboard_data(
         for c in [
             "date",
             "weekday",
+            "sleep_start_local",
+            "sleep_end_local",
             "sleep_duration_minutes",
             "bedtime_hour",
             "wake_hour",
@@ -335,6 +343,9 @@ def get_dashboard_data(
     records_df = df[table_cols].tail(20).copy()
     if "date" in records_df.columns:
         records_df["date"] = records_df["date"].dt.strftime("%d-%m-%Y")
+    for column in ("sleep_start_local", "sleep_end_local"):
+        if column in records_df.columns:
+            records_df[column] = records_df[column].map(_format_local_timestamp)
     records = records_df.fillna("—").to_dict(orient="records")
 
     benchmark = _load_benchmark()
@@ -342,7 +353,9 @@ def get_dashboard_data(
     return JSONResponse(
         {
             "source_label": (
-                f"CSV: {len(df)} baris" if _UPLOADED_PATH.is_file() else "Data Siap"
+                f"CSV unggahan (sementara): {len(df)} baris"
+                if _ACTIVE_UPLOAD is not None
+                else f"Dataset merged: {len(df)} baris"
             ),
             "kpis": {
                 "total_days": int(len(df)),
@@ -587,10 +600,16 @@ def get_notebook_output() -> JSONResponse:
 
     featured = build_benchmark_features(df)
     labeled = featured.dropna(subset=["sleep_duration_minutes"])
-    raw_preview = df.head().copy()
-    candidate_preview = featured.head().copy()
+    raw_preview = df.copy()
+    candidate_preview = featured.dropna(
+        subset=[*BENCHMARK_FEATURES, "sleep_duration_minutes"]
+    ).copy()
     raw_preview["date"] = raw_preview["date"].dt.strftime("%d-%m-%Y")
     candidate_preview["date"] = candidate_preview["date"].dt.strftime("%d-%m-%Y")
+    for preview in (raw_preview, candidate_preview):
+        for column in ("sleep_start_local", "sleep_end_local"):
+            if column in preview.columns:
+                preview[column] = preview[column].map(_format_local_timestamp)
     feature_rows = [
         {
             "Fitur": c,

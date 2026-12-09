@@ -12,6 +12,80 @@
       <style>
          .dropdown-toggle::after { transition: transform .15s ease-in-out; }
          .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+         #researchTabs .nav-link { transition: margin .18s ease, transform .18s ease; }
+         #researchTabs .nav-link:hover { margin-right: 8px; transform: translateY(-2px); }
+         #researchTabs { margin-bottom: 0 !important; }
+         #tab-quality { padding-top: 12px; }
+         #tab-quality > h5 { margin: 0 0 14px; padding: 12px 16px; border-left: 4px solid #4e37b2; border-radius: 0 8px 8px 0; background: #f6f4fc; color: #352879; }
+         #tab-quality > .table-responsive, #tab-quality > details, #tab-quality > #auditBodyControls,
+         #tab-quality > #descBodyControls { padding-right: 16px; padding-left: 16px; }
+         #tab-quality > .table-responsive { padding-top: 8px; }
+         #tab-quality table { border-color: #e6e9f0; }
+         #tab-quality table thead { background: #eef0f8; color: #343b50; }
+         #tab-quality table thead th { border-bottom: 2px solid #d9dcef; }
+         #tab-quality table tbody tr:nth-child(even) { background-color: #fafbfe; }
+         #tab-quality hr { border-top: 1px solid #e6e9f0; margin: 28px 0; }
+         #tab-quality details { margin: 20px 16px 8px; padding: 14px 16px; border: 1px solid #e2e5ef; border-radius: 10px; background: #fafbfe; }
+         #tab-quality .quality-section-content > details.mt-4 { margin: 20px 0 8px !important; padding: 0; border: 0; background: transparent; }
+         #tab-quality .quality-section-content > details.mt-4 > summary { margin-bottom: 12px; padding: 0; color: #352879; font-size: 15px; font-weight: 600; }
+         #tab-quality details summary { color: #4e37b2; font-weight: 600; cursor: pointer; }
+         #tab-quality h6 { color: #414a61; }
+         #tab-quality .quality-section { margin: 0 0 16px !important; padding: 0 !important; overflow: hidden; border: 1px solid #e3e6ef; border-radius: 10px; background: #fff; }
+         #tab-quality .quality-section > summary { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; color: #352879; background: #f6f4fc; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }
+         #tab-quality .quality-section > summary::-webkit-details-marker { display: none; }
+         #tab-quality .quality-section > summary::after { content: '+'; color: #4e37b2; font-size: 22px; line-height: 1; }
+         #tab-quality .quality-section[open] > summary::after { content: '−'; }
+         #tab-quality .quality-section-content { padding: 16px 20px; }
+         #tab-quality .quality-section > summary { font-size: 18px; }
+         #tab-quality .quality-section-content { font-size: 14px; line-height: 1.6; }
+         #tab-quality .quality-section-content table { font-size: 13px; }
+         #tab-quality .quality-section-content table th { font-size: 13px; font-weight: 700; }
+         #tab-quality .quality-section-content p.text-muted { font-size: 12px !important; }
+         #tab-quality .quality-section-content h6 { font-size: 15px; font-weight: 600; }
+         #tab-quality .preview-card { height: 100%; padding: 16px; border: 1px solid #e3e6ef; border-radius: 10px; background: #fff; }
+         #tab-quality .preview-card h6 { min-height: 40px; margin-bottom: 12px; color: #352879; }
+         #tab-quality .preview-card .table-responsive { min-height: 220px; }
+         #tab-quality .preview-card table { width: max-content; min-width: 100%; table-layout: auto; }
+         #tab-quality .preview-card th { position: relative; min-width: 90px; padding-right: 12px; }
+         #tab-quality .preview-card .column-resizer { position: absolute; top: 0; right: -2px; width: 7px; height: 100%; cursor: col-resize; touch-action: none; }
+         #tab-quality .preview-card .column-resizer:hover { background: rgba(78,55,178,.2); }
+         #tab-conclusions { padding-top: 12px; }
+         #tab-conclusions > h5 { margin: 0 0 14px; padding: 12px 16px; border-left: 4px solid #4e37b2; border-radius: 0 8px 8px 0; background: #f6f4fc; color: #352879; }
+         #tab-conclusions .conclusion-card { height: 100%; margin: 0; padding: 0 !important; overflow: hidden; border: 1px solid #e3e6ef; border-radius: 10px; background: #fff; }
+         #tab-conclusions .conclusion-card > summary { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; background: #f6f4fc; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }
+         #tab-conclusions .conclusion-card > summary::-webkit-details-marker { display: none; }
+         #tab-conclusions .conclusion-card > summary::after { content: '+'; color: #4e37b2; font-size: 22px; line-height: 1; }
+         #tab-conclusions .conclusion-card[open] > summary::after { content: '\2212'; }
+         #tab-conclusions .conclusion-card > p, #tab-conclusions .conclusion-card > ul { padding: 16px 20px; margin-bottom: 0; background: #fff; font-size: 14px; line-height: 1.6; }
+         #tab-conclusions .conclusion-card > ul { padding-left: 40px; }
+         #tab-conclusions #chartModelMae { min-height: 280px; padding: 12px; border: 1px solid #e3e6ef; border-radius: 10px; background: #fff; }
+         #tab-conclusions .table-responsive { margin-top: 12px; border: 1px solid #e3e6ef; border-radius: 8px; }
+         #tab-conclusions .table { margin-bottom: 0; border-color: #e6e9f0; }
+         #tab-conclusions .table thead { background: #eef0f8; color: #343b50; }
+         #tab-conclusions .table thead th { border-bottom: 2px solid #d9dcef; }
+         #tab-conclusions .table tbody tr:nth-child(even) { background-color: #fafbfe; }
+         #tab-dict { padding-top: 12px; }
+         #tab-dict > h5 { margin: 0 0 14px; padding: 12px 16px; border-left: 4px solid #4e37b2; border-radius: 0 8px 8px 0; background: #f6f4fc; color: #352879; }
+         #tab-dict #dictBodyControls { margin-bottom: 12px !important; padding: 12px 16px; border: 0; border-radius: 0; background: transparent; }
+         #tab-dict .table-responsive { border: 1px solid #e3e6ef; border-radius: 8px; }
+         #tab-dict table { min-width: 800px; margin-bottom: 0; table-layout: fixed; border-color: #e6e9f0; }
+         #tab-dict th, #tab-dict td { padding: 12px 14px; vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
+         #tab-dict thead { background: #eef0f8; color: #343b50; }
+         #tab-dict thead th { border-bottom: 2px solid #d9dcef; font-size: 15px; font-weight: 700; }
+         #tab-dict tbody td { font-size: 14px; line-height: 1.6; }
+         #tab-dict tbody td:first-child { color: #352879; font-weight: 600; }
+         #tab-dict tbody tr:nth-child(even) { background: #fafbfe; }
+         #tab-dict th:nth-child(1) { width: 18%; }
+         #tab-dict th:nth-child(2) { width: 12%; }
+         #tab-dict th:nth-child(3) { width: 12%; }
+         #tab-dict th:nth-child(4) { width: 16%; }
+         #tab-dict th:nth-child(5) { width: 42%; }
+         #tab-stages { padding-top: 12px; }
+         #tab-stages > h5 { margin: 0 0 14px; padding: 12px 16px; border-left: 4px solid #4e37b2; border-radius: 0 8px 8px 0; background: #f6f4fc; color: #352879; }
+         #tab-stages .stage-card { height: 100%; padding: 16px 18px; border: 1px solid #e3e6ef; border-radius: 10px; background: #fff; }
+         #tab-stages .stage-card h6 { margin-bottom: 8px; color: #352879; font-size: 16px; font-weight: 600; }
+         #tab-stages .stage-card p { margin: 0; color: #414a61; font-size: 14px; line-height: 1.6; }
+         @media (max-width: 576px) { #researchTabs { gap: 4px; } #researchTabs .nav-link { padding: 8px 10px; font-size: 12px; } }
       </style>
    </head>
    <body>
@@ -100,7 +174,7 @@
                            </ul>
                            <div class="tab-content">
                               <div class="tab-pane fade show active" id="tab-quality" role="tabpanel">
-                                 <h5 class="mb-3">Audit Kualitas Dataset</h5>
+                                 <details class="quality-section" open><summary>Audit Kualitas Dataset</summary><div class="quality-section-content">
                                  <div id="auditBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div>
                                  <div class="table-responsive mb-4">
                                     <table class="table table-bordered table-striped">
@@ -109,8 +183,8 @@
                                     </table>
                                  </div>
                                  <div id="auditBodyPagination" class="d-flex justify-content-between align-items-center mb-4"></div>
-                                 <hr class="my-4">
-                                 <h5 class="mb-3">Statistik Deskriptif Lengkap</h5>
+                                 </div></details>
+                                 <details class="quality-section"><summary>Statistik Deskriptif Lengkap</summary><div class="quality-section-content">
                                  <div id="descBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div>
                                  <div class="table-responsive">
                                     <table class="table table-bordered table-striped">
@@ -119,37 +193,39 @@
                                     </table>
                                  </div>
                                  <div id="descBodyPagination" class="d-flex justify-content-between align-items-center mt-2"></div>
-                                 <hr class="my-4"><h5>Statistik Periode Utama Notebook</h5><p id="notebookPeriod" class="text-muted font-size-13"></p><p id="notebookCircular" class="text-muted font-size-13"></p>
+                                 </div></details>
+                                 <details class="quality-section"><summary>Statistik &amp; Validasi Periode Notebook</summary><div class="quality-section-content"><p id="notebookPeriod" class="text-muted font-size-13"></p><p id="notebookCircular" class="text-muted font-size-13"></p>
                                  <div class="table-responsive mb-4"><table class="table table-bordered"><thead><tr id="notebookMainDescHead"></tr></thead><tbody id="notebookMainDescBody"></tbody></table></div>
-                                 <h5>Pemeriksaan Validasi Notebook</h5><div class="table-responsive"><table class="table table-bordered"><thead><tr id="notebookValidationHead"></tr></thead><tbody id="notebookValidationBody"></tbody></table></div>
-                                 <details class="mt-4"><summary>Preview data sumber dan fitur kandidat (5 baris)</summary><h6 class="mt-3">Data sumber</h6><div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr id="notebookRawHead"></tr></thead><tbody id="notebookRawBody"></tbody></table></div><h6 class="mt-3">Fitur kandidat model</h6><div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr id="notebookCandidateHead"></tr></thead><tbody id="notebookCandidateBody"></tbody></table></div></details>
+                                 <h6>Pemeriksaan Validasi Notebook</h6><div class="table-responsive"><table class="table table-bordered"><thead><tr id="notebookValidationHead"></tr></thead><tbody id="notebookValidationBody"></tbody></table></div>
+                                 <details class="mt-4"><summary>Preview data sumber dan fitur kandidat</summary><div class="mt-3"><div class="mb-3"><section class="preview-card"><h6>Dataset sumber (<span id="notebookRawCount">0</span> baris)</h6><div id="notebookRawBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div><div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr id="notebookRawHead"></tr></thead><tbody id="notebookRawBody"></tbody></table></div><div id="notebookRawBodyPagination" class="d-flex justify-content-between align-items-center mt-2"></div></section></div><div class="mb-3"><section class="preview-card"><h6>Fitur kandidat model (<span id="notebookCandidateCount">0</span> baris)</h6><p class="text-muted font-size-13">Hanya baris dengan fitur kandidat dan target lengkap yang ditampilkan.</p><div id="notebookCandidateBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div><div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr id="notebookCandidateHead"></tr></thead><tbody id="notebookCandidateBody"></tbody></table></div><div id="notebookCandidateBodyPagination" class="d-flex justify-content-between align-items-center mt-2"></div></section></div></div></details>
+                                 </div></details>
                               </div>
                               <div class="tab-pane fade" id="tab-conclusions" role="tabpanel">
-                                 <h5 class="mb-3">Kesimpulan Penelitian</h5>
+                                 <h5>Kesimpulan Penelitian</h5>
                                  <div class="row mb-4">
                                     <div class="col-md-6 mb-3">
-                                       <div class="p-3 rounded iq-bg-primary h-100">
-                                          <h6 class="font-weight-bold text-primary">1. Pola Tidur &amp; Hari Kerja</h6>
+                                       <details class="conclusion-card">
+                                          <summary class="text-primary">1. Pola Tidur &amp; Hari Kerja</summary>
                                           <p class="mb-0 font-size-13 text-dark" id="concSleep">Memuat ringkasan...</p>
-                                       </div>
+                                       </details>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                       <div class="p-3 rounded iq-bg-danger h-100">
-                                          <h6 class="font-weight-bold text-danger">2. Hubungan Langkah &amp; Tidur</h6>
+                                       <details class="conclusion-card">
+                                          <summary class="text-danger">2. Hubungan Langkah &amp; Tidur</summary>
                                           <p class="mb-0 font-size-13 text-dark" id="concCorr">Memuat ringkasan...</p>
-                                       </div>
+                                       </details>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                       <div class="p-3 rounded iq-bg-success h-100">
-                                          <h6 class="font-weight-bold text-success">3. Kinerja Model Prediksi</h6>
+                                       <details class="conclusion-card">
+                                          <summary class="text-success">3. Kinerja Model Prediksi</summary>
                                           <p class="mb-0 font-size-13 text-dark" id="concModel">Memuat ringkasan...</p>
-                                       </div>
+                                       </details>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                       <div class="p-3 rounded iq-bg-warning h-100">
-                                          <h6 class="font-weight-bold text-warning">4. Keterbatasan Penelitian</h6>
+                                       <details class="conclusion-card">
+                                          <summary class="text-warning">4. Keterbatasan Penelitian</summary>
                                           <ul class="mb-0 font-size-13 text-dark" id="notebookLimitations"><li>Data berasal dari satu pengguna (N=1).</li><li>Analisis bersifat eksploratif, bukan bukti sebab-akibat atau rekomendasi medis.</li></ul>
-                                       </div>
+                                       </details>
                                     </div>
                                  </div>
                                  <h5 class="mb-3">Evaluasi Benchmark Model Prediksi</h5>
@@ -195,24 +271,35 @@
       <script src="/static/js/custom.js"></script>
       <script>
          const tablePages = {};
-         const tablePageSize = 8;
+         const tablePageSizes = {};
          const tableQueries = {};
          const hiddenTableColumns = {};
          const tableRowsByBody = {};
-         const escNotebook = value => { const el=document.createElement('span'); el.textContent=value ?? '—'; return el.innerHTML; };
-         function renderNotebookTable(headId,bodyId,rows){if(!rows?.length)return;const cols=Object.keys(rows[0]);document.getElementById(headId).innerHTML=cols.map(c=>`<th>${escNotebook(c)}</th>`).join('');document.getElementById(bodyId).innerHTML=rows.map(row=>`<tr>${cols.map(c=>`<td>${escNotebook(row[c])}</td>`).join('')}</tr>`).join('');}
-         function renderPagination(bodyId, totalRows, page, onPage) {
-            const container = document.getElementById(`${bodyId}Pagination`);
+         const escNotebook = value => { if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) value=value.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}); const el=document.createElement('span'); el.textContent=value ?? '—'; return el.innerHTML; };
+         function renderNotebookTable(headId, bodyId, rows) {
+            if (!rows?.length) return;
+            const columns = Object.keys(rows[0]);
+            document.getElementById(headId).innerHTML = columns.map(column => `<th>${escNotebook(column)}</th>`).join("");
+            document.getElementById(bodyId).innerHTML = rows.map(row => `<tr>${columns.map(column => `<td>${escNotebook(row[column])}</td>`).join("")}</tr>`).join("");
+         }
+         function renderPagination(bodyId, totalRows, page, onPage, paginationId = `${bodyId}Pagination`) {
+            const container = document.getElementById(paginationId);
             if (!container) return;
-            const pages = Math.max(1, Math.ceil(totalRows / tablePageSize));
-            const first = totalRows ? (page - 1) * tablePageSize + 1 : 0;
-            const last = Math.min(page * tablePageSize, totalRows);
+            const pageSize = tablePageSizes[bodyId] || 8;
+            const pages = Math.max(1, Math.ceil(totalRows / pageSize));
+            const first = totalRows ? (page - 1) * pageSize + 1 : 0;
+            const last = Math.min(page * pageSize, totalRows);
+            const startPage = Math.max(1, Math.min(page - 2, pages - 4));
+            const endPage = Math.min(pages, startPage + 4);
+            const pageButtons = Array.from({length:endPage - startPage + 1}, (_, i) => startPage + i).map(n =>
+               `<li class="page-item ${n === page ? "active" : ""}"><button class="page-link" data-page="${n}">${n}</button></li>`
+            ).join("");
             container.innerHTML = `<small class="text-muted">Menampilkan ${first}–${last} dari ${totalRows} baris</small>` +
                `<nav aria-label="Pagination tabel"><ul class="pagination pagination-sm mb-0">` +
                `<li class="page-item ${page <= 1 ? "disabled" : ""}"><button class="page-link" data-page="${page - 1}">Sebelumnya</button></li>` +
-               Array.from({ length: pages }, (_, i) => i + 1).map(n =>
-                  `<li class="page-item ${n === page ? "active" : ""}"><button class="page-link" data-page="${n}">${n}</button></li>`
-               ).join("") +
+               (startPage > 1 ? `<li class="page-item disabled"><span class="page-link">…</span></li>` : "") +
+               pageButtons +
+               (endPage < pages ? `<li class="page-item disabled"><span class="page-link">…</span></li>` : "") +
                `<li class="page-item ${page >= pages ? "disabled" : ""}"><button class="page-link" data-page="${page + 1}">Berikutnya</button></li>` +
                `</ul></nav>`;
             container.onclick = event => {
@@ -254,9 +341,10 @@
             ));
             const cols = allColumns.filter(column => !hiddenTableColumns[bodyId].has(column));
             document.getElementById(headId).innerHTML = cols.map(c => `<th>${c}</th>`).join("");
-            const pages = Math.max(1, Math.ceil(filteredRows.length / tablePageSize));
+            const pageSize = tablePageSizes[bodyId] || 8;
+            const pages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
             const page = tablePages[bodyId] = Math.min(tablePages[bodyId] || 1, pages);
-            const visibleRows = filteredRows.slice((page - 1) * tablePageSize, page * tablePageSize);
+            const visibleRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
             document.getElementById(bodyId).innerHTML = visibleRows.map(r =>
                `<tr>${cols.map(c => `<td>${r[c] ?? "—"}</td>`).join("")}</tr>`
             ).join("");
@@ -265,6 +353,81 @@
                tablePages[bodyId] = nextPage;
                renderTable(headId, bodyId, rows);
             });
+         }
+         function renderNotebookPreview(headId, bodyId, rows) {
+            tableRowsByBody[bodyId] = rows || [];
+            const controls = document.getElementById(`${bodyId}Controls`);
+            const columns = rows?.length ? Object.keys(rows[0]) : [];
+            if (!hiddenTableColumns[bodyId]) hiddenTableColumns[bodyId] = new Set();
+            if (!rows?.length) {
+               controls.innerHTML = '<span class="text-muted">Data preview tidak tersedia.</span>';
+               document.getElementById(headId).innerHTML = '';
+               document.getElementById(bodyId).innerHTML = '<tr><td class="text-muted">Tidak ada data.</td></tr>';
+               document.getElementById(`${bodyId}Pagination`).innerHTML = '';
+               return;
+            }
+            if (!controls.dataset.ready) {
+               controls.innerHTML = `<input type="search" class="form-control form-control-sm mb-2" style="width:180px" placeholder="Cari" aria-label="Cari tabel">` +
+                  `<div class="dropdown mb-2"><button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Pilih kolom</button><div class="dropdown-menu p-3" style="min-width:250px"></div></div>`;
+               controls.dataset.ready = "true";
+               controls.querySelector('input[type="search"]').addEventListener("input", event => {
+                  tableQueries[bodyId] = event.target.value.toLocaleLowerCase("id-ID");
+                  tablePages[bodyId] = 1;
+                  renderNotebookPreview(headId, bodyId, tableRowsByBody[bodyId]);
+               });
+               controls.querySelector(".dropdown-menu").addEventListener("click", event => event.stopPropagation());
+               controls.addEventListener("change", event => {
+                  const column = event.target.dataset.column;
+                  if (!column) return;
+                  event.target.checked ? hiddenTableColumns[bodyId].delete(column) : hiddenTableColumns[bodyId].add(column);
+                  renderNotebookPreview(headId, bodyId, tableRowsByBody[bodyId]);
+               });
+            }
+            const menu = controls.querySelector(".dropdown-menu");
+            menu.innerHTML = columns.map((column, index) => `<div class="dropdown-item"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="${bodyId}-column-${index}" data-column="${escNotebook(column)}" ${hiddenTableColumns[bodyId].has(column) ? "" : "checked"}><label class="custom-control-label" for="${bodyId}-column-${index}">${escNotebook(column)}</label></div></div>`).join("");
+            const query = tableQueries[bodyId] || "";
+            const filtered = (rows || []).filter(row => !query || columns.some(column => String(row[column] ?? "").toLocaleLowerCase("id-ID").includes(query)));
+            const visibleColumns = columns.filter(column => !hiddenTableColumns[bodyId].has(column));
+            document.getElementById(headId).innerHTML = visibleColumns.map(column => `<th>${escNotebook(column)}</th>`).join("");
+            const header = document.getElementById(headId);
+            header.querySelectorAll("th").forEach((th, index) => {
+               th.insertAdjacentHTML("beforeend", '<span class="column-resizer" aria-hidden="true"></span>');
+               th.querySelector(".column-resizer").addEventListener("pointerdown", event => {
+                  event.preventDefault();
+                  const startX = event.clientX;
+                  const startWidth = th.getBoundingClientRect().width;
+                  const resize = moveEvent => {
+                     const width = Math.max(90, startWidth + moveEvent.clientX - startX);
+                     th.style.width = `${width}px`;
+                     document.getElementById(bodyId).querySelectorAll(`tr td:nth-child(${index + 1})`).forEach(cell => cell.style.width = `${width}px`);
+                  };
+                  const stop = () => {
+                     document.removeEventListener("pointermove", resize);
+                     document.removeEventListener("pointerup", stop);
+                  };
+                  document.addEventListener("pointermove", resize);
+                  document.addEventListener("pointerup", stop, { once: true });
+               });
+            });
+            const pageSize = tablePageSizes[bodyId] || 8;
+            const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            const page = tablePages[bodyId] = Math.min(tablePages[bodyId] || 1, pages);
+            const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+            document.getElementById(bodyId).innerHTML = visible.map(row => `<tr>${visibleColumns.map(column => {
+               const value = row[column];
+               if (["sleep_start_local", "sleep_end_local"].includes(column) && typeof value === "string" && value.includes("T")) {
+                  const date = new Date(value);
+                  if (!Number.isNaN(date.getTime())) {
+                     const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Jakarta", day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(date).map(part => [part.type, part.value]));
+                     return `<td>${parts.day}-${parts.month}-${parts.year} ${parts.hour}:${parts.minute}</td>`;
+                  }
+               }
+               return `<td>${escNotebook(value ?? "—")}</td>`;
+            }).join("")}</tr>`).join("") || `<tr><td colspan="${Math.max(visibleColumns.length, 1)}" class="text-muted">${query ? "Tidak ada baris yang cocok." : "Tidak ada data untuk ditampilkan."}</td></tr>`;
+            renderPagination(bodyId, filtered.length, page, nextPage => {
+               tablePages[bodyId] = nextPage;
+               renderNotebookPreview(headId, bodyId, tableRowsByBody[bodyId]);
+            }, `${bodyId}Pagination`);
          }
          function renderBenchmarkTable(rows) {
             if (!rows || !rows.length) return;
@@ -296,6 +459,8 @@
             ]);
             const data = await res.json();
             const notebook = await notebookRes.json();
+            document.getElementById("notebookRawCount").textContent = (notebook.raw_preview || []).length.toLocaleString("id-ID");
+            document.getElementById("notebookCandidateCount").textContent = (notebook.candidate_preview || []).length.toLocaleString("id-ID");
             document.getElementById("dataStatusBadge").textContent = data.source_label || "Data Siap";
             const k = data.kpis;
             document.getElementById("concSleep").textContent =
@@ -330,11 +495,17 @@
                document.getElementById('notebookLimitations').innerHTML = notebook.conclusion.notes.map(note=>`<li>${escNotebook(note)}</li>`).join('');
                renderNotebookTable('notebookMainDescHead','notebookMainDescBody',notebook.summary_main);
                renderNotebookTable('notebookValidationHead','notebookValidationBody',notebook.validation);
-               document.getElementById('notebookRawHead').innerHTML = Object.keys(notebook.raw_preview[0] || {}).map(c=>`<th>${escNotebook(c)}</th>`).join('');
-               document.getElementById('notebookRawBody').innerHTML = notebook.raw_preview.map(row=>`<tr>${Object.values(row).map(v=>`<td>${escNotebook(v)}</td>`).join('')}</tr>`).join('');
-               document.getElementById('notebookCandidateHead').innerHTML = Object.keys(notebook.candidate_preview[0] || {}).map(c=>`<th>${escNotebook(c)}</th>`).join('');
-               document.getElementById('notebookCandidateBody').innerHTML = notebook.candidate_preview.map(row=>`<tr>${Object.values(row).map(v=>`<td>${escNotebook(v)}</td>`).join('')}</tr>`).join('');
                renderNotebookTable('notebookFeatureHead','notebookFeatureBody',notebook.feature_summary);
+            }
+            const previewError = !notebookRes.ok ? (notebook.error || `Gagal memuat preview (HTTP ${notebookRes.status}).`) : '';
+            if (previewError) {
+               ['notebookRaw', 'notebookCandidate'].forEach(id => {
+                  document.getElementById(`${id}BodyControls`).innerHTML = `<span class="text-danger">${escNotebook(previewError)}</span>`;
+                  document.getElementById(`${id}Body`).innerHTML = `<tr><td class="text-danger">${escNotebook(previewError)}</td></tr>`;
+               });
+            } else {
+               renderNotebookPreview('notebookRawHead', 'notebookRawBody', notebook.raw_preview);
+               renderNotebookPreview('notebookCandidateHead', 'notebookCandidateBody', notebook.candidate_preview);
             }
             renderBenchmarkTable(metrics);
             if (metrics.length) {
@@ -351,8 +522,8 @@
             renderTable("dictHead", "dictBody", data.dictionary || []);
             document.getElementById("stagesList").innerHTML = (data.stages || []).map((s, idx) => `
                <div class="col-md-6 mb-3">
-                  <div class="p-3 rounded iq-bg-light border h-100">
-                     <h6 class="font-weight-bold text-primary mb-1">Tahap ${idx + 1}: ${s.title || s.stage}</h6>
+                  <div class="stage-card">
+                     <h6 class="font-weight-bold text-primary mb-1">Tahap ${idx + 1}: ${String(s.title || s.stage).replace(/^\d+\.\s*/, "")}</h6>
                      <p class="mb-0 font-size-13 text-muted">${s.summary || "—"}</p>
                   </div>
                </div>

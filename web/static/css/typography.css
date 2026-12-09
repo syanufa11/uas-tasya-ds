@@ -69,7 +69,7 @@ General
 *::-moz-selection { background: var(--iq-primary); color: var(--iq-white); text-shadow: none; }
 ::-moz-selection { background: var(--iq-primary); color: var(--iq-white); text-shadow: none; }
 ::selection { background: var(--iq-primary); color: var(--iq-white); text-shadow: none; }
-body { font-family: 'Poppins', sans-serif; font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.8; letter-spacing: 1px; padding: 0; margin: 0; color: var(--iq-body-text); background: var(--iq-body-bg);  }
+body { font-family: 'Poppins', sans-serif; font-weight: 400; font-style: normal; font-size: 15px; line-height: 1.7; letter-spacing: .2px; padding: 0; margin: 0; color: var(--iq-body-text); background: var(--iq-body-bg);  }
 a, .btn { -webkit-transition: all 0.5s ease-out 0s; -moz-transition: all 0.5s ease-out 0s; -ms-transition: all 0.5s ease-out 0s; -o-transition: all 0.5s ease-out 0s; transition: all 0.5s ease-out 0s; }
 a, button, input, btn { outline: medium none !important; }
 a{color: var(--iq-primary);}
@@ -79,12 +79,12 @@ hr{border-color: var(--iq-border-light);}
 h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; font-weight: 500; margin: 0px; line-height: 1.5; color: var(--iq-title-text); }
 h1 a, h2 a, h3 a, h4 a, h5 a, h6 a { color: inherit; }
 label { font-weight: normal; }
-h1 { font-size: 3.052em; }
-h2 { font-size: 2.300em; }
-h3 { font-size: 1.953em; }
-h4 { font-size: 1.400em; }
-h5 { font-size: 1.200em; }
-h6 { font-size: 1.0em; }
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.75rem; }
+h4 { font-size: 1.5rem; }
+h5 { font-size: 1.25rem; }
+h6 { font-size: 1.0625rem; }
 
 /*----------------------------------------------
 Input
@@ -217,7 +217,7 @@ loading
 .page-item.active .page-link{background-color: var(--iq-primary);border-color: var(--iq-primary); }
 .page-link{color: var(--iq-primary); border-color: var(--iq-primary);}
 .page-item.disabled .page-link{border-color: var(--iq-primary);}
-.form-control { height: 45px; line-height: 45px; background: transparent; border: 1px solid var(--iq-border-light); font-size: 14px; color: var(--iq-secondary); border-radius: 5px; }
+.form-control { height: 45px; line-height: 45px; background: transparent; border: 1px solid var(--iq-border-light); font-size: 15px; color: var(--iq-secondary); border-radius: 5px; }
 .form-control:focus { color: var(--iq-dark); border-color: var(--iq-primary); box-shadow: none; }
 .progress-bar{background-color: var(--iq-primary);}
 .btn-primary:not(:disabled):not(.disabled).active, .btn-primary:not(:disabled):not(.disabled):active, .show>.btn-primary.dropdown-toggle{background-color: var(--iq-primary-hover);border-color: var(--iq-primary-hover);}
@@ -302,7 +302,7 @@ Line Height
 /*----------------------------------------------
 Font Size
 ------------------------------------------------*/
-.font-size-12 { font-size: 12px !important; }
+.font-size-12 { font-size: 13px !important; }
 .font-size-14 { font-size: 14px !important; }
 .font-size-16 { font-size: 16px !important; }
 .font-size-18 { font-size: 18px !important; }
@@ -381,7 +381,7 @@ Card
 /*----------------------------------------------
 Buttons
 ------------------------------------------------*/
-.btn { font-size: 14px; border-radius: 15px; }
+.btn { font-size: 15px; border-radius: 15px; }
 .btn.focus, .btn:focus { box-shadow: none !important; }
 .btn i { margin-right: 5px; }
 .iq-sign-btn { display: inline-block; text-align: center; border: 1px solid transparent; padding: .375rem 1rem; border-radius: 5px; line-height: normal; }
