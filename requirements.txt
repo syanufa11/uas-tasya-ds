@@ -1,4 +1,7 @@
 streamlit>=1.67,<2
+fastapi
+uvicorn[standard]
+scipy
 pandas
 numpy
 altair
