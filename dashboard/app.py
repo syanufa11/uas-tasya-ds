@@ -80,12 +80,17 @@ _dataset_status = "Data siap" if has_active_real_data() else "Menunggu CSV"
 st.html(
     f"""
     <div class="si-server360-topbar" role="banner" aria-label="Baris informasi workspace">
-      <div class="si-server360-breadcrumb">
-        {_title_crumb}
+      <div class="si-server360-start">
+        <div class="si-server360-breadcrumb">
+          {_title_crumb}
+          <p>Halo, selamat kembali</p>
+        </div>
       </div>
-      <div class="si-server360-status" aria-label="Status data: {_dataset_status}">
-        <span class="si-server360-status-dot" aria-hidden="true"></span>
-        <span>{_dataset_status}</span>
+      <div class="si-server360-end">
+        <div class="si-server360-status" aria-label="Status data: {_dataset_status}">
+          <span class="si-server360-status-dot" aria-hidden="true"></span>
+          <span>{_dataset_status}</span>
+        </div>
       </div>
     </div>
     """

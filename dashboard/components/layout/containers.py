@@ -254,7 +254,7 @@ def render_card_header(
     title_color = "#FAFAFA" if is_dark else "#18181B"
     sub_color = "#A1A1AA" if is_dark else "#71717A"
     div_color = "#27272A" if is_dark else "#E4E4E7"
-    glyph = _resolve_card_glyph(icon, title)
+    _resolve_card_glyph(icon, title)
     desc_html = (
         f'<div style="font-size:0.8rem;color:{sub_color};margin-top:6px;line-height:1.45;">'
         f"{escape(description)}</div>"

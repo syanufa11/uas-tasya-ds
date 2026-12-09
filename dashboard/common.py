@@ -25,7 +25,6 @@ from components import (
     render_expandable_panel,
     render_filter_control,
     render_kpi_grid,
-    render_breadcrumb,
     render_page_header,
     render_section_header,
     render_select,

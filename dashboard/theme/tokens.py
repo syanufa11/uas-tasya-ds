@@ -85,30 +85,30 @@ LIGHT_COLORS = ColorTokens(
 )
 
 DARK_COLORS = ColorTokens(
-    primary="#A78BFA",
-    primary_soft="rgba(167, 139, 250, 0.16)",
-    primary_hover="#C4B5FD",
-    secondary="#A1A1AA",
-    accent_cyan="#38BDF8",
-    accent_cyan_bright="#C4B5FD",
-    background="#0C0D10",
-    container="#1B1E24",
-    surface="#14161B",
+    primary="#06B6D4",
+    primary_soft="rgba(6, 182, 212, 0.16)",
+    primary_hover="#22D3EE",
+    secondary="#8B5CF6",
+    accent_cyan="#06B6D4",
+    accent_cyan_bright="#38BDF8",
+    background="#070B12",
+    container="#0F172A",
+    surface="#111827",
     surface_muted="rgba(255, 255, 255, 0.05)",
-    surface_hover="rgba(167, 139, 250, 0.10)",
-    sidebar_bg="#101216",
-    text_primary="#F4F4F5",
-    text_secondary="#A1A1AA",
-    text_muted="#71717A",
-    border="#27272A",
-    border_subtle="rgba(255, 255, 255, 0.08)",
-    success="#4ADE80",
-    warning="#FBBF24",
-    danger="#F87171",
-    info="#38BDF8",
-    violet="#A78BFA",
+    surface_hover="rgba(6, 182, 212, 0.10)",
+    sidebar_bg="#0B0F19",
+    text_primary="#E2E8F0",
+    text_secondary="#94A3B8",
+    text_muted="#64748B",
+    border="#1E293B",
+    border_subtle="rgba(255, 255, 255, 0.07)",
+    success="#10B981",
+    warning="#F59E0B",
+    danger="#F43F5E",
+    info="#3B82F6",
+    violet="#8B5CF6",
     grid="rgba(255, 255, 255, 0.07)",
-    chart_series=("#A78BFA", "#38BDF8", "#4ADE80", "#FBBF24", "#F87171", "#A1A1AA"),
+    chart_series=("#06B6D4", "#8B5CF6", "#10B981", "#3B82F6", "#F43F5E", "#94A3B8"),
 )
 
 # Legacy-compatible named brand palette (used across charts and existing tests)
@@ -130,10 +130,9 @@ class TypographyTokens:
     """Font families, size scale, and weight scale."""
 
     font_sans: str = (
-        "'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "
-        "'Segoe UI', Roboto, sans-serif"
+        "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     )
-    font_mono: str = "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    font_mono: str = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 
     size_xs: str = "0.75rem"     # 12px
     size_sm: str = "0.875rem"    # 14px

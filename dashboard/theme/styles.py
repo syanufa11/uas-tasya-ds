@@ -41,7 +41,6 @@ def build_global_css(mode: ThemeMode | None = None) -> str:
     tag_text = colors.text_primary
     tag_border = colors.border
     card_bg = colors.surface
-    container_bg = colors.container
     card_border = colors.border
     card_hover_border = colors.secondary
     nav_active_bg = colors.surface_hover
@@ -256,30 +255,70 @@ h1, h2, h3, h4 {{
   border-bottom: 0;
 }}
 
-/* Native Streamlit header handles page chrome; this empty workspace bar is unused. */
+/* SERVER360 top navbar: breadcrumb + greeting on the left, workspace status on the right. */
 .si-server360-topbar {{
-  display: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  min-height: 56px;
+  background: {colors.surface};
+  border-bottom: 1px solid {card_border};
+  padding: 0 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}}
+
+.si-server360-start {{
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
 }}
 
 .si-server360-breadcrumb {{
   display: flex;
-  align-items: center;
-  gap: 0.55rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
   min-width: 0;
   color: {colors.text_muted};
-  font-size: 0.82rem;
   letter-spacing: 0;
 }}
 
 .si-server360-breadcrumb strong {{
   overflow: hidden;
   color: {colors.text_primary};
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin: 0;
+}}
+
+.si-server360-breadcrumb p {{
+  color: {colors.text_muted};
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 30ch;
 }}
 
 .si-server360-breadcrumb-separator {{
   opacity: 0.65;
+}}
+
+.si-server360-end {{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: none;
 }}
 
 .si-server360-status {{
@@ -290,6 +329,7 @@ h1, h2, h3, h4 {{
   color: {colors.text_secondary};
   font-size: 0.78rem;
   letter-spacing: 0;
+  padding-top: 0.06rem;
 }}
 
 .si-server360-status-dot {{
@@ -298,6 +338,20 @@ h1, h2, h3, h4 {{
   border-radius: 999px;
   background: {colors.success};
   box-shadow: 0 0 0 4px color-mix(in srgb, {colors.success} 16%, transparent);
+}}
+
+@media (max-width: 768px) {{
+  .si-server360-topbar {{
+    padding: 0 0.875rem;
+    height: 52px;
+    min-height: 52px;
+  }}
+  .si-server360-breadcrumb p {{
+    display: none;
+  }}
+  [data-testid="stMainBlockContainer"] {{
+    padding-top: 3.75rem;
+  }}
 }}
 
 /* Native Streamlit navigation approximates the SERVER360 300px desktop sidebar. */
@@ -339,11 +393,11 @@ h1, h2, h3, h4 {{
   .si-server360-topbar {{
     left: 0;
     right: 0;
-    height: 64px;
-    padding: 0 0.875rem 0 3.75rem;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 0.875rem;
   }}
 
-  .si-server360-breadcrumb-root,
   .si-server360-breadcrumb-separator,
   .si-server360-status {{
     display: none;
@@ -382,14 +436,17 @@ footer,
 /* Matte editorial card surfaces with crisp 1px structural hairline */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   background: {card_bg};
-  border-radius: 0.75rem;
-  border-color: {card_border};
-  box-shadow: none;
-  transition: border-color var(--si-motion-fast) var(--si-motion-ease);
+  border-radius: 0.9375rem;
+  border: 1px solid {card_border};
+  box-shadow: {SHADOWS.xs};
+  transition:
+    border-color var(--si-motion-fast) var(--si-motion-ease),
+    box-shadow var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 [data-testid="stVerticalBlockBorderWrapper"]:hover {{
   border-color: {card_hover_border};
+  box-shadow: {SHADOWS.sm};
 }}
 
 /* Tight, clean header & divider spacing inside bordered cards */
@@ -1030,8 +1087,8 @@ img[data-testid="stLogo"] {{
   background-color: {tab_track_bg} !important;
   border: 1px solid {tab_track_border} !important;
   border-radius: 0.75rem !important;
-  padding: 0.25rem !important;
-  gap: 0.2rem !important;
+  padding: 0.2rem !important;
+  gap: 0.15rem !important;
   width: fit-content !important;
 }}
 
@@ -1043,8 +1100,8 @@ img[data-testid="stLogo"] {{
   border: 1px solid transparent !important;
   border-radius: 0.5rem !important;
   font-size: 0.78rem !important;
-  font-weight: 500 !important;
-  padding: 0.45rem 1rem !important;
+  font-weight: 600 !important;
+  padding: 0.4rem 0.95rem !important;
   box-shadow: none !important;
   transition:
     background-color var(--si-motion-fast) var(--si-motion-ease),
@@ -1055,7 +1112,7 @@ img[data-testid="stLogo"] {{
 [data-testid="stSegmentedControl"] button:hover,
 [data-testid="stButtonGroup"] button:hover,
 [data-testid="stBaseButton-segmented_control"]:hover {{
-  background-color: transparent !important;
+  background-color: {tab_active_bg} !important;
   color: {tab_active_text} !important;
 }}
 
@@ -1066,11 +1123,11 @@ img[data-testid="stLogo"] {{
 [data-testid="stSegmentedControl"] button[data-testid="stBaseButton-segmented_controlActive"],
 [data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
 [data-testid="stButtonGroup"] button[kind="segmented_controlActive"] {{
-  background-color: {tab_active_bg} !important;
-  color: {tab_active_text} !important;
-  border: 1px solid {tab_active_border} !important;
-  border-radius: 0.45rem !important;
-  font-weight: 500 !important;
+  background-color: {colors.primary} !important;
+  color: #FFFFFF !important;
+  border: 1px solid {colors.primary} !important;
+  border-radius: 0.5rem !important;
+  font-weight: 600 !important;
   box-shadow: {tab_active_shadow} !important;
 }}
 
@@ -1092,10 +1149,10 @@ img[data-testid="stLogo"] {{
 [data-baseweb="tab"] {{
   background-color: transparent !important;
   color: {tab_inactive_text} !important;
-  border-radius: 0.45rem !important;
-  padding: 0.35rem 0.85rem !important;
-  font-size: 0.875rem !important;
-  font-weight: 500 !important;
+  border-radius: 0.5rem !important;
+  padding: 0.4rem 0.95rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
   border: 1px solid transparent !important;
   transition:
     background-color var(--si-motion-fast) var(--si-motion-ease),
@@ -1104,15 +1161,15 @@ img[data-testid="stLogo"] {{
 }}
 
 [data-baseweb="tab"]:hover {{
-  background-color: transparent !important;
+  background-color: {tab_active_bg} !important;
   color: {tab_active_text} !important;
 }}
 
 [data-baseweb="tab"][aria-selected="true"] {{
-  background-color: {tab_active_bg} !important;
-  color: {tab_active_text} !important;
-  border: 1px solid {tab_active_border} !important;
-  font-weight: 500 !important;
+  background-color: {colors.primary} !important;
+  color: #FFFFFF !important;
+  border: 1px solid {colors.primary} !important;
+  font-weight: 600 !important;
   box-shadow: {tab_active_shadow} !important;
 }}
 

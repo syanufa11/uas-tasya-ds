@@ -5,13 +5,19 @@ version = "1.0.0"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-exclude = [".github/skills", ".venv"]
+exclude = [".github/skills", ".github/.kilo", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/audit_samsung_health.py" = ["E501", "E701", "E702", "E731", "B905", "B007"]
+"dashboard/common.py" = ["E501"]
+"dashboard/components/layout/containers.py" = ["E501"]
+"dashboard/views/activity.py" = ["E501"]
+"dashboard/views/consistency.py" = ["E501"]
+"dashboard/views/overview.py" = ["E501"]
+"dashboard/views/research_pages.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

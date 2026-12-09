@@ -1,6 +1,0 @@
-streamlit>=1.67,<2
-pandas
-numpy
-altair
-plotly>=6,<7
-scikit-learn==1.7.2

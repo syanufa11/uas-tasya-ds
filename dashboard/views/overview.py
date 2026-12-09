@@ -1,4 +1,4 @@
-"""Executive Overview & Key Research Findings (landing page aligned with final presentation)."""
+"""Executive Overview & Key Research Findings (landing page aligned with SERVER360 template)."""
 
 from __future__ import annotations
 
@@ -7,29 +7,26 @@ import streamlit as st
 from common import (
     analysis_data,
     empty_state,
-    format_date_id,
     has_uploaded_dataset,
+    metric_cards,
     require_active_dataset,
     section_header,
     setup,
 )
 from sot import compute_correlations, correlation_strength_label
-from ui_components import render_data_explorer
+from ui_components import KPIItem, render_data_explorer
+
 from views import stages
 
+
 def _format_number(value: float, decimals: int = 1) -> str:
-    """Format a finite number using Indonesian decimal and thousands separators."""
     if pd.isna(value):
         return "—"
     return f"{value:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def render() -> None:
-    """Render the research overview: problem, objectives, KPIs, key findings, and data explorer."""
-    setup(
-        "Ringkasan Penelitian",
-        "Ringkasan pola tidur, aktivitas fisik, dan evaluasi prediksi.",
-    )
+    setup("Ringkasan Penelitian", "Ringkasan pola tidur, aktivitas fisik, dan evaluasi prediksi.")
 
     if not require_active_dataset():
         return
@@ -44,86 +41,67 @@ def render() -> None:
     median_min = float(sleep_df["sleep_duration_minutes"].median()) if not sleep_df.empty else 0.0
     mean_steps = float(df["step_count"].mean()) if df["step_count"].notna().any() else float("nan")
     coverage_pct = (len(sleep_df) / len(df) * 100.0) if len(df) else 0.0
-    pair_n, pearson_r, _spearman_rho = compute_correlations(
-        df, "step_count", "sleep_duration_minutes"
-    )
-    grouped = df.groupby("is_weekend").agg(
-        sleep_mean=("sleep_duration_minutes", "mean"),
-        step_mean=("step_count", "mean"),
-    )
-    weekday_group = grouped.loc[False] if False in grouped.index else None
-    weekend_group = grouped.loc[True] if True in grouped.index else None
+    pair_n, pearson_r, _ = compute_correlations(df, "step_count", "sleep_duration_minutes")
 
-    if weekday_group is not None and weekend_group is not None:
-        sleep_difference = weekend_group["sleep_mean"] - weekday_group["sleep_mean"]
-        step_difference = weekend_group["step_mean"] - weekday_group["step_mean"]
-        sleep_direction = (
-            "lebih panjang"
-            if sleep_difference > 0
-            else "lebih pendek" if sleep_difference < 0 else "sama panjang"
-        )
-        step_direction = (
-            "lebih banyak"
-            if step_difference > 0
-            else "lebih sedikit" if step_difference < 0 else "sama banyak"
-        )
-        schedule_summary = (
-            f"Rata-rata catatan tidur akhir pekan {sleep_direction} "
-            f"{_format_number(abs(sleep_difference))} menit; jumlah langkahnya "
-            f"{step_direction} {_format_number(abs(step_difference), 0)} per hari. "
-            "Perbedaan ini bersifat deskriptif."
-        )
-    else:
-        schedule_summary = "Perbandingan hari kerja dan akhir pekan belum tersedia."
-    correlation_summary = (
-        f"Pada {pair_n} hari lengkap, langkah dan durasi tidur berhubungan "
-        f"{correlation_strength_label(pearson_r)} (r = {_format_number(pearson_r, 2)}). "
-        "Hubungan ini tidak menunjukkan sebab-akibat."
-        if pearson_r is not None
-        else f"Hubungan belum dapat dihitung ({pair_n} hari dengan data lengkap)."
+    weekday = df[~df["is_weekend"].astype(bool)]
+    weekend = df[df["is_weekend"].astype(bool)]
+    sleep_diff = (weekend["sleep_duration_minutes"].mean() - weekday["sleep_duration_minutes"].mean()) if not weekday.empty and not weekend.empty else 0.0
+    step_diff = (weekend["step_count"].mean() - weekday["step_count"].mean()) if not weekday.empty and not weekend.empty else 0.0
+
+    sleep_series = sleep_df["sleep_duration_minutes"].dropna().tail(12).tolist()
+    steps_series = df["step_count"].dropna().tail(12).tolist()
+    active_series = df["active_time_minutes"].dropna().tail(12).tolist()
+    mean_active = (
+        float(df["active_time_minutes"].mean())
+        if df["active_time_minutes"].notna().any()
+        else float("nan")
     )
 
-    k1, k2, k3 = st.columns(3, gap="medium")
-    with k1, st.container(border=True):
-        st.metric(
-            "Rata-rata durasi tidur",
-            f"{_format_number(mean_min, 0)} menit",
-            delta=f"Median {_format_number(median_min, 0)} menit",
-            delta_description="",
-            delta_color="off",
-            border=False,
-        )
-    with k2, st.container(border=True):
-        st.metric(
-            "Rata-rata langkah",
-            f"{_format_number(mean_steps, 0)} langkah/hari",
-            delta="Rata-rata per hari",
-            delta_description="",
-            delta_color="off",
-            border=False,
-        )
-    with k3, st.container(border=True):
-        st.metric(
-            "Catatan tidur terisi",
-            f"{coverage_pct:.1f}%",
-            delta=f"{len(sleep_df)} dari {len(df)} hari",
-            delta_description="",
-            delta_color="off",
-            border=False,
-        )
+    metric_cards([
+        KPIItem(
+            label="Rata-rata durasi tidur",
+            value=f"{_format_number(mean_min, 0)} mnt",
+            caption=f"Median {_format_number(median_min, 0)} mnt",
+            chart_data=sleep_series,
+            chart_type="area",
+            accent="emerald",
+            help_text="Rata-rata durasi tidur per hari dalam rentang filter aktif.",
+        ),
+        KPIItem(
+            label="Rata-rata langkah harian",
+            value=f"{_format_number(mean_steps, 0)}",
+            caption="langkah per hari",
+            chart_data=steps_series,
+            chart_type="area",
+            accent="cyan",
+            help_text="Rata-rata jumlah langkah harian dalam rentang filter aktif.",
+        ),
+        KPIItem(
+            label="Waktu aktif rata-rata",
+            value=f"{_format_number(mean_active, 1)} mnt",
+            caption="per hari",
+            chart_data=active_series,
+            chart_type="area",
+            accent="blue",
+            help_text="Rata-rata waktu aktif harian dalam rentang filter aktif.",
+        ),
+        KPIItem(
+            label="Cakupan observasi tidur",
+            value=f"{coverage_pct:.1f}%",
+            caption=f"{len(sleep_df)} / {len(df)} hari",
+            progress=coverage_pct / 100.0,
+            help_text="Persentase hari dengan catatan durasi tidur yang tersedia.",
+        ),
+    ])
 
-    # 3. Ringkasan temuan dihitung dari file aktif dan filter yang sama.
-    section_header(
-        "Temuan utama",
-        "Perbandingan hari kerja dan akhir pekan serta hubungan aktivitas dengan tidur.",
-    )
+    section_header("Temuan utama", "Perbandingan hari kerja dan akhir pekan serta hubungan aktivitas dengan tidur.")
     f1, f2 = st.columns(2, gap="medium")
     with f1:
         st.markdown("**Hari kerja dan akhir pekan**")
-        st.write(schedule_summary)
+        st.write(f"Rata-rata catatan tidur akhir pekan {'lebih panjang' if sleep_diff>0 else 'lebih pendek'} {_format_number(abs(sleep_diff))} menit; jumlah langkahnya {'lebih banyak' if step_diff>0 else 'lebih sedikit'} {_format_number(abs(step_diff),0)} per hari. Perbedaan ini bersifat deskriptif.")
     with f2:
         st.markdown("**Langkah dan durasi tidur**")
-        st.write(correlation_summary)
+        st.write(f"Pada {pair_n} hari lengkap, langkah dan durasi tidur berhubungan {correlation_strength_label(pearson_r)} (r = {_format_number(pearson_r,2) if pearson_r is not None else '—'}). Hubungan ini tidak menunjukkan sebab-akibat.")
 
     if not has_uploaded_dataset():
         benchmark = stages._load_model_results()
@@ -131,32 +109,15 @@ def render() -> None:
         if model_rows:
             best = min(model_rows, key=lambda row: row["Test MAE (menit)"])
             st.markdown("#### Uji prediksi")
-            st.write(
-                f"Audit data lolos. Evaluasi berurutan memakai {benchmark.get('train_samples', 0)} "
-                f"hari latih dan {benchmark.get('test_samples', 0)} hari uji. "
-                f"{best['Model']} mencatat MAE terendah: "
-                f"**{_format_number(best['Test MAE (menit)'], 2)} menit** "
-                f"(R² {best['Test R2']:.3f}). Daya jelasnya rendah; rincian ada di "
-                "halaman Data & Kesimpulan."
-            )
+            st.write(f"Audit data lolos. Evaluasi berurutan memakai {benchmark.get('train_samples',0)} hari latih dan {benchmark.get('test_samples',0)} hari uji. {best['Model']} mencatat MAE terendah: **{_format_number(best['Test MAE (menit)'],2)} menit** (R² {best['Test R2']:.3f}). Daya jelasnya rendah.")
 
-    # 4. Unified Data Explorer (ONLY explorer in the entire app)
     with st.expander("Catatan harian dan unduhan", icon=":material/table_view:"):
         render_data_explorer(
             df,
             key_prefix="overview",
             title="Jelajahi catatan harian",
             description="Cari tanggal, pilih kolom, atau unduh CSV sesuai filter aktif.",
-            default_columns=[
-                "date",
-                "weekday",
-                "sleep_duration_minutes",
-                "bedtime_hour",
-                "wake_hour",
-                "step_count",
-                "active_time_minutes",
-                "is_weekend",
-            ],
+            default_columns=["date","weekday","sleep_duration_minutes","bedtime_hour","wake_hour","step_count","active_time_minutes","is_weekend"],
             filename="samsung_health_filtered.csv",
             alt="Tabel eksplorasi dataset Samsung Health sesuai filter aktif",
         )
