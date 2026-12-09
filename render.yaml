@@ -2,5 +2,8 @@ services:
   - type: web
     name: sleep-insights
     runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn web.main:app --host 0.0.0.0 --port $PORT
