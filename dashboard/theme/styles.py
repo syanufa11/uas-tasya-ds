@@ -1204,20 +1204,36 @@ img[data-testid="stLogo"] {{
 
 /* Reusable Skeleton Loader animation */
 @keyframes si-shimmer {{
-  0% {{ background-position: 200% 0; }}
-  100% {{ background-position: -200% 0; }}
+  0% {{ background-position: 150% 0; }}
+  100% {{ background-position: -150% 0; }}
 }}
 
 .si-skeleton {{
   background: linear-gradient(
-    90deg,
-    var(--si-surface-muted) 25%,
-    var(--si-surface-hover) 50%,
-    var(--si-surface-muted) 75%
+    105deg,
+    rgba(78, 55, 178, 0.055) 25%,
+    rgba(78, 55, 178, 0.12) 45%,
+    rgba(78, 55, 178, 0.055) 65%
   );
-  background-size: 200% 100%;
-  animation: si-shimmer 1.4s ease-in-out infinite;
-  border-radius: var(--si-radius-sm);
+  background-size: 250% 100%;
+  animation: si-shimmer 1.8s linear infinite;
+  border-radius: 6px;
+}}
+
+.si-skeleton-kpi-grid,
+.si-skeleton-two-col,
+.si-skeleton-stage-grid {{
+  min-width: 0;
+}}
+
+@media (max-width: 760px) {{
+  .si-skeleton-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
+  .si-skeleton-two-col {{ grid-template-columns: minmax(0, 1fr) !important; }}
+  .si-skeleton-stage-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
+}}
+
+@media (max-width: 480px) {{
+  .si-skeleton-stage-grid {{ grid-template-columns: minmax(0, 1fr) !important; }}
 }}
 
 /* Reusable Avatar circle */

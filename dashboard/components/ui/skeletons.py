@@ -69,7 +69,8 @@ def _kpi_row_html(count: int = 4, *, with_sparkline: bool = False) -> str:
             """
         )
     return (
-        f'<div style="display:grid;grid-template-columns:repeat({count},minmax(0,1fr));'
+        f'<div class="si-skeleton-kpi-grid" '
+        f'style="display:grid;grid-template-columns:repeat({count},minmax(0,1fr));'
         f'gap:0.9rem;margin-bottom:1.1rem;" aria-hidden="true">{"".join(cards)}</div>'
     )
 
@@ -168,7 +169,8 @@ def _tabs_bar_html(count: int = 3, *, with_right_toggle: bool = False) -> str:
 
 def _two_col_html(left: str, right: str, *, ratio: str = "1fr 1fr") -> str:
     return (
-        f'<div style="display:grid;grid-template-columns:{ratio};gap:1rem;margin-bottom:1rem;" '
+        f'<div class="si-skeleton-two-col" '
+        f'style="display:grid;grid-template-columns:{ratio};gap:1rem;margin-bottom:1rem;" '
         f'aria-hidden="true">{left}{right}</div>'
     )
 
@@ -346,7 +348,8 @@ def _render_ten_stages_grid_skeleton() -> str:
             """
         )
     grid = (
-        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;" '
+        '<div class="si-skeleton-stage-grid" '
+        'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;" '
         f'aria-hidden="true">{"".join(cards)}</div>'
     )
     return _page_header_html() + grid
@@ -444,7 +447,7 @@ def render_page_skeleton(page_key: str) -> None:
     st.html(markup)
 
 
-def show_page_skeleton_on_transition(page_key: str, *, duration_s: float = 0.25) -> None:
+def show_page_skeleton_on_transition(page_key: str, *, duration_s: float = 0.4) -> None:
     """Display the exact page skeleton briefly when navigating to a new page or sub-view."""
     effective_key = resolve_page_skeleton_key(page_key)
     last_key = st.session_state.get("_skeleton_last_view_key")

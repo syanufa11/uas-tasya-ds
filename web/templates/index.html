@@ -10,6 +10,54 @@
       <link rel="stylesheet" href="/static/css/style.css">
       <link rel="stylesheet" href="/static/css/responsive.css">
       <style>
+         @keyframes web-skeleton-shimmer { to { background-position: -200% 0; } }
+         .web-skeleton { background: linear-gradient(100deg, #f1eff8 25%, #faf9fd 45%, #f1eff8 65%); background-size: 200% 100%; animation: web-skeleton-shimmer 1.5s ease-in-out infinite; border-radius: 8px; }
+         .web-skeleton-card { padding: 20px; border: 1px solid #e8e5f0; border-radius: 12px; background: #fff; }
+         .web-skeleton-line { height: 13px; margin-bottom: 12px; }
+         .web-skeleton-title { width: 42%; height: 20px; margin-bottom: 16px; }
+         .web-skeleton-hero { min-height: 205px; padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+         .web-skeleton-grid { display: grid; gap: 16px; margin-bottom: 16px; }
+         .web-skeleton-overview { grid-template-columns: 2fr 1fr; }
+         .web-skeleton-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+         .web-skeleton-charts { grid-template-columns: 1.5fr 1fr; }
+         .web-skeleton-chart { height: 230px; margin-top: 18px; }
+         .web-skeleton-table { height: 250px; }
+         @media (max-width: 767px) { .web-skeleton-overview, .web-skeleton-charts { grid-template-columns: 1fr; } .web-skeleton-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+         @media (prefers-reduced-motion: reduce) { .web-skeleton { animation: none; } }
+         #content-page #emptyDatasetState { display: block; width: auto; max-width: none; margin: 20px 0 0 !important; padding: 18px 24px; border: 1px solid #e6e0f5; border-radius: 16px; background: linear-gradient(135deg, #fff, #f7f5fd); color: #352879; font-weight: 500; box-shadow: 0 4px 16px rgba(53, 40, 121, .06); }
+         .dataset-empty::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 2px 0; border-radius: 50%; background: #4e37b2; }
+         .summary-topbar { padding-left: 18px; }
+         .summary-topbar .iq-navbar-custom { padding: 12px 15px 12px 0; }
+         .summary-topbar .iq-menu-bt { display: none !important; }
+         .summary-topbar .iq-search-bar { flex: 1 1 auto; width: auto; min-width: 0; padding: 0 15px; margin: 0; }
+         .summary-topbar .summary-heading h5 { font-size: 18px; }
+         .summary-topbar .summary-subtitle { display: block; margin: 3px 0 0; font-size: 13px; }
+         .summary-topbar .summary-controls { flex: 0 0 auto; gap: 8px; }
+         .summary-topbar #btnUploadCsv { white-space: nowrap; }
+         .summary-topbar #dayFilter { position: relative; width: 132px; min-width: 132px; height: 40px; padding: 0 28px 0 14px; border: 1px solid #d9d3ed; border-radius: 9px; background: #fff; color: #352879; font-size: 15px; text-align: left; box-shadow: 0 2px 8px rgba(53, 40, 121, .05); }
+         .summary-topbar #dayFilter::after { content: ""; position: absolute; right: 13px; width: 7px; height: 7px; margin: -4px 0 0; border: solid #4e37b2; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); vertical-align: middle; transition: transform .18s ease; }
+         .summary-topbar #dayFilter[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 0; }
+         .summary-topbar .summary-controls .nav-item { margin: 0 !important; }
+         .summary-topbar .summary-controls .badge { display: inline-flex; height: 40px; align-items: center; }
+         .summary-topbar #btnUploadCsv { height: 40px; padding: 0 14px; border-radius: 9px; }
+         .summary-topbar #dayFilter:focus { border-color: #4e37b2; box-shadow: 0 0 0 3px rgba(78, 55, 178, .12); }
+         .summary-topbar .day-filter-menu { min-width: 100%; padding: 6px; border: 1px solid #e6e0f5; border-radius: 9px; box-shadow: 0 8px 22px rgba(40, 35, 75, .14); }
+         .summary-topbar .day-filter-menu .dropdown-item { padding: 9px 12px; border-radius: 6px; color: #343b50; }
+         .summary-topbar .day-filter-menu .dropdown-item:hover, .summary-topbar .day-filter-menu .dropdown-item.active { background: #f0edfa; color: #4e37b2; }
+         @media (max-width: 991.98px) {
+            .summary-topbar .navbar { flex-wrap: wrap; }
+            .summary-topbar .iq-search-bar { flex: 1 1 auto; min-width: 0; }
+            .summary-topbar .collapse.navbar-collapse { flex-basis: 100%; }
+            .summary-topbar .summary-controls { justify-content: flex-end; padding: 10px 0 2px; }
+         }
+         @media (max-width: 575.98px) {
+            .summary-topbar .iq-navbar-custom { padding: 10px 15px 10px 0; }
+            .summary-topbar .summary-controls { justify-content: flex-start; flex-wrap: wrap; }
+         }
+         .summary-topbar .summary-controls { list-style: none; }
+         #content-page { padding-top: 112px; }
+         #content-page .content-body { margin-top: 20px; }
+         #pageSkeleton { margin-top: 20px; }
          .dropdown-toggle::after { transition: transform .15s ease-in-out; }
          .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
          .content-body > [class*="col-"] { margin-bottom: 20px; }
@@ -96,7 +144,7 @@
          <!-- Sidebar END -->
 
          <!-- TOP Nav Bar -->
-         <div class="iq-top-navbar">
+         <div class="iq-top-navbar summary-topbar">
             <div class="iq-navbar-custom">
                <nav class="navbar navbar-expand-lg navbar-light p-0">
                   <div class="iq-menu-bt d-flex align-items-center">
@@ -112,33 +160,34 @@
                      </div>
                   </div>
                   <div class="iq-search-bar">
-                     <div class="d-flex align-items-center">
+                     <div class="summary-heading">
                         <h5 class="mb-0 font-weight-bold text-dark">Ringkasan Penelitian</h5>
-                        <span class="text-muted ml-3 font-size-12 d-none d-md-inline">Pola Tidur &amp; Aktivitas Harian</span>
+                        <span class="summary-subtitle text-muted">Pola Tidur &amp; Aktivitas Harian</span>
                      </div>
                   </div>
                   <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                     <ul class="navbar-nav ml-auto navbar-list align-items-center">
-                        <li class="nav-item mr-2">
+                     <ul class="navbar-nav ml-auto navbar-list align-items-center summary-controls">
+                        <li class="nav-item mr-3">
+                           <div class="dropdown">
+                              <button id="dayFilter" type="button" class="btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-value="all">Semua Hari</button>
+                              <div id="dayFilterMenu" class="dropdown-menu day-filter-menu">
+                                 <button type="button" class="dropdown-item active" data-day-type="all">Semua Hari</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekday">Hari Kerja</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekend">Akhir Pekan</button>
+                              </div>
+                           </div>
+                        </li>
+                        <li class="nav-item">
+                           <span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Belum ada dataset</span>
+                        </li>
+                        <li class="nav-item">
                            <input type="file" id="csvUploadInput" accept=".csv" class="d-none">
                            <button type="button" id="btnUploadCsv" class="btn btn-sm btn-primary">
                               <i class="las la-upload mr-1"></i>Upload CSV
                            </button>
                         </li>
-                        <li class="nav-item mr-2">
-                           <button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke dataset default">
-                              Reset
-                           </button>
-                        </li>
-                        <li class="nav-item mr-3">
-                           <select id="dayFilter" class="form-control form-control-sm">
-                              <option value="all">Semua Hari</option>
-                              <option value="weekday">Hari Kerja</option>
-                              <option value="weekend">Akhir Pekan</option>
-                           </select>
-                        </li>
                         <li class="nav-item">
-                           <span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Data Siap</span>
+                           <button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary d-none" title="Hapus dataset yang diunggah">Reset</button>
                         </li>
                      </ul>
                   </div>
@@ -150,7 +199,21 @@
          <!-- Page Content -->
          <div id="content-page" class="content-page">
             <div class="container-fluid">
-               <div class="row content-body">
+               <div id="pageSkeleton" class="web-page-skeleton d-none" aria-hidden="true">
+                  <div class="web-skeleton-grid web-skeleton-overview">
+                     <div class="web-skeleton-card web-skeleton-hero"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-line" style="width:78%"></div><div class="web-skeleton web-skeleton-line" style="width:58%"></div></div>
+                     <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-line" style="width:90%"></div><div class="web-skeleton web-skeleton-line" style="width:68%"></div><div class="web-skeleton web-skeleton-title" style="margin-top:24px"></div><div class="web-skeleton web-skeleton-line" style="width:84%"></div></div>
+                  </div>
+                  <div class="web-skeleton-grid web-skeleton-kpis">
+                     <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-line" style="width:72%"></div><div class="web-skeleton web-skeleton-title" style="width:55%;height:30px;margin-top:20px"></div><div class="web-skeleton web-skeleton-line" style="width:88%"></div></div>
+                     <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-line" style="width:72%"></div><div class="web-skeleton web-skeleton-title" style="width:55%;height:30px;margin-top:20px"></div><div class="web-skeleton web-skeleton-line" style="width:88%"></div></div>
+                     <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-line" style="width:72%"></div><div class="web-skeleton web-skeleton-title" style="width:55%;height:30px;margin-top:20px"></div><div class="web-skeleton web-skeleton-line" style="width:88%"></div></div>
+                     <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-line" style="width:72%"></div><div class="web-skeleton web-skeleton-title" style="width:55%;height:30px;margin-top:20px"></div><div class="web-skeleton web-skeleton-line" style="width:88%"></div></div>
+                  </div>
+                  <div class="web-skeleton-grid web-skeleton-charts"><div class="web-skeleton-card"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-chart"></div></div><div class="web-skeleton-card"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-chart"></div></div></div>
+                  <div class="web-skeleton-card"><div class="web-skeleton web-skeleton-table"></div></div>
+               </div>
+               <div class="row content-body d-none">
                   <!-- Welcome Banner -->
                   <div class="col-lg-8">
                      <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-bg-danger">
@@ -349,9 +412,21 @@
             <div class="modal-footer"><button id="uploadCancel" type="button" class="btn btn-outline-secondary" data-dismiss="modal">Batal</button><button id="uploadNext" type="button" class="btn btn-primary">Next</button><button id="uploadApply" type="button" class="btn btn-success d-none">Terapkan ke dashboard</button></div>
          </div></div>
       </div>
+      <div id="appToast" class="alert shadow" role="status" aria-live="polite" style="display:none; position:fixed; top:24px; right:24px; z-index:1100; min-width:280px; max-width:min(420px, calc(100vw - 32px)); border:0; border-radius:12px;"></div>
       <script>
          let pendingUploadToken = null, uploadCleanNotes = [], uploadPreviewRows = [], uploadPreviewPage = 1;
          const hiddenUploadColumns = new Set(), uploadPageSize = 8;
+         let toastTimer;
+         function showToast(message, type = 'info') {
+            const toast = document.getElementById('appToast');
+            const success = type === 'success';
+            toast.className = 'alert shadow';
+            toast.style.cssText = 'display:flex;align-items:center;position:fixed;top:24px;right:24px;z-index:1100;min-width:280px;max-width:min(420px, calc(100vw - 32px));margin:0;padding:14px 12px 14px 18px;border:0;border-radius:12px;background:#fff;color:#343b50;box-shadow:0 8px 28px rgba(40,35,75,.18)';
+            toast.innerHTML = `<span aria-hidden="true" style="display:inline-flex;flex:0 0 24px;align-items:center;justify-content:center;width:24px;height:24px;margin-right:10px;border-radius:50%;background:${success ? '#e8f5e9' : type === 'danger' ? '#fdecea' : '#f0edfa'};color:${success ? '#198754' : type === 'danger' ? '#dc3545' : '#4e37b2'};font-weight:700">${success ? '&#10003;' : type === 'danger' ? '!' : 'i'}</span><span style="flex:1">${escapeCell(message)}</span><button type="button" aria-label="Tutup notifikasi" style="margin-left:12px;padding:0 4px;border:0;background:transparent;color:#7b8190;font-size:22px;line-height:1;cursor:pointer">&times;</button>`;
+            toast.querySelector('button').addEventListener('click', () => { clearTimeout(toastTimer); toast.style.display = 'none'; });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4000);
+         }
          function escapeCell(value) { if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) value = value.toLocaleString('id-ID', {minimumFractionDigits:2, maximumFractionDigits:2}); const el = document.createElement('span'); el.textContent = value ?? '—'; return el.innerHTML; }
          function displayCell(column, value) {
             if (value == null) return '—';
@@ -389,7 +464,7 @@
          async function previewUpload(file) {
             const res = await fetch('/api/upload-csv', { method: 'POST', body: await file.text() });
             const out = await res.json();
-            if (!res.ok) { alert(out.error || 'CSV tidak lolos validasi.'); return; }
+            if (!res.ok) { showToast(out.error || 'CSV tidak lolos validasi.', 'danger'); return; }
             pendingUploadToken = out.token; uploadCleanNotes = out.notes;
             document.getElementById('uploadModalTitle').textContent = `Preview CSV — ${out.rows} baris`;
             document.getElementById('uploadRawStep').classList.remove('d-none');
@@ -407,7 +482,7 @@
          });
          document.getElementById('uploadApply').addEventListener('click', async () => {
             const res = await fetch('/api/confirm-csv', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({token: pendingUploadToken}) });
-            const out = await res.json(); if (!res.ok) { alert(out.error || 'Gagal menerapkan CSV.'); return; }
+            const out = await res.json(); if (!res.ok) { showToast(out.error || 'Gagal menerapkan CSV.', 'danger'); return; }
             $('#uploadPreviewModal').modal('hide'); document.getElementById('dataStatusBadge').textContent = `CSV tervalidasi: ${out.rows} baris`;
             localStorage.setItem('sleepInsightsDataset', JSON.stringify({source:'upload', rows:out.rows}));
             window.location.href = '/?dataset_updated=1';
@@ -486,8 +561,29 @@
             };
          }
          async function loadOverview(dayType = "all") {
+            const skeleton = document.getElementById("pageSkeleton");
+            const skeletonTimer = setTimeout(() => skeleton.classList.remove("d-none"), 150);
+            document.querySelector("#content-page .row").classList.add("d-none");
+            document.getElementById("emptyDatasetState")?.remove();
             const res = await fetch(`/api/dashboard-data?day_type=${dayType}`);
+            clearTimeout(skeletonTimer);
+            skeleton.classList.add("d-none");
+            if (!res.ok) {
+               document.getElementById("dataStatusBadge").textContent = "Belum ada dataset";
+               document.getElementById("btnResetCsv").classList.add("d-none");
+               document.querySelector("#content-page .row").classList.add("d-none");
+               let empty = document.getElementById("emptyDatasetState");
+               if (!empty) {
+                  empty = document.createElement("div"); empty.id = "emptyDatasetState";
+                  empty.className = "dataset-empty text-center mt-3";
+                  empty.textContent = "Belum ada dataset. Unggah CSV untuk melihat ringkasan.";
+                  document.querySelector("#content-page .container-fluid").append(empty);
+               }
+               return;
+            }
+            document.querySelector("#content-page .row").classList.remove("d-none");
             const data = await res.json();
+            document.getElementById("btnResetCsv").classList.remove("d-none");
             const k = data.kpis;
             document.getElementById("dataStatusBadge").textContent = data.source_label || "Data Siap";
             document.getElementById("heroDesc").innerHTML =
@@ -535,16 +631,31 @@
             sleepChart.render();
          }
 
-         document.getElementById("dayFilter").addEventListener("change", (e) => loadOverview(e.target.value));
+         document.getElementById("dayFilterMenu").addEventListener("click", e => {
+            const option = e.target.closest("[data-day-type]");
+            if (!option) return;
+            const filter = document.getElementById("dayFilter");
+            filter.dataset.value = option.dataset.dayType;
+            filter.firstChild.textContent = option.textContent;
+            document.querySelectorAll("#dayFilterMenu .dropdown-item").forEach(item => item.classList.toggle("active", item === option));
+            loadOverview(filter.dataset.value);
+         });
          document.getElementById("btnUploadCsv").addEventListener("click", () => {
             document.getElementById("csvUploadInput").click();
          });
          document.getElementById("btnResetCsv").addEventListener("click", async () => {
-            await fetch("/api/reset-csv", { method: "POST" });
+            const response = await fetch("/api/reset-csv", { method: "POST" });
+            if (!response.ok) { showToast('Gagal mengembalikan dataset default.', 'danger'); return; }
             localStorage.removeItem('sleepInsightsDataset');
-            document.getElementById("dataStatusBadge").textContent = "Data Siap";
-            loadOverview(document.getElementById("dayFilter").value);
+            document.getElementById("dataStatusBadge").textContent = "Belum ada dataset";
+            await loadOverview(document.getElementById("dayFilter").dataset.value);
+            showToast('Dataset berhasil dikembalikan ke data default.', 'success');
          });
+         const pageParams = new URLSearchParams(location.search);
+         if (pageParams.has('dataset_updated')) {
+            showToast('CSV berhasil diterapkan ke dashboard.', 'success');
+            history.replaceState(null, '', location.pathname);
+         }
          loadOverview();
       </script>
       <script type="module">

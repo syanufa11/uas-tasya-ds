@@ -9,6 +9,51 @@
       <link rel="stylesheet" href="/static/css/typography.css">
       <link rel="stylesheet" href="/static/css/style.css">
       <link rel="stylesheet" href="/static/css/responsive.css">
+      <style>
+         @keyframes web-skeleton-shimmer { to { background-position: -200% 0; } }
+         .web-skeleton { background: linear-gradient(100deg, #f1eff8 25%, #faf9fd 45%, #f1eff8 65%); background-size: 200% 100%; animation: web-skeleton-shimmer 1.5s ease-in-out infinite; border-radius: 8px; }
+         .web-skeleton-card { padding: 20px; border: 1px solid #e8e5f0; border-radius: 12px; background: #fff; }
+         .web-skeleton-line { height: 13px; margin-bottom: 12px; }
+         .web-skeleton-tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+         .web-skeleton-tab { width: 96px; height: 40px; border-radius: 9px; }
+         .web-skeleton-title { width: 36%; height: 22px; margin-bottom: 16px; }
+         .web-skeleton-chart { height: 300px; margin-bottom: 18px; }
+         .web-skeleton-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+         @media (max-width: 767px) { .web-skeleton-grid { grid-template-columns: 1fr; } .web-skeleton-chart { height: 220px; } }
+         @media (prefers-reduced-motion: reduce) { .web-skeleton { animation: none; } }
+         #content-page { padding-top: 112px; }
+         #content-page .container-fluid > .row, #pageSkeleton { margin-top: 20px; }
+         #content-page #emptyDatasetState { display: block; width: auto; margin: 20px 0 0 !important; padding: 18px 24px; border: 1px solid #e6e0f5; border-radius: 16px; background: linear-gradient(135deg, #fff, #f7f5fd); color: #352879; font-weight: 500; box-shadow: 0 4px 16px rgba(53, 40, 121, .06); }
+         .dataset-empty::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 2px 0; border-radius: 50%; background: #4e37b2; }
+         .analysis-topbar { padding-left: 18px; }
+         .analysis-topbar .iq-navbar-custom { padding: 12px 15px 12px 0; }
+         .analysis-topbar .iq-menu-bt { display: none !important; }
+         .analysis-topbar .iq-search-bar { width: 100%; padding: 0 15px; margin: 0; }
+         .analysis-topbar .analysis-heading { min-width: 0; }
+         .analysis-topbar .analysis-heading h5 { font-size: 18px; }
+         .analysis-topbar .analysis-subtitle { display: block; margin: 3px 0 0; font-size: 13px; }
+         .analysis-topbar .analysis-controls { gap: 8px; }
+         .analysis-topbar .analysis-controls .nav-item { margin: 0 !important; }
+         .analysis-topbar #dayFilter { position: relative; width: 132px; min-width: 132px; height: 40px; padding: 0 28px 0 14px; border: 1px solid #d9d3ed; border-radius: 9px; background: #fff; color: #352879; font-size: 15px; text-align: left; box-shadow: 0 2px 8px rgba(53, 40, 121, .05); }
+         .analysis-topbar #dayFilter::after { content: ""; position: absolute; right: 13px; width: 7px; height: 7px; margin: -4px 0 0; border: solid #4e37b2; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); vertical-align: middle; transition: transform .18s ease; }
+         .analysis-topbar #dayFilter[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 0; }
+         .analysis-topbar .analysis-count { display: inline-flex; height: 40px; align-items: center; }
+         .analysis-topbar #dayFilter:focus { border-color: #4e37b2; box-shadow: 0 0 0 3px rgba(78, 55, 178, .12); }
+         .analysis-topbar .day-filter-menu { min-width: 100%; padding: 6px; border: 1px solid #e6e0f5; border-radius: 9px; box-shadow: 0 8px 22px rgba(40, 35, 75, .14); }
+         .analysis-topbar .day-filter-menu .dropdown-item { padding: 9px 12px; border-radius: 6px; color: #343b50; }
+         .analysis-topbar .day-filter-menu .dropdown-item:hover, .analysis-topbar .day-filter-menu .dropdown-item.active { background: #f0edfa; color: #4e37b2; }
+         .analysis-topbar .analysis-count { white-space: nowrap; }
+         @media (max-width: 991.98px) {
+            .analysis-topbar .navbar { flex-wrap: wrap; }
+            .analysis-topbar .iq-search-bar { flex: 1; min-width: 0; }
+            .analysis-topbar .collapse.navbar-collapse { flex-basis: 100%; }
+            .analysis-topbar .analysis-controls { justify-content: flex-end; padding: 10px 0 2px; }
+         }
+         @media (max-width: 575.98px) {
+            .analysis-topbar .iq-navbar-custom { padding: 10px 0; }
+            .analysis-topbar .analysis-controls { justify-content: flex-start; flex-wrap: wrap; }
+         }
+      </style>
    </head>
    <body>
       <div class="wrapper">
@@ -40,7 +85,7 @@
             </div>
          </div>
 
-         <div class="iq-top-navbar">
+         <div class="iq-top-navbar analysis-topbar">
             <div class="iq-navbar-custom">
                <nav class="navbar navbar-expand-lg navbar-light p-0">
                   <div class="iq-menu-bt d-flex align-items-center">
@@ -50,24 +95,25 @@
                      </div>
                   </div>
                   <div class="iq-search-bar">
-                     <div class="d-flex align-items-center">
+                     <div class="analysis-heading">
                         <h5 class="mb-0 font-weight-bold text-dark">Hasil Analisis</h5>
-                        <span class="text-muted ml-3 font-size-12 d-none d-md-inline">Pola Tidur, Aktivitas Fisik &amp; Hubungan</span>
+                        <span class="analysis-subtitle text-muted">Pola Tidur, Aktivitas Fisik &amp; Hubungan</span>
                      </div>
                   </div>
                   <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                     <ul class="navbar-nav ml-auto navbar-list align-items-center">
-                        <li class="nav-item mr-2">
+                     <ul class="navbar-nav ml-auto navbar-list align-items-center analysis-controls">
+                        <li class="nav-item">
+                           <div class="dropdown">
+                              <button id="dayFilter" type="button" class="btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-value="all">Semua Hari</button>
+                              <div id="dayFilterMenu" class="dropdown-menu day-filter-menu">
+                                 <button type="button" class="dropdown-item active" data-day-type="all">Semua Hari</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekday">Hari Kerja</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekend">Akhir Pekan</button>
+                              </div>
+                           </div>
                         </li>
-                        <li class="nav-item mr-3"><button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke dataset default">Reset</button></li>
-                        <li class="nav-item mr-3">
-                           <select id="dayFilter" class="form-control form-control-sm" aria-label="Filter hari">
-                              <option value="all">Semua Hari</option>
-                              <option value="weekday">Hari Kerja</option>
-                              <option value="weekend">Akhir Pekan</option>
-                           </select>
-                        </li>
-                        <li class="nav-item"><span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Data Siap</span></li>
+                        <li class="nav-item"><span class="badge iq-bg-success px-3 py-2 font-size-12 analysis-count" id="dataStatusBadge">Belum ada dataset</span></li>
+                        <li class="nav-item"><button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary d-none" title="Hapus dataset yang diunggah">Reset</button></li>
                      </ul>
                   </div>
                </nav>
@@ -76,7 +122,13 @@
 
          <div id="content-page" class="content-page">
             <div class="container-fluid">
-               <div class="row">
+               <div id="pageSkeleton" class="web-skeleton-card d-none" aria-hidden="true">
+                  <div class="web-skeleton-tabs"><div class="web-skeleton web-skeleton-tab"></div><div class="web-skeleton web-skeleton-tab"></div><div class="web-skeleton web-skeleton-tab"></div><div class="web-skeleton web-skeleton-tab" style="width:150px"></div></div>
+                  <div class="web-skeleton web-skeleton-title"></div>
+                  <div class="web-skeleton web-skeleton-chart"></div>
+                  <div class="web-skeleton-grid"><div class="web-skeleton-card"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-chart"></div></div><div class="web-skeleton-card"><div class="web-skeleton web-skeleton-title"></div><div class="web-skeleton web-skeleton-chart"></div></div></div>
+               </div>
+               <div class="row d-none">
                   <div class="col-lg-12">
                      <div class="iq-card">
                         <div class="iq-card-body">
@@ -313,14 +365,39 @@
             notebookOutputReady.then(()=>requestAnimationFrame(renderNotebookEda));
          }
          document.getElementById('analysisTabs').addEventListener('shown.bs.tab', event => {
+            localStorage.setItem('sleepPatternsTab', event.target.getAttribute('href'));
             if (event.target.getAttribute('href') === '#tab-eda') showNotebookEda();
          });
          document.querySelector('a[href="#tab-eda"]').addEventListener('click', () => setTimeout(showNotebookEda, 150));
-         if(location.hash==='#tab-eda') showNotebookEda();
+         const analysisTabIds = ['#tab-tidur', '#tab-aktivitas', '#tab-hubungan', '#tab-eda'];
+         const initialAnalysisTab = analysisTabIds.includes(location.hash) ? location.hash : localStorage.getItem('sleepPatternsTab');
+         if (analysisTabIds.includes(initialAnalysisTab)) $(`#analysisTabs a[href="${initialAnalysisTab}"]`).tab('show');
+         if(location.hash==='#tab-eda' || (!location.hash && initialAnalysisTab==='#tab-eda')) showNotebookEda();
          window.addEventListener('resize',()=>{if(location.hash==='#tab-eda'||document.querySelector('#tab-eda').classList.contains('active'))renderNotebookEda();});
          async function initAnalysis(dayType = "all") {
+            const skeleton = document.getElementById("pageSkeleton");
+            const skeletonTimer = setTimeout(() => skeleton.classList.remove("d-none"), 150);
+            document.querySelector("#content-page .row").classList.add("d-none");
+            document.getElementById("emptyDatasetState")?.remove();
             const res = await fetch(`/api/dashboard-data?day_type=${dayType}`);
+            clearTimeout(skeletonTimer);
+            skeleton.classList.add("d-none");
+            if (!res.ok) {
+               document.getElementById("dataStatusBadge").textContent = "Belum ada dataset";
+               document.getElementById("btnResetCsv").classList.add("d-none");
+               document.querySelector("#content-page .row").classList.add("d-none");
+               let empty = document.getElementById("emptyDatasetState");
+               if (!empty) {
+                  empty = document.createElement("div"); empty.id = "emptyDatasetState";
+                  empty.className = "dataset-empty text-center mt-3";
+                  empty.textContent = "Belum ada dataset. Unggah CSV di halaman Ringkasan untuk melihat hasil analisis.";
+                  document.querySelector("#content-page .container-fluid").append(empty);
+               }
+               return;
+            }
+            document.querySelector("#content-page .row").classList.remove("d-none");
             const data = await res.json();
+            document.getElementById("btnResetCsv").classList.remove("d-none");
             const k = data.kpis;
 
             document.getElementById("dataStatusBadge").textContent = data.source_label || "Data Siap";
@@ -328,6 +405,7 @@
             sleepChart = new ApexCharts(document.querySelector("#chartTidur"), {
                chart: { type: "area", height: 300, toolbar: { show: false } },
                colors: ["#4e37b2"],
+               dataLabels: { enabled: false },
                stroke: { curve: "smooth", width: 2.5 },
                series: [{ name: "Durasi Tidur (menit)", data: data.series.sleep }],
                xaxis: { categories: data.series.dates, title: { text: "Tanggal" } },
@@ -395,7 +473,15 @@
                document.getElementById("quartileBody").innerHTML = qRows.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? "—"}</td>`).join("")}</tr>`).join("");
             }
          }
-         document.getElementById("dayFilter").addEventListener("change", e => initAnalysis(e.target.value));
+         document.getElementById("dayFilterMenu").addEventListener("click", e => {
+            const option = e.target.closest("[data-day-type]");
+            if (!option) return;
+            const filter = document.getElementById("dayFilter");
+            filter.dataset.value = option.dataset.dayType;
+            filter.firstChild.textContent = option.textContent;
+            document.querySelectorAll("#dayFilterMenu .dropdown-item").forEach(item => item.classList.toggle("active", item === option));
+            initAnalysis(filter.dataset.value);
+         });
          document.getElementById("btnPredict").addEventListener("click", async () => {
             const steps = Number(document.getElementById("simSteps").value || 0);
             const active = Number(document.getElementById("simActive").value || 0);

@@ -10,6 +10,47 @@
       <link rel="stylesheet" href="/static/css/style.css">
       <link rel="stylesheet" href="/static/css/responsive.css">
       <style>
+         @keyframes web-skeleton-shimmer { to { background-position: -200% 0; } }
+         .web-skeleton { background: linear-gradient(100deg, #f1eff8 25%, #faf9fd 45%, #f1eff8 65%); background-size: 200% 100%; animation: web-skeleton-shimmer 1.5s ease-in-out infinite; border-radius: 8px; }
+         .web-skeleton-card { padding: 20px; border: 1px solid #e8e5f0; border-radius: 12px; background: #fff; }
+         .web-skeleton-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+         .web-skeleton-tab { width: 120px; height: 40px; border-radius: 9px; }
+         .web-skeleton-title { width: 38%; height: 22px; margin-bottom: 16px; }
+         .web-skeleton-tools { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+         .web-skeleton-search { width: 190px; height: 34px; }
+         .web-skeleton-table { height: 48px; margin-bottom: 8px; border-radius: 7px; }
+         @media (max-width: 575px) { .web-skeleton-card { padding: 14px; } .web-skeleton-title { width: 70%; } }
+         @media (prefers-reduced-motion: reduce) { .web-skeleton { animation: none; } }
+         #content-page { padding-top: 112px; }
+         #content-page .container-fluid > .row, #pageSkeleton { margin-top: 20px; }
+         #content-page #emptyDatasetState { display: block; width: auto; margin: 20px 0 0 !important; padding: 18px 24px; border: 1px solid #e6e0f5; border-radius: 16px; background: linear-gradient(135deg, #fff, #f7f5fd); color: #352879; font-weight: 500; box-shadow: 0 4px 16px rgba(53, 40, 121, .06); }
+         .dataset-empty::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 2px 0; border-radius: 50%; background: #4e37b2; }
+         .quality-topbar { padding-left: 18px; }
+         .quality-topbar .iq-navbar-custom { padding: 12px 15px 12px 0; }
+         .quality-topbar .iq-menu-bt { display: none !important; }
+         .quality-topbar .iq-search-bar { width: 100%; padding: 0 15px; margin: 0; }
+         .quality-topbar .quality-heading h5 { font-size: 18px; }
+         .quality-topbar .quality-subtitle { display: block; margin: 3px 0 0; font-size: 13px; }
+         .quality-topbar .quality-controls { gap: 8px; }
+         .quality-topbar .quality-controls .nav-item { margin: 0 !important; }
+         .quality-topbar #dayFilter { position: relative; width: 132px; min-width: 132px; height: 40px; padding: 0 28px 0 14px; border: 1px solid #d9d3ed; border-radius: 9px; background: #fff; color: #352879; font-size: 15px; text-align: left; box-shadow: 0 2px 8px rgba(53, 40, 121, .05); }
+         .quality-topbar #dayFilter::after { content: ""; position: absolute; right: 13px; width: 7px; height: 7px; margin: -4px 0 0; border: solid #4e37b2; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); vertical-align: middle; transition: transform .18s ease; }
+         .quality-topbar #dayFilter[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 0; }
+         .quality-topbar .quality-controls .badge { display: inline-flex; height: 40px; align-items: center; }
+         .quality-topbar #dayFilter:focus { border-color: #4e37b2; box-shadow: 0 0 0 3px rgba(78, 55, 178, .12); }
+         .quality-topbar .day-filter-menu { min-width: 100%; padding: 6px; border: 1px solid #e6e0f5; border-radius: 9px; box-shadow: 0 8px 22px rgba(40, 35, 75, .14); }
+         .quality-topbar .day-filter-menu .dropdown-item { padding: 9px 12px; border-radius: 6px; color: #343b50; }
+         .quality-topbar .day-filter-menu .dropdown-item:hover, .quality-topbar .day-filter-menu .dropdown-item.active { background: #f0edfa; color: #4e37b2; }
+         @media (max-width: 991.98px) {
+            .quality-topbar .navbar { flex-wrap: wrap; }
+            .quality-topbar .iq-search-bar { flex: 1; min-width: 0; }
+            .quality-topbar .collapse.navbar-collapse { flex-basis: 100%; }
+            .quality-topbar .quality-controls { justify-content: flex-end; padding: 10px 0 2px; }
+         }
+         @media (max-width: 575.98px) {
+            .quality-topbar .iq-navbar-custom { padding: 10px 15px 10px 0; }
+            .quality-topbar .quality-controls { justify-content: flex-start; flex-wrap: wrap; }
+         }
          .dropdown-toggle::after { transition: transform .15s ease-in-out; }
          .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
          #researchTabs .nav-link { transition: margin .18s ease, transform .18s ease; }
@@ -118,7 +159,7 @@
             </div>
          </div>
 
-         <div class="iq-top-navbar">
+         <div class="iq-top-navbar quality-topbar">
             <div class="iq-navbar-custom">
                <nav class="navbar navbar-expand-lg navbar-light p-0">
                   <div class="iq-menu-bt d-flex align-items-center">
@@ -128,24 +169,25 @@
                      </div>
                   </div>
                   <div class="iq-search-bar">
-                     <div class="d-flex align-items-center">
+                     <div class="quality-heading">
                         <h5 class="mb-0 font-weight-bold text-dark">Data &amp; Kesimpulan</h5>
-                        <span class="text-muted ml-3 font-size-12 d-none d-md-inline">Kualitas Dataset, Benchmark Model &amp; Kamus Data</span>
+                        <span class="quality-subtitle text-muted">Kualitas Dataset, Benchmark Model &amp; Kamus Data</span>
                      </div>
                   </div>
                   <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                     <ul class="navbar-nav ml-auto navbar-list align-items-center">
-                        <li class="nav-item mr-2">
+                     <ul class="navbar-nav ml-auto navbar-list align-items-center quality-controls">
+                        <li class="nav-item">
+                           <div class="dropdown">
+                              <button id="dayFilter" type="button" class="btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-value="all">Semua Hari</button>
+                              <div id="dayFilterMenu" class="dropdown-menu day-filter-menu">
+                                 <button type="button" class="dropdown-item active" data-day-type="all">Semua Hari</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekday">Hari Kerja</button>
+                                 <button type="button" class="dropdown-item" data-day-type="weekend">Akhir Pekan</button>
+                              </div>
+                           </div>
                         </li>
-                        <li class="nav-item mr-3"><button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke dataset default">Reset</button></li>
-                        <li class="nav-item mr-3">
-                           <select id="dayFilter" class="form-control form-control-sm" aria-label="Filter hari">
-                              <option value="all">Semua Hari</option>
-                              <option value="weekday">Hari Kerja</option>
-                              <option value="weekend">Akhir Pekan</option>
-                           </select>
-                        </li>
-                        <li class="nav-item"><span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Data Siap</span></li>
+                        <li class="nav-item"><span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Belum ada dataset</span></li>
+                        <li class="nav-item"><button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary d-none" title="Hapus dataset yang diunggah">Reset</button></li>
                      </ul>
                   </div>
                </nav>
@@ -154,7 +196,17 @@
 
          <div id="content-page" class="content-page">
             <div class="container-fluid">
-               <div class="row">
+               <div id="pageSkeleton" class="web-skeleton-card d-none" aria-hidden="true">
+                  <div class="web-skeleton-tabs"><div class="web-skeleton web-skeleton-tab"></div><div class="web-skeleton web-skeleton-tab" style="width:160px"></div><div class="web-skeleton web-skeleton-tab"></div><div class="web-skeleton web-skeleton-tab"></div></div>
+                  <div class="web-skeleton web-skeleton-title"></div>
+                  <div class="web-skeleton-card">
+                     <div class="web-skeleton web-skeleton-title" style="height:18px;width:30%"></div>
+                     <div class="web-skeleton-tools"><div class="web-skeleton web-skeleton-search"></div><div class="web-skeleton web-skeleton-search" style="width:110px"></div></div>
+                     <div class="web-skeleton web-skeleton-table"></div><div class="web-skeleton web-skeleton-table"></div><div class="web-skeleton web-skeleton-table"></div><div class="web-skeleton web-skeleton-table"></div>
+                  </div>
+                  <div class="web-skeleton-card" style="margin-top:16px"><div class="web-skeleton web-skeleton-title" style="height:18px;width:34%"></div><div class="web-skeleton web-skeleton-table"></div><div class="web-skeleton web-skeleton-table"></div></div>
+               </div>
+               <div class="row d-none">
                   <div class="col-lg-12">
                      <div class="iq-card">
                         <div class="iq-card-body">
@@ -453,11 +505,32 @@
          }
          let modelMaeChart;
          async function initResearch(dayType = "all") {
+            const skeleton = document.getElementById("pageSkeleton");
+            const skeletonTimer = setTimeout(() => skeleton.classList.remove("d-none"), 150);
+            document.querySelector("#content-page .row").classList.add("d-none");
+            document.getElementById("emptyDatasetState")?.remove();
             const [res, notebookRes] = await Promise.all([
                fetch(`/api/dashboard-data?day_type=${dayType}`, {cache:'no-store'}),
                fetch('/api/notebook-output', {cache:'no-store'})
             ]);
+            clearTimeout(skeletonTimer);
+            skeleton.classList.add("d-none");
+            if (!res.ok) {
+               document.getElementById("dataStatusBadge").textContent = "Belum ada dataset";
+               document.getElementById("btnResetCsv").classList.add("d-none");
+               document.querySelector("#content-page .row").classList.add("d-none");
+               let empty = document.getElementById("emptyDatasetState");
+               if (!empty) {
+                  empty = document.createElement("div"); empty.id = "emptyDatasetState";
+                  empty.className = "dataset-empty text-center mt-3";
+                  empty.textContent = "Belum ada dataset. Unggah CSV di halaman Ringkasan untuk melihat kualitas data dan kesimpulan.";
+                  document.querySelector("#content-page .container-fluid").append(empty);
+               }
+               return;
+            }
+            document.querySelector("#content-page .row").classList.remove("d-none");
             const data = await res.json();
+            document.getElementById("btnResetCsv").classList.remove("d-none");
             const notebook = await notebookRes.json();
             document.getElementById("notebookRawCount").textContent = (notebook.raw_preview || []).length.toLocaleString("id-ID");
             document.getElementById("notebookCandidateCount").textContent = (notebook.candidate_preview || []).length.toLocaleString("id-ID");
@@ -529,7 +602,20 @@
                </div>
             `).join("");
          }
-         document.getElementById("dayFilter").addEventListener("change", e => initResearch(e.target.value));
+         document.getElementById("dayFilterMenu").addEventListener("click", e => {
+            const option = e.target.closest("[data-day-type]");
+            if (!option) return;
+            const filter = document.getElementById("dayFilter");
+            filter.dataset.value = option.dataset.dayType;
+            filter.firstChild.textContent = option.textContent;
+            document.querySelectorAll("#dayFilterMenu .dropdown-item").forEach(item => item.classList.toggle("active", item === option));
+            initResearch(filter.dataset.value);
+         });
+         const researchTabs = document.getElementById("researchTabs");
+         const researchTabIds = ["#tab-quality", "#tab-conclusions", "#tab-dict", "#tab-stages"];
+         researchTabs.addEventListener("shown.bs.tab", event => localStorage.setItem("dataQualityTab", event.target.getAttribute("href")));
+         const initialResearchTab = researchTabIds.includes(location.hash) ? location.hash : localStorage.getItem("dataQualityTab");
+         if (researchTabIds.includes(initialResearchTab)) $(`#researchTabs a[href="${initialResearchTab}"]`).tab("show");
          document.getElementById("btnResetCsv").addEventListener("click", async () => {
             await fetch("/api/reset-csv", { method: "POST" });
             localStorage.removeItem('sleepInsightsDataset');

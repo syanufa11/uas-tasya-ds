@@ -44,7 +44,6 @@ async def disable_api_cache(request: Request, call_next):
         response.headers["Cache-Control"] = "no-store"
     return response
 
-_CANONICAL_DATASET_PATH = ROOT_DIR / "data_processed" / "samsung_health_merged.csv"
 _UPLOAD_PREVIEW: dict[str, pd.DataFrame] = {}
 _ACTIVE_UPLOAD: pd.DataFrame | None = None
 _EXPECTED_UPLOAD_COLUMNS = [
@@ -138,26 +137,10 @@ def _format_local_timestamp(value: Any) -> str | None:
 
 
 def _load_dataset() -> pd.DataFrame:
-    """Load the active in-memory upload or canonical merged dataset."""
+    """Load only the dataset uploaded during this server session."""
     if _ACTIVE_UPLOAD is not None:
         return _ACTIVE_UPLOAD.copy()
-    if not _CANONICAL_DATASET_PATH.is_file():
-        return pd.DataFrame()
-    df = pd.read_csv(_CANONICAL_DATASET_PATH)
-
-    if "date" in df.columns:
-        dates = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")
-        if dates.isna().any():
-            dates = dates.fillna(
-                pd.to_datetime(df["date"], dayfirst=True, format="mixed", errors="coerce")
-            )
-        df["date"] = dates
-        df = df.dropna(subset=["date"]).sort_values("date")
-        if "weekday" not in df.columns:
-            df["weekday"] = df["date"].dt.day_name()
-        if "is_weekend" not in df.columns:
-            df["is_weekend"] = df["date"].dt.day_of_week.ge(5)
-    return df.reset_index(drop=True)
+    return pd.DataFrame()
 
 
 def _load_benchmark() -> dict[str, Any]:
@@ -352,11 +335,7 @@ def get_dashboard_data(
 
     return JSONResponse(
         {
-            "source_label": (
-                f"CSV unggahan (sementara): {len(df)} baris"
-                if _ACTIVE_UPLOAD is not None
-                else f"Dataset merged: {len(df)} baris"
-            ),
+            "source_label": f"CSV diunggah: {len(df)} baris",
             "kpis": {
                 "total_days": int(len(df)),
                 "sleep_days": int(len(sleep_df)),
