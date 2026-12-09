@@ -109,7 +109,7 @@ def setup(title: str, subtitle: str = "") -> None:
         st.caption(f"Sumber: {file_name} · Hasil mengikuti file aktif")
         return
     render_page_header(title, subtitle)
-    st.caption("N = 1 · Samsung Health · Periode utama 414 hari")
+    st.caption("Dataset observasional · satu pengguna")
 
 
 def _dataset_date_bounds() -> tuple:
@@ -146,6 +146,33 @@ def _reset_filters() -> None:
         st.session_state["analysis_period"] = (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_d))
     st.session_state["day_type"] = "Semua"
     st.session_state["sleep_availability"] = "Semua"
+    st.session_state["activity_metric"] = "Langkah harian"
+    st.session_state["_activity_metric_filter"] = "Langkah harian"
+    st.session_state["relationship_trendline"] = True
+    st.session_state["_relationship_trend_filter"] = True
+    st.session_state["sleep_patterns_ref_line"] = True
+    st.session_state["_sleep_reference_filter"] = True
+
+
+def _save_activity_metric_filter() -> None:
+    """Keep the activity metric when its context-specific widget is hidden."""
+    st.session_state["activity_metric"] = st.session_state.get(
+        "_activity_metric_filter", "Langkah harian"
+    )
+
+
+def _save_relationship_trend_filter() -> None:
+    """Keep the trend-line preference while its relationship-only widget is hidden."""
+    st.session_state["relationship_trendline"] = st.session_state.get(
+        "_relationship_trend_filter", True
+    )
+
+
+def _save_sleep_reference_filter() -> None:
+    """Keep the sleep reference-line preference while its widget is hidden."""
+    st.session_state["sleep_patterns_ref_line"] = st.session_state.get(
+        "_sleep_reference_filter", True
+    )
 
 
 def get_refresh_manager() -> DataRefreshManager:
@@ -286,6 +313,23 @@ def _active_filter_count() -> int:
         count += 1
     if (st.session_state.get("sleep_availability") or "Semua") != "Semua":
         count += 1
+    if (
+        st.session_state.get("analysis_topic") in ("Aktivitas", "Hubungan")
+        and (st.session_state.get("activity_metric") or "Langkah harian") != "Langkah harian"
+    ):
+        count += 1
+    if (
+        st.session_state.get("analysis_topic") == "Hubungan"
+        and not st.session_state.get("relationship_trendline", True)
+    ):
+        count += 1
+    if (
+        st.session_state.get("analysis_topic") == "Tidur"
+        and st.session_state.get("sleep_page_tab", "Pola & distribusi")
+        == "Pola & distribusi"
+        and not st.session_state.get("sleep_patterns_ref_line", True)
+    ):
+        count += 1
     return count
 
 
@@ -335,6 +379,18 @@ def render_analysis_filter_popover() -> None:
             key="sleep_availability",
             help_text="Memilih hari berdasarkan ada atau tidaknya catatan tidur.",
         )
+        if st.session_state.get("analysis_topic") in ("Aktivitas", "Hubungan"):
+            if "_activity_metric_filter" not in st.session_state:
+                st.session_state["_activity_metric_filter"] = st.session_state.get(
+                    "activity_metric", "Langkah harian"
+                )
+            render_select(
+                "Metrik aktivitas",
+                options=["Langkah harian", "Waktu aktif"],
+                key="_activity_metric_filter",
+                on_change=_save_activity_metric_filter,
+                help_text="Metrik yang digunakan pada visualisasi aktivitas dan hubungannya dengan tidur.",
+            )
         render_clear_filter_button(
             key="reset_filters_btn",
             label="Reset filter",
@@ -696,8 +752,43 @@ def analysis_data() -> pd.DataFrame:
             return frame
         suppress_bar = bool(st.session_state.get("_suppress_filter_bar", False))
         col_info = None
+        sleep_pattern_view = False
         if not suppress_bar:
-            col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
+            topic = st.session_state.get("analysis_topic")
+            sleep_pattern_view = (
+                topic == "Tidur"
+                and st.session_state.get("sleep_page_tab", "Pola & distribusi")
+                == "Pola & distribusi"
+            )
+            if topic == "Hubungan" or sleep_pattern_view:
+                col_info, col_trend, col_filter = st.columns(
+                    [3.8, 2.4, 1.3], vertical_alignment="center"
+                )
+                with col_trend:
+                    if topic == "Hubungan":
+                        if "_relationship_trend_filter" not in st.session_state:
+                            st.session_state["_relationship_trend_filter"] = st.session_state.get(
+                                "relationship_trendline", True
+                            )
+                        st.toggle(
+                            "Tampilkan garis kecenderungan",
+                            key="_relationship_trend_filter",
+                            help="Garis ini hanya membantu melihat arah umum; bukan garis prediksi.",
+                            on_change=_save_relationship_trend_filter,
+                        )
+                    else:
+                        if "_sleep_reference_filter" not in st.session_state:
+                            st.session_state["_sleep_reference_filter"] = st.session_state.get(
+                                "sleep_patterns_ref_line", True
+                            )
+                        st.toggle(
+                            "Tampilkan garis referensi 7 jam (420 menit)",
+                            key="_sleep_reference_filter",
+                            help="Pembanding visual saja; bukan target pribadi atau penilaian kesehatan.",
+                            on_change=_save_sleep_reference_filter,
+                        )
+            else:
+                col_info, col_filter = st.columns([4.2, 1.3], vertical_alignment="center")
             with col_filter:
                 render_analysis_filter_popover()
 
@@ -735,6 +826,26 @@ def analysis_data() -> pd.DataFrame:
                     sleep_n=sleep_n,
                     activity_n=act_n,
                 )
+        if not suppress_bar and sleep_pattern_view:
+            valid_sleep = result.dropna(subset=["sleep_duration_minutes"])
+            by_day_type = valid_sleep.groupby("is_weekend")["sleep_duration_minutes"].mean()
+            if False in by_day_type.index and True in by_day_type.index:
+                difference = float(by_day_type.loc[True] - by_day_type.loc[False])
+                direction = "lebih panjang" if difference >= 0 else "lebih pendek"
+                sleep_finding = (
+                    f"Tidur akhir pekan {abs(difference):.1f} menit {direction} daripada "
+                    "hari kerja. Perbandingan ini bersifat deskriptif."
+                )
+            else:
+                sleep_finding = "Data kedua jenis hari belum cukup untuk dibandingkan."
+            with st.container(border=True):
+                finding_label, finding_text = st.columns(
+                    [2.2, 7.8], vertical_alignment="center"
+                )
+                with finding_label:
+                    st.markdown("**Temuan utama pada filter aktif**")
+                with finding_text:
+                    st.write(sleep_finding)
         return result
     except (ValueError, KeyError, TypeError, OSError) as exc:
         render_error_state(f"Dataset penelitian gagal dimuat: {exc}")

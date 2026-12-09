@@ -22,12 +22,12 @@ def build_global_css(mode: ThemeMode | None = None) -> str:
     resolved_mode = mode or "light"
     is_dark = resolved_mode == "dark"
     colors = get_color_tokens(resolved_mode)
-    tab_track_bg = "#14161B" if is_dark else "#F1EFEA"
-    tab_track_border = "#27272A" if is_dark else "#E4E2DD"
-    tab_inactive_text = "#A1A1AA" if is_dark else "#52525B"
-    tab_active_bg = "#1B1E24" if is_dark else "#FFFFFF"
-    tab_active_text = "#F4F4F5" if is_dark else "#4e37b2"
-    tab_active_border = "#3F3F46" if is_dark else "#D4D2CC"
+    tab_track_bg = colors.background
+    tab_track_border = colors.border
+    tab_inactive_text = colors.text_secondary
+    tab_active_bg = colors.surface
+    tab_active_text = colors.primary
+    tab_active_border = colors.border
     tab_active_shadow = (
         "0 1px 2px rgba(0, 0, 0, 0.25)"
         if is_dark
@@ -35,71 +35,71 @@ def build_global_css(mode: ThemeMode | None = None) -> str:
     )
     toggle_on_track = colors.primary
     toggle_on_thumb = "#FFFFFF"
-    toggle_off_track = "#3F3F46" if is_dark else "#D4D4D8"
+    toggle_off_track = colors.border
     toggle_off_thumb = "#FFFFFF"
-    tag_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    tag_bg = colors.surface_muted
     tag_text = colors.text_primary
-    tag_border = "#27272A" if is_dark else "#E4E2DD"
+    tag_border = colors.border
     card_bg = colors.surface
     container_bg = colors.container
     card_border = colors.border
-    card_hover_border = "#3F3F46" if is_dark else "#C8C5BE"
-    nav_active_bg = "rgba(45, 212, 191, 0.10)" if is_dark else "rgba(78, 55, 178, 0.08)"
-    nav_active_border = "rgba(45, 212, 191, 0.24)" if is_dark else "rgba(78, 55, 178, 0.20)"
+    card_hover_border = colors.secondary
+    nav_active_bg = colors.surface_hover
+    nav_active_border = colors.primary_soft
     nav_active_shadow = "none"
-    nav_active_text = "#5EEAD4" if is_dark else "#4e37b2"
+    nav_active_text = colors.primary
     nav_active_icon = colors.primary
     nav_active_dot_ring = (
-        "rgba(45, 212, 191, 0.20)" if is_dark else "rgba(15, 76, 92, 0.16)"
+        colors.primary_soft
     )
     expander_bg = colors.surface
-    expander_header_hover_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    expander_header_hover_bg = colors.surface_muted
     expander_text = colors.text_primary
-    expander_icon = "#A1A1AA" if is_dark else "#52525B"
+    expander_icon = colors.text_muted
     expander_border = colors.border
-    dropzone_bg = "#14161B" if is_dark else "#F8F7F4"
-    dropzone_border = "#27272A" if is_dark else "#D4D2CC"
-    dropzone_btn_bg = "#1B1E24" if is_dark else "#FFFFFF"
-    dropzone_btn_border = "#3F3F46" if is_dark else "#D4D2CC"
+    dropzone_bg = colors.background
+    dropzone_border = colors.border
+    dropzone_btn_bg = colors.surface
+    dropzone_btn_border = colors.border
     dropzone_btn_text = colors.text_primary
-    dropzone_btn_hover_bg = "#27272A" if is_dark else "#F1EFEA"
-    sidebar_ctrl_bg = "#14161B" if is_dark else "#FFFFFF"
-    sidebar_ctrl_border = "#27272A" if is_dark else "#E4E2DD"
-    sidebar_ctrl_hover_bg = "#1B1E24" if is_dark else "#EAE7E1"
-    uploaded_card_bg = "#14161B" if is_dark else "#FFFFFF"
-    uploaded_icon_bg = "#1B1E24" if is_dark else "#F1EFEA"
-    uploaded_icon_text = "#5EEAD4" if is_dark else "#0F4C5C"
-    sync_ver_bg = "#1B1E24" if is_dark else "#F1EFEA"
+    dropzone_btn_hover_bg = colors.surface_muted
+    sidebar_ctrl_bg = colors.surface
+    sidebar_ctrl_border = colors.border
+    sidebar_ctrl_hover_bg = colors.surface_muted
+    uploaded_card_bg = colors.surface
+    uploaded_icon_bg = colors.surface_muted
+    uploaded_icon_text = colors.primary
+    sync_ver_bg = colors.surface_muted
     sidebar_footer_bg = colors.sidebar_bg
-    sidebar_avatar_bg = "#1B1E24" if is_dark else "#EAE7E1"
-    sidebar_avatar_border = "#27272A" if is_dark else "#D4D2CC"
-    gauge_track_bg = "#27272A" if is_dark else "#E4E2DD"
-    info_alert_bg = "#0C2335" if is_dark else "#F0F9FF"
-    info_alert_border = "rgba(56, 189, 248, 0.25)" if is_dark else "rgba(3, 105, 161, 0.20)"
-    ref_code_bg = "#1B1E24" if is_dark else "#F1EFEA"
-    ref_code_text = "#5EEAD4" if is_dark else "#0F4C5C"
-    ref_blue_bg = "rgba(56, 189, 248, 0.10)" if is_dark else "#F0F9FF"
-    ref_blue_border = "rgba(56, 189, 248, 0.24)" if is_dark else "#BAE6FD"
-    ref_amber_bg = "rgba(251, 191, 36, 0.10)" if is_dark else "#FFFBEB"
-    ref_amber_border = "rgba(251, 191, 36, 0.24)" if is_dark else "#FDE68A"
-    ref_emerald_bg = "rgba(74, 222, 128, 0.10)" if is_dark else "#F0FDF4"
-    ref_emerald_border = "rgba(74, 222, 128, 0.24)" if is_dark else "#BBF7D0"
-    ref_purple_bg = "rgba(167, 139, 250, 0.10)" if is_dark else "#F5F3FF"
-    ref_purple_border = "rgba(167, 139, 250, 0.24)" if is_dark else "#DDD6FE"
-    ref_other_bg = "rgba(161, 161, 170, 0.10)" if is_dark else "#F1EFEA"
-    ref_other_border = "rgba(161, 161, 170, 0.22)" if is_dark else "#E4E2DD"
+    sidebar_avatar_bg = colors.surface_muted
+    sidebar_avatar_border = colors.border
+    gauge_track_bg = colors.border
+    info_alert_bg = colors.surface_muted
+    info_alert_border = colors.border
+    ref_code_bg = colors.surface_muted
+    ref_code_text = colors.primary
+    ref_blue_bg = colors.surface_muted
+    ref_blue_border = colors.border
+    ref_amber_bg = colors.surface_muted
+    ref_amber_border = colors.border
+    ref_emerald_bg = colors.surface_muted
+    ref_emerald_border = colors.border
+    ref_purple_bg = colors.surface_muted
+    ref_purple_border = colors.border
+    ref_other_bg = colors.surface_muted
+    ref_other_border = colors.border
     ref_callout_shadow = "none"
     hero_grid_line = "transparent"
-    hero_banner_bg = "#14161B" if is_dark else "#F1EFEA"
-    hero_avatar_bg = "#2DD4BF" if is_dark else "#0F4C5C"
+    hero_banner_bg = colors.background
+    hero_avatar_bg = colors.primary
     hero_avatar_shadow = "none"
-    sub_active_bg = "rgba(45, 212, 191, 0.10)" if is_dark else "rgba(15, 76, 92, 0.08)"
+    sub_active_bg = colors.surface_hover
     sub_hover_bg = "rgba(255, 255, 255, 0.04)" if is_dark else "rgba(24, 24, 27, 0.04)"
-    stage_pill_neutral_bg = "#1B1E24" if is_dark else "#F1EFEA"
-    stage_avatar_bg = "rgba(45, 212, 191, 0.12)" if is_dark else "rgba(15, 76, 92, 0.08)"
+    stage_pill_neutral_bg = colors.surface_muted
+    stage_avatar_bg = colors.surface_hover
     scrollbar_track = colors.background
-    scrollbar_thumb = "#27272A" if is_dark else "#D4D2CC"
-    scrollbar_thumb_hover = "#3F3F46" if is_dark else "#A1A1AA"
+    scrollbar_thumb = colors.border
+    scrollbar_thumb_hover = colors.secondary
     return f"""
 <style>
 :root {{
@@ -154,14 +154,19 @@ html {{
   background: {scrollbar_thumb_hover};
 }}
 
-/* Compact KPI metric delta caption so date ranges fit cleanly on 4-column grids */
+/* Keep KPI context labels calm and visually subordinate to the value. */
 [data-testid="stMetricDelta"],
 [data-testid="stMetricDelta"] > div {{
-  font-size: 0.72rem !important;
+  font-size: 0.75rem !important;
   line-height: 1.25 !important;
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
+  color: {colors.text_muted} !important;
+}}
+
+[data-testid="stMetricDelta"] svg {{
+  display: none !important;
 }}
 
 /* Allow long sub-stage labels in segmented control tabs to wrap cleanly */
@@ -233,32 +238,27 @@ h1, h2, h3, h4 {{
   opacity: 0.78;
 }}
 
-/* Editorial top header with crisp 1px structural hairline */
-[data-testid="stHeader"] {{
-  min-height: 73px;
-  height: 73px;
-  background: {colors.surface};
-  box-shadow: none;
-  border-bottom: 1px solid {card_border};
+.si-tab-context {{
+  margin: 0 0 0.4rem;
+  color: {colors.text_muted};
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
 }}
 
-/* Server360-inspired top workspace bar */
-.si-server360-topbar {{
-  position: fixed;
-  z-index: 99;
-  top: 0;
-  left: max(300px, calc((100vw - 300px) * 0.16));
-  right: 0;
-  height: 73px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0 clamp(1rem, 2vw, 1.5rem);
-  border-bottom: 1px solid {card_border};
-  background: {colors.surface};
-  font-family: var(--si-font-sans);
+/* Keep Streamlit's native header compact and visually quiet. */
+[data-testid="stHeader"] {{
+  min-height: 3.25rem;
+  height: 3.25rem;
+  background: {colors.background};
   pointer-events: none;
+  box-shadow: none;
+  border-bottom: 0;
+}}
+
+/* Native Streamlit header handles page chrome; this empty workspace bar is unused. */
+.si-server360-topbar {{
+  display: none !important;
 }}
 
 .si-server360-breadcrumb {{
@@ -307,7 +307,7 @@ h1, h2, h3, h4 {{
 }}
 
 [data-testid="stMainBlockContainer"] {{
-  padding-top: 6.5rem;
+  padding-top: 4.25rem;
   padding-bottom: 2rem;
 }}
 
@@ -332,8 +332,8 @@ h1, h2, h3, h4 {{
 
 @media (max-width: 768px) {{
   [data-testid="stHeader"] {{
-    min-height: 64px;
-    height: 64px;
+    min-height: 3rem;
+    height: 3rem;
   }}
 
   .si-server360-topbar {{
@@ -354,7 +354,7 @@ h1, h2, h3, h4 {{
   }}
 
   [data-testid="stMainBlockContainer"] {{
-    padding-top: 5.75rem;
+    padding-top: 4rem;
     padding-left: 0.875rem;
     padding-right: 0.875rem;
   }}
@@ -382,10 +382,10 @@ footer,
 /* Matte editorial card surfaces with crisp 1px structural hairline */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   background: {card_bg};
-  border-radius: 15px;
+  border-radius: 0.75rem;
   border-color: {card_border};
-  box-shadow: 0 4px 20px rgba(44, 101, 144, 0.08);
-  transition: border-color 0.18s ease;
+  box-shadow: none;
+  transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 [data-testid="stVerticalBlockBorderWrapper"]:hover {{
@@ -408,10 +408,11 @@ footer,
 
 /* Tabular-numeral KPI metric cards (matte, zero hover-lift) */
 [data-testid="stMetric"] {{
-  background: {card_bg};
-  border-radius: 0.375rem;
-  border-color: {card_border} !important;
-  transition: border-color 0.18s ease;
+  background: transparent;
+  border-radius: 0;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: border-color var(--si-motion-fast) var(--si-motion-ease);
 }}
 
 [data-testid="stMetric"]:hover {{
@@ -1115,24 +1116,6 @@ img[data-testid="stLogo"] {{
   box-shadow: {tab_active_shadow} !important;
 }}
 
-/* Tabular numerals & calm AdminCN KPI cards */
-[data-testid="stMetric"] {{
-  background-color: {card_bg};
-  border-radius: var(--si-radius-card);
-  border-color: {card_border};
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  transition: border-color var(--si-motion-fast) var(--si-motion-ease);
-}}
-
-[data-testid="stMetric"]:hover {{
-  border-color: rgba(128, 128, 128, 0.38);
-}}
-
-[data-testid="stMetricValue"] {{
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
-}}
-
 /* Smooth feedback on interactive controls */
 .stButton > button,
 .stDownloadButton > button {{
@@ -1778,14 +1761,6 @@ img[data-testid="stLogo"] {{
 .si-bc-home {{
   display: inline-flex;
   align-items: center;
-}}
-
-/* SERVER360 Card & Statistic Box Polish */
-[data-testid="stVerticalBlockBorderWrapper"] {{
-  border-radius: 15px !important;
-  box-shadow: none !important;
-  border-color: {colors.border} !important;
-  background-color: {colors.surface} !important;
 }}
 
 /* Accessible reduced-motion override */

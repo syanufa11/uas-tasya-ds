@@ -24,14 +24,12 @@ from common import (
     load_uploaded_benchmark_results,
     load_research_dataset,
     metric_cards,
-    render_analysis_filter_popover,
     require_active_dataset,
     section_header,
     setup,
 )
 from sot import (
     CANONICAL_DATA_DICTIONARY,
-    STAGE_BY_NUMBER,
     STAGE_REGISTRY,
     compute_descriptive_table,
     compute_quality_audit,
@@ -51,7 +49,7 @@ from views import activity, consistency, patterns, relationship, stages
 
 def render_analysis_page() -> None:
     """Group the three exploratory views behind one clear navigation destination."""
-    setup("Hasil Analisis", "Pola tidur, aktivitas fisik, dan asosiasi pada tanggal yang sama.")
+    setup("Hasil Analisis", "Pola tidur, aktivitas fisik, dan hubungan antarvariabel.")
     topic = render_tabs(
         ["Tidur", "Aktivitas", "Hubungan"],
         key="analysis_topic",
@@ -95,27 +93,20 @@ def render_sleep_page(*, show_header: bool = True) -> None:
         setup("Pola & Konsistensi Tidur", "Durasi dan jadwal tidur sepanjang periode.")
     if not require_active_dataset():
         return
-    df = analysis_data()
-    if df.empty:
-        empty_state()
-        return
-
     tab = _page_choice(
         "Tampilan tidur",
         ["Pola & distribusi", "Jadwal & konsistensi"],
         key="sleep_page_tab",
         default="Pola & distribusi",
     )
-    show_ref = True
+    df = analysis_data()
+    if df.empty:
+        empty_state()
+        return
+
+    show_ref = bool(st.session_state.get("sleep_patterns_ref_line", True))
     smooth_7d = False
-    if tab == "Pola & distribusi":
-        show_ref = render_toggle(
-            "Tampilkan garis referensi 7 jam (420 menit)",
-            value=True,
-            key="sleep_patterns_ref_line",
-            help_text="Garis 7 jam hanya pembanding visual, bukan target pribadi.",
-        )
-    else:
+    if tab == "Jadwal & konsistensi":
         smooth_7d = render_toggle(
             "Rata-ratakan 7 catatan tidur terakhir",
             value=False,
@@ -520,207 +511,58 @@ def render_modeling_conclusions_page(*, show_header: bool = True) -> None:
 
 
 def render_ten_stages_page(*, show_header: bool = True) -> None:
-    """3-column profile-style stage cards -> AdminCN-style profile detail view."""
-    import html
+    """Render the stages as a compact table with expandable details."""
+    if show_header:
+        setup("Tahap Data Science", "Lampiran teknis berisi keputusan dan bukti tiap tahap.")
 
-    from theme.tokens import get_color_tokens
+    stage_rows = [
+        {
+            "No.": f"{stage.number:02d}",
+            "Tahap": stage.title.split(". ", 1)[1] if ". " in stage.title else stage.title,
+            "Status": "Selesai" if stage.status.upper() == "COMPLETED" else "Parsial",
+            "Sub-tahap": len(stage.substages),
+            "Ringkasan": stage.summary,
+        }
+        for stage in STAGE_REGISTRY
+    ]
+    render_data_table(
+        pd.DataFrame(stage_rows),
+        alt="Daftar sepuluh tahap proses data science",
+    )
 
-    colors = get_color_tokens()
+    st.markdown("#### Rincian tahap")
+    for stage in STAGE_REGISTRY:
+        clean_title = stage.title.split(". ", 1)[1] if ". " in stage.title else stage.title
+        with st.expander(f"Tahap {stage.number:02d} - {clean_title}"):
+            st.markdown(
+                f"**Status:** {'Selesai' if stage.status.upper() == 'COMPLETED' else 'Parsial'}"
+            )
+            st.write(stage.summary)
+            st.markdown("**Sub-tahap**")
+            for substage in stage.substages:
+                st.markdown(f"- {substage}")
+            st.markdown("**Bukti & artefak**")
+            st.write(stage.evidence)
 
-    active_detail = st.session_state.get("ten_stages_open_detail")
-    if isinstance(active_detail, int) and 1 <= active_detail <= len(STAGE_REGISTRY):
-        info = STAGE_BY_NUMBER[active_detail]
-        clean_title = info.title.split(". ", 1)[1] if ". " in info.title else info.title
-        is_done = info.status.upper() == "COMPLETED"
-        badge_cls = "si-hero-badge-ok" if is_done else "si-hero-badge-warn"
-
-        # Hero Profile Banner (AdminCN-style; CSS lives globally in theme/styles.py)
-        st.html(
-            f"""
-            <div class="si-hero-wrap">
-              <div class="si-hero-banner"></div>
-              <div class="si-hero-body">
-                <div class="si-hero-left">
-                  <div class="si-hero-avatar">{info.number:02d}</div>
-                  <div>
-                    <div class="si-hero-name">{html.escape(clean_title)}</div>
-                    <div class="si-hero-meta">
-                      <span>Tahap {info.number} dari 10</span>
-                      <span>•</span>
-                      <span>{len(info.substages)} Sub-tahap</span>
-                      <span>•</span>
-                      <span>N = 1 · Samsung Health</span>
-                    </div>
-                  </div>
-                </div>
-                <span class="si-hero-badge {badge_cls}">{html.escape(info.status)}</span>
-              </div>
-            </div>
-            """
-        )
-        if st.button(
-            "Kembali ke daftar tahap",
-            icon=":material/arrow_back:",
-            type="tertiary",
-            key="back_to_ten_stages_btn",
-        ):
-            st.session_state["ten_stages_open_detail"] = None
-            st.rerun()
-
-        # 2-Column AdminCN Profile Body (Left Info + Controls Rail | Right Stage Content)
-        left_rail, main_area = st.columns([3.4, 8.6], gap="medium")
-
-        with left_rail:
-            with st.container(border=True):
-                st.html(
-                    f"""
-                    <div style="display:flex;flex-direction:column;gap:0.65rem;">
-                      <div>
-                        <div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;
-                                    color:{colors.text_muted};margin-bottom:0.25rem;">
-                          TENTANG TAHAP
-                        </div>
-                        <div style="font-size:0.84rem;color:{colors.text_secondary};
-                                    line-height:1.45;">
-                          {html.escape(info.summary)}
-                        </div>
-                      </div>
-                      <div style="border-top:1px solid {colors.border};padding-top:0.6rem;">
-                        <div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;
-                                    color:{colors.text_muted};margin-bottom:0.25rem;">
-                          BUKTI &amp; ARTEFAK
-                        </div>
-                        <div style="font-size:0.80rem;color:{colors.text_muted};line-height:1.4;
-                                    overflow-wrap:anywhere;word-break:break-word;">
-                          {html.escape(info.evidence)}
-                        </div>
-                      </div>
-                    </div>
-                    """
-                )
-
-            # Sub-stage vertical nav (AdminCN Mailboxes style) placed below BUKTI & ARTEFAK
-            sub_state_key = f"left_rail_substage_{active_detail}"
+            sub_state_key = f"left_rail_substage_{stage.number}"
             if (
                 sub_state_key not in st.session_state
-                or st.session_state[sub_state_key] not in info.substages
+                or st.session_state[sub_state_key] not in stage.substages
             ):
-                st.session_state[sub_state_key] = info.substages[0]
-            selected_sub = st.session_state[sub_state_key]
+                st.session_state[sub_state_key] = stage.substages[0]
+            selected_sub = st.selectbox(
+                "Rincian sub-tahap",
+                stage.substages,
+                key=sub_state_key,
+            )
 
-            with st.container(border=True, key="si_substage_nav"):
-                st.html(
-                    f'<div style="font-size:0.70rem;font-weight:600;letter-spacing:0.06em;'
-                    f'color:{colors.text_muted};margin-bottom:0.2rem;">SUB-TAHAP</div>'
-                )
-                for idx, sub in enumerate(info.substages):
-                    is_active = sub == selected_sub
-                    if st.button(
-                        sub,
-                        key=f"substage_nav_{active_detail}_{idx}",
-                        icon=":material/description:" if is_active else ":material/article:",
-                        type="secondary" if is_active else "tertiary",
-                        width="stretch",
-                    ):
-                        st.session_state[sub_state_key] = sub
-                        st.rerun()
-
-            # Active period & analysis filter placed in left rail
-            with st.container(border=True):
-                st.caption("PERIODE & FILTER ANALISIS")
-                st.session_state["_suppress_filter_bar"] = True
-                try:
-                    filtered_preview = analysis_data()
-                finally:
-                    st.session_state["_suppress_filter_bar"] = False
-                if not filtered_preview.empty:
-                    p_start = format_date_dmy(filtered_preview["date"].min())
-                    p_end = format_date_dmy(filtered_preview["date"].max())
-                    p_sleep = int(filtered_preview["sleep_duration_minutes"].notna().sum())
-                    p_act = int(filtered_preview["step_count"].notna().sum())
-                    st.html(
-                        f"""
-                        <div style="font-size:0.78rem;color:{colors.text_muted};line-height:1.5;
-                                    margin-bottom:0.5rem;">
-                          <div>
-                            <strong style="color:{colors.text_primary};">
-                              {p_start} – {p_end}
-                            </strong>
-                          </div>
-                          <div>
-                            {len(filtered_preview)} hari · {p_sleep} tidur · {p_act} aktivitas
-                          </div>
-                        </div>
-                        """
-                    )
-                render_analysis_filter_popover()
-
-        with main_area:
             st.session_state["_suppress_stage_header"] = True
             st.session_state["_suppress_filter_bar"] = True
             st.session_state["_external_stage_tab"] = selected_sub
             try:
-                renderer = getattr(stages, f"render_stage_{active_detail}")
+                renderer = getattr(stages, f"render_stage_{stage.number}")
                 renderer()
             finally:
                 st.session_state["_suppress_stage_header"] = False
                 st.session_state["_suppress_filter_bar"] = False
                 st.session_state["_external_stage_tab"] = None
-        return
-
-    if show_header:
-        setup("Tahap Data Science", "Lampiran teknis berisi keputusan dan bukti tiap tahap.")
-
-    cols_per_row = 3
-    for row_start in range(0, len(STAGE_REGISTRY), cols_per_row):
-        row_stages = STAGE_REGISTRY[row_start : row_start + cols_per_row]
-        cols = st.columns(cols_per_row, gap="medium")
-        for col, stage in zip(cols, row_stages, strict=False):
-            clean_title = stage.title.split(". ", 1)[1] if ". " in stage.title else stage.title
-            pill_cls = (
-                "si-stage-pill-ok"
-                if stage.status.upper() == "COMPLETED"
-                else "si-stage-pill-warn"
-            )
-            status_short = "Selesai" if stage.status.upper() == "COMPLETED" else "Parsial"
-            first_sub = stage.substages[0].split(" ", 1)[0] if stage.substages else "-"
-            last_sub = stage.substages[-1].split(" ", 1)[0] if stage.substages else "-"
-            sub_range = f"{first_sub}–{last_sub}" if first_sub != last_sub else first_sub
-
-            with col, st.container(border=True):
-                st.html(
-                    f"""
-                    <div class="si-stage-card">
-                      <div class="si-stage-avatar">{stage.number:02d}</div>
-                      <div class="si-stage-title">{html.escape(clean_title)}</div>
-                      <div class="si-stage-sub">{html.escape(stage.summary)}</div>
-                      <div class="si-stage-pills">
-                        <span class="si-stage-pill {pill_cls}">{html.escape(stage.status)}</span>
-                        <span class="si-stage-pill">{html.escape(sub_range)}</span>
-                      </div>
-                      <div class="si-stage-stats">
-                        <div class="si-stage-stat">
-                          <span class="si-stage-stat-val">{stage.number:02d}/10</span>
-                          <span class="si-stage-stat-lbl">Tahap</span>
-                        </div>
-                        <div class="si-stage-stat">
-                          <span class="si-stage-stat-val">{len(stage.substages)}</span>
-                          <span class="si-stage-stat-lbl">Sub-tahap</span>
-                        </div>
-                        <div class="si-stage-stat">
-                          <span class="si-stage-stat-val">{status_short}</span>
-                          <span class="si-stage-stat-lbl">Status</span>
-                        </div>
-                      </div>
-                    </div>
-                    """
-                )
-                if st.button(
-                    "Lihat Detail",
-                    key=f"open_stage_page_{stage.number}",
-                    type="primary",
-                    icon=":material/arrow_forward:",
-                    width="stretch",
-                ):
-                    st.session_state["ten_stages_open_detail"] = stage.number
-                    st.rerun()

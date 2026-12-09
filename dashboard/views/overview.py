@@ -5,7 +5,6 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 from common import (
-    active_data_source_label,
     analysis_data,
     empty_state,
     format_date_id,
@@ -29,10 +28,9 @@ def render() -> None:
     """Render the research overview: problem, objectives, KPIs, key findings, and data explorer."""
     setup(
         "Ringkasan Penelitian",
-        "Pola tidur dan aktivitas dari catatan Samsung Health.",
+        "Ringkasan pola tidur, aktivitas fisik, dan evaluasi prediksi.",
     )
 
-    source_label = active_data_source_label()
     if not require_active_dataset():
         return
 
@@ -42,7 +40,6 @@ def render() -> None:
         return
 
     sleep_df = df.dropna(subset=["sleep_duration_minutes"]).copy()
-    missing_sleep = int(df["sleep_duration_minutes"].isna().sum())
     mean_min = float(sleep_df["sleep_duration_minutes"].mean()) if not sleep_df.empty else 0.0
     median_min = float(sleep_df["sleep_duration_minutes"].median()) if not sleep_df.empty else 0.0
     mean_steps = float(df["step_count"].mean()) if df["step_count"].notna().any() else float("nan")
@@ -86,34 +83,39 @@ def render() -> None:
         else f"Hubungan belum dapat dihitung ({pair_n} hari dengan data lengkap)."
     )
 
-    period_label = (
-        f"{format_date_id(df['date'].min())} – {format_date_id(df['date'].max())}"
-    )
-    st.markdown("### Analisis pola tidur dan aktivitas fisik")
-    st.markdown(
-        "Studi eksploratif atas catatan harian Samsung Health milik satu pengguna. "
-        "Analisis menggambarkan pola tidur dan aktivitas, serta menguji nilai prediksi "
-        "catatan hari sebelumnya."
-    )
-    st.caption(
-        f"Periode {period_label} | {len(df)} hari | {len(sleep_df)} catatan tidur | "
-        f"{missing_sleep} tanggal tanpa catatan tidur"
-    )
-
     k1, k2, k3 = st.columns(3, gap="medium")
-    with k1:
-        st.metric("Rata-rata tidur", f"{_format_number(mean_min, 0)} menit",
-                  f"Median {_format_number(median_min, 0)} menit", delta_color="off", border=True)
-    with k2:
-        st.metric("Rata-rata langkah", f"{_format_number(mean_steps, 0)} langkah/hari", border=True)
-    with k3:
-        st.metric("Catatan tidur terisi", f"{coverage_pct:.1f}%",
-                  f"{len(sleep_df)} dari {len(df)} hari", delta_color="off", border=True)
+    with k1, st.container(border=True):
+        st.metric(
+            "Rata-rata durasi tidur",
+            f"{_format_number(mean_min, 0)} menit",
+            delta=f"Median {_format_number(median_min, 0)} menit",
+            delta_description="",
+            delta_color="off",
+            border=False,
+        )
+    with k2, st.container(border=True):
+        st.metric(
+            "Rata-rata langkah",
+            f"{_format_number(mean_steps, 0)} langkah/hari",
+            delta="Rata-rata per hari",
+            delta_description="",
+            delta_color="off",
+            border=False,
+        )
+    with k3, st.container(border=True):
+        st.metric(
+            "Catatan tidur terisi",
+            f"{coverage_pct:.1f}%",
+            delta=f"{len(sleep_df)} dari {len(df)} hari",
+            delta_description="",
+            delta_color="off",
+            border=False,
+        )
 
     # 3. Ringkasan temuan dihitung dari file aktif dan filter yang sama.
     section_header(
-        "Temuan pada periode terpilih",
-        f"Berdasarkan {source_label} pada periode terpilih.",
+        "Temuan utama",
+        "Perbandingan hari kerja dan akhir pekan serta hubungan aktivitas dengan tidur.",
     )
     f1, f2 = st.columns(2, gap="medium")
     with f1:
@@ -134,7 +136,7 @@ def render() -> None:
                 f"hari latih dan {benchmark.get('test_samples', 0)} hari uji. "
                 f"{best['Model']} mencatat MAE terendah: "
                 f"**{_format_number(best['Test MAE (menit)'], 2)} menit** "
-                f"(R2 {best['Test R2']:.3f}). Daya jelasnya rendah; rincian ada di "
+                f"(R² {best['Test R2']:.3f}). Daya jelasnya rendah; rincian ada di "
                 "halaman Data & Kesimpulan."
             )
 

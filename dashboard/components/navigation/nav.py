@@ -40,6 +40,11 @@ def render_tabs(
     if mode == "native":
         return st.tabs(list(tabs))
     fallback = default if default is not None else (tabs[0] if tabs else "")
+    if key in {"analysis_topic", "research_topic"}:
+        st.markdown(
+            f'<div class="si-tab-context">{label}</div>',
+            unsafe_allow_html=True,
+        )
     selected = st.segmented_control(
         label,
         options=list(tabs),

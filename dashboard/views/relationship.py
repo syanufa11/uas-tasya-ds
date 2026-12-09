@@ -27,8 +27,6 @@ from ui_components import (
     KPIItem,
     render_callout,
     render_data_table,
-    render_filter_control,
-    render_toggle,
 )
 
 
@@ -40,28 +38,8 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
         empty_state()
         return
 
-    with st.container(
-        horizontal=True,
-        horizontal_alignment="distribute",
-        vertical_alignment="center",
-    ):
-        label = render_filter_control(
-            "Bandingkan tidur dengan",
-            options=["Langkah harian", "Waktu aktif"],
-            default="Langkah harian",
-            key="relationship_metric",
-            full_width=False,
-            label_visibility="collapsed",
-        )
-        show_trend = render_toggle(
-            "Tampilkan garis kecenderungan",
-            value=True,
-            key="relationship_trendline",
-            help_text=(
-                "Garis ini hanya membantu melihat arah umum; bukan garis prediksi."
-            ),
-        )
-
+    show_trend = st.session_state.get("relationship_trendline", True)
+    label = st.session_state.get("activity_metric", "Langkah harian")
     column = "step_count" if label == "Langkah harian" else "active_time_minutes"
     n, pearson_r, spearman_rho = _correlations(frame, column, "sleep_duration_minutes")
     paired_plot = frame.dropna(subset=[column, "sleep_duration_minutes"]).copy()

@@ -81,8 +81,6 @@ st.html(
     f"""
     <div class="si-server360-topbar" role="banner" aria-label="Baris informasi workspace">
       <div class="si-server360-breadcrumb">
-        <span class="si-server360-breadcrumb-root">Sleep Insights</span>
-        <span class="si-server360-breadcrumb-separator" aria-hidden="true">/</span>
         {_title_crumb}
       </div>
       <div class="si-server360-status" aria-label="Status data: {_dataset_status}">

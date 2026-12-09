@@ -15,7 +15,6 @@ from common import (
 from ui_components import (
     render_callout,
     render_data_table,
-    render_toggle,
 )
 
 from src.samsung_health.metrics import (
@@ -46,36 +45,7 @@ def render(
         return
 
     if show_ref is None:
-        with st.container(
-            horizontal=True,
-            horizontal_alignment="right",
-            vertical_alignment="center",
-        ):
-            show_ref = render_toggle(
-                "Tampilkan garis referensi 7 jam (420 menit)",
-                value=True,
-                key="sleep_patterns_ref_line",
-                help_text=(
-                    "Garis 7 jam hanya menjadi pembanding visual, bukan target pribadi "
-                    "atau penilaian kesehatan."
-                ),
-            )
-
-    weekday_means = sleep_df.groupby("is_weekend")["sleep_duration_minutes"].agg(
-        ["mean", "count"]
-    )
-    if False in weekday_means.index and True in weekday_means.index:
-        weekday_mean = float(weekday_means.loc[False, "mean"])
-        weekend_mean = float(weekday_means.loc[True, "mean"])
-        difference = weekend_mean - weekday_mean
-        direction = "lebih panjang" if difference > 0 else "lebih pendek"
-        st.info(
-            f"Dari {len(sleep_df)} catatan tidur, rata-rata durasi akhir pekan "
-            f"{direction} {abs(difference):.1f} menit dibanding hari kerja "
-            f"({weekend_mean:.1f} vs {weekday_mean:.1f} menit). Ini perbandingan "
-            "deskriptif pada file aktif; bukan uji sebab-akibat.",
-            title="Temuan utama pada filter aktif",
-        )
+        show_ref = bool(st.session_state.get("sleep_patterns_ref_line", True))
 
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):

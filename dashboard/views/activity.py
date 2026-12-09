@@ -23,13 +23,7 @@ def render(df: pd.DataFrame | None = None, *, embedded: bool = True) -> None:
 
     step_outliers = iqr_outlier_count(frame["step_count"])
 
-    metric = render_select(
-        "Metrik aktivitas",
-        options=["Langkah harian", "Waktu aktif"],
-        index=0,
-        key="activity_metric",
-        help_text="Pilih ukuran yang ditampilkan pada grafik aktivitas.",
-    )
+    metric = st.session_state.get("activity_metric", "Langkah harian")
 
     column = "step_count" if metric.startswith("Langkah") else "active_time_minutes"
     unit = "langkah" if column == "step_count" else "mnt"
