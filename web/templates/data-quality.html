@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="id">
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <title>Sleep Insights — Data &amp; Kesimpulan</title>
+      <link rel="shortcut icon" href="/static/images/favicon.ico" />
+      <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+      <link rel="stylesheet" href="/static/css/typography.css">
+      <link rel="stylesheet" href="/static/css/style.css">
+      <link rel="stylesheet" href="/static/css/responsive.css">
+      <style>
+         .dropdown-toggle::after { transition: transform .15s ease-in-out; }
+         .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+      </style>
+   </head>
+   <body>
+      <div class="wrapper">
+         <div class="iq-sidebar">
+            <div class="iq-sidebar-logo d-flex justify-content-between">
+               <a href="/" class="header-logo">
+                  <img src="/static/images/logo.png" class="img-fluid rounded-normal" alt="Sleep Insights">
+                  <div class="logo-title">
+                     <span class="text-danger text-uppercase">Sleep<span class="text-primary ml-1">Insights</span></span>
+                  </div>
+               </a>
+               <div class="iq-menu-bt-sidebar">
+                  <div class="iq-menu-bt align-self-center">
+                     <div class="wrapper-menu">
+                        <div class="main-circle"><i class="ri-arrow-left-s-line"></i></div>
+                        <div class="hover-circle"><i class="ri-arrow-right-s-line"></i></div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div id="sidebar-scrollbar">
+               <nav class="iq-sidebar-menu">
+                  <ul id="iq-sidebar-toggle" class="iq-menu">
+                     <li><a href="/" class="iq-waves-effect"><i class="las la-house-damage"></i><span>Ringkasan</span></a></li>
+                     <li><a href="/sleep-patterns" class="iq-waves-effect"><i class="las la-chart-area"></i><span>Hasil Analisis</span></a></li>
+                     <li class="active active-menu"><a href="/data-quality" class="iq-waves-effect"><i class="las la-book-open"></i><span>Data &amp; Kesimpulan</span></a></li>
+                  </ul>
+               </nav>
+            </div>
+         </div>
+
+         <div class="iq-top-navbar">
+            <div class="iq-navbar-custom">
+               <nav class="navbar navbar-expand-lg navbar-light p-0">
+                  <div class="iq-menu-bt d-flex align-items-center">
+                     <div class="wrapper-menu">
+                        <div class="main-circle"><i class="ri-arrow-left-s-line"></i></div>
+                        <div class="hover-circle"><i class="ri-arrow-right-s-line"></i></div>
+                     </div>
+                  </div>
+                  <div class="iq-search-bar">
+                     <div class="d-flex align-items-center">
+                        <h5 class="mb-0 font-weight-bold text-dark">Data &amp; Kesimpulan</h5>
+                        <span class="text-muted ml-3 font-size-12 d-none d-md-inline">Kualitas Dataset, Benchmark Model &amp; Kamus Data</span>
+                     </div>
+                  </div>
+                  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                     <ul class="navbar-nav ml-auto navbar-list align-items-center">
+                        <li class="nav-item mr-2">
+                           <input type="file" id="csvUploadInput" accept=".csv" class="d-none">
+                           <button type="button" id="btnUploadCsv" class="btn btn-sm btn-primary"><i class="las la-upload mr-1"></i>Upload CSV</button>
+                        </li>
+                        <li class="nav-item mr-3"><button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke dataset default">Reset</button></li>
+                        <li class="nav-item mr-3">
+                           <select id="dayFilter" class="form-control form-control-sm" aria-label="Filter hari">
+                              <option value="all">Semua Hari</option>
+                              <option value="weekday">Hari Kerja</option>
+                              <option value="weekend">Akhir Pekan</option>
+                           </select>
+                        </li>
+                        <li class="nav-item"><span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Data Siap</span></li>
+                     </ul>
+                  </div>
+               </nav>
+            </div>
+         </div>
+
+         <div id="content-page" class="content-page">
+            <div class="container-fluid">
+               <div class="row">
+                  <div class="col-lg-12">
+                     <div class="iq-card">
+                        <div class="iq-card-body">
+                           <ul class="nav nav-pills mb-3" id="researchTabs" role="tablist">
+                              <li class="nav-item">
+                                 <a class="nav-link active" data-toggle="pill" href="#tab-quality" role="tab">Kualitas Data</a>
+                              </li>
+                              <li class="nav-item">
+                                 <a class="nav-link" data-toggle="pill" href="#tab-conclusions" role="tab">Kesimpulan &amp; Model</a>
+                              </li>
+                              <li class="nav-item">
+                                 <a class="nav-link" data-toggle="pill" href="#tab-dict" role="tab">Kamus Data</a>
+                              </li>
+                              <li class="nav-item">
+                                 <a class="nav-link" data-toggle="pill" href="#tab-stages" role="tab">10 Tahap Pipeline</a>
+                              </li>
+                           </ul>
+                           <div class="tab-content">
+                              <div class="tab-pane fade show active" id="tab-quality" role="tabpanel">
+                                 <h5 class="mb-3">Audit Kualitas Dataset</h5>
+                                 <div id="auditBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div>
+                                 <div class="table-responsive mb-4">
+                                    <table class="table table-bordered table-striped">
+                                       <thead><tr id="auditHead"></tr></thead>
+                                       <tbody id="auditBody"></tbody>
+                                    </table>
+                                 </div>
+                                 <div id="auditBodyPagination" class="d-flex justify-content-between align-items-center mb-4"></div>
+                                 <hr class="my-4">
+                                 <h5 class="mb-3">Statistik Deskriptif Lengkap</h5>
+                                 <div id="descBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div>
+                                 <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                       <thead><tr id="descHead"></tr></thead>
+                                       <tbody id="descBody"></tbody>
+                                    </table>
+                                 </div>
+                                 <div id="descBodyPagination" class="d-flex justify-content-between align-items-center mt-2"></div>
+                              </div>
+                              <div class="tab-pane fade" id="tab-conclusions" role="tabpanel">
+                                 <h5 class="mb-3">Kesimpulan Penelitian</h5>
+                                 <div class="row mb-4">
+                                    <div class="col-md-6 mb-3">
+                                       <div class="p-3 rounded iq-bg-primary h-100">
+                                          <h6 class="font-weight-bold text-primary">1. Pola Tidur &amp; Hari Kerja</h6>
+                                          <p class="mb-0 font-size-13 text-dark" id="concSleep">Memuat ringkasan...</p>
+                                       </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                       <div class="p-3 rounded iq-bg-danger h-100">
+                                          <h6 class="font-weight-bold text-danger">2. Hubungan Langkah &amp; Tidur</h6>
+                                          <p class="mb-0 font-size-13 text-dark" id="concCorr">Memuat ringkasan...</p>
+                                       </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                       <div class="p-3 rounded iq-bg-success h-100">
+                                          <h6 class="font-weight-bold text-success">3. Kinerja Model Prediksi</h6>
+                                          <p class="mb-0 font-size-13 text-dark" id="concModel">Memuat ringkasan...</p>
+                                       </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                       <div class="p-3 rounded iq-bg-warning h-100">
+                                          <h6 class="font-weight-bold text-warning">4. Keterbatasan Penelitian</h6>
+                                          <p class="mb-0 font-size-13 text-dark">Data berasal dari satu pengguna (n=1) sehingga hasil bersifat deskriptif dan tidak dapat digeneralisasi sebagai hubungan sebab-akibat.</p>
+                                       </div>
+                                    </div>
+                                 </div>
+                                 <h5 class="mb-3">Evaluasi Benchmark Model Prediksi</h5>
+                                 <p id="benchmarkScope" class="text-muted font-size-13 mb-3"></p>
+                                 <div id="chartModelMae" style="min-height: 280px;" class="mb-4"></div>
+                                 <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                       <thead><tr id="modelHead"></tr></thead>
+                                       <tbody id="modelBody"></tbody>
+                                    </table>
+                                 </div>
+                              </div>
+                              <div class="tab-pane fade" id="tab-dict" role="tabpanel">
+                                 <h5 class="mb-3">Kamus Data Kanonik</h5>
+                                 <div id="dictBodyControls" class="d-flex flex-wrap justify-content-between align-items-center mb-2"></div>
+                                 <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                       <thead><tr id="dictHead"><th>Atribut</th><th>Tipe</th><th>Satuan</th><th>Peran</th><th>Definisi</th></tr></thead>
+                                       <tbody id="dictBody"></tbody>
+                                    </table>
+                                 </div>
+                                 <div id="dictBodyPagination" class="d-flex justify-content-between align-items-center mt-2"></div>
+                              </div>
+                              <div class="tab-pane fade" id="tab-stages" role="tabpanel">
+                                 <h5 class="mb-3">10 Tahap Pipeline Data Science</h5>
+                                 <div class="row" id="stagesList"></div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <script src="/static/js/jquery.min.js"></script>
+      <script src="/static/js/popper.min.js"></script>
+      <script src="/static/js/bootstrap.min.js"></script>
+      <script src="/static/js/smooth-scrollbar.js"></script>
+      <script src="/static/js/apexcharts.js"></script>
+      <script src="/static/js/custom.js"></script>
+      <script>
+         const tablePages = {};
+         const tablePageSize = 8;
+         const tableQueries = {};
+         const hiddenTableColumns = {};
+         const tableRowsByBody = {};
+         function renderPagination(bodyId, totalRows, page, onPage) {
+            const container = document.getElementById(`${bodyId}Pagination`);
+            if (!container) return;
+            const pages = Math.max(1, Math.ceil(totalRows / tablePageSize));
+            const first = totalRows ? (page - 1) * tablePageSize + 1 : 0;
+            const last = Math.min(page * tablePageSize, totalRows);
+            container.innerHTML = `<small class="text-muted">Menampilkan ${first}–${last} dari ${totalRows} baris</small>` +
+               `<nav aria-label="Pagination tabel"><ul class="pagination pagination-sm mb-0">` +
+               `<li class="page-item ${page <= 1 ? "disabled" : ""}"><button class="page-link" data-page="${page - 1}">Sebelumnya</button></li>` +
+               Array.from({ length: pages }, (_, i) => i + 1).map(n =>
+                  `<li class="page-item ${n === page ? "active" : ""}"><button class="page-link" data-page="${n}">${n}</button></li>`
+               ).join("") +
+               `<li class="page-item ${page >= pages ? "disabled" : ""}"><button class="page-link" data-page="${page + 1}">Berikutnya</button></li>` +
+               `</ul></nav>`;
+            container.onclick = event => {
+               const button = event.target.closest("button[data-page]");
+               if (button && !button.closest(".disabled")) onPage(Number(button.dataset.page));
+            };
+         }
+         function renderTable(headId, bodyId, rows) {
+            if (!rows || !rows.length) return;
+            tableRowsByBody[bodyId] = rows;
+            const allColumns = Object.keys(rows[0]);
+            if (!hiddenTableColumns[bodyId]) hiddenTableColumns[bodyId] = new Set();
+            const controls = document.getElementById(`${bodyId}Controls`);
+            if (controls && !controls.dataset.ready) {
+               controls.innerHTML = `<input type="search" class="form-control form-control-sm mb-2" style="width:180px" placeholder="Search" aria-label="Search table">` +
+                  `<div class="dropdown mb-2"><button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Pilih kolom</button>` +
+                  `<div class="dropdown-menu p-3" style="min-width:250px">${allColumns.map(column =>
+                     `<div class="dropdown-item"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="${bodyId}-column-${allColumns.indexOf(column)}" data-column="${column}" checked><label class="custom-control-label" for="${bodyId}-column-${allColumns.indexOf(column)}">${column}</label></div></div>`
+                  ).join("")}</div></div>`;
+               controls.dataset.ready = "true";
+               controls.querySelector('input[type="search"]').addEventListener("input", event => {
+                  tableQueries[bodyId] = event.target.value.toLocaleLowerCase("id-ID");
+                  tablePages[bodyId] = 1;
+                  renderTable(headId, bodyId, tableRowsByBody[bodyId]);
+               });
+               controls.querySelector(".dropdown-menu").addEventListener("click", event => {
+                  event.stopPropagation();
+               });
+               controls.addEventListener("change", event => {
+                  const column = event.target.dataset.column;
+                  if (!column) return;
+                  event.target.checked ? hiddenTableColumns[bodyId].delete(column) : hiddenTableColumns[bodyId].add(column);
+                  renderTable(headId, bodyId, tableRowsByBody[bodyId]);
+               });
+            }
+            const query = tableQueries[bodyId] || "";
+            const filteredRows = rows.filter(row => !query || allColumns.some(column =>
+               String(row[column] ?? "").toLocaleLowerCase("id-ID").includes(query)
+            ));
+            const cols = allColumns.filter(column => !hiddenTableColumns[bodyId].has(column));
+            document.getElementById(headId).innerHTML = cols.map(c => `<th>${c}</th>`).join("");
+            const pages = Math.max(1, Math.ceil(filteredRows.length / tablePageSize));
+            const page = tablePages[bodyId] = Math.min(tablePages[bodyId] || 1, pages);
+            const visibleRows = filteredRows.slice((page - 1) * tablePageSize, page * tablePageSize);
+            document.getElementById(bodyId).innerHTML = visibleRows.map(r =>
+               `<tr>${cols.map(c => `<td>${r[c] ?? "—"}</td>`).join("")}</tr>`
+            ).join("");
+            if (!visibleRows.length) document.getElementById(bodyId).innerHTML = `<tr><td colspan="${Math.max(cols.length, 1)}" class="text-muted">Tidak ada baris yang cocok.</td></tr>`;
+            renderPagination(bodyId, filteredRows.length, page, nextPage => {
+               tablePages[bodyId] = nextPage;
+               renderTable(headId, bodyId, rows);
+            });
+         }
+         function renderBenchmarkTable(rows) {
+            if (!rows || !rows.length) return;
+            const columns = [
+               ["Model", "Model"],
+               ["Train MAE (menit)", "Train MAE (menit)"],
+               ["Test MAE (menit)", "Test MAE (menit)"],
+               ["Test RMSE (menit)", "Test RMSE (menit)"],
+               ["Test R2", "Test R²"],
+            ];
+            document.getElementById("modelHead").innerHTML =
+               columns.map(([, label]) => `<th scope="col">${label}</th>`).join("");
+            document.getElementById("modelBody").innerHTML = rows.map(row =>
+               `<tr>${columns.map(([key]) => {
+                  const value = row[key];
+                  if (typeof value !== "number") return `<td>${value ?? "â€”"}</td>`;
+                  const digits = key === "Test R2" ? 4 : 2;
+                  return `<td>${value.toLocaleString("id-ID", {
+                     minimumFractionDigits: digits, maximumFractionDigits: digits
+                  })}</td>`;
+               }).join("")}</tr>`
+            ).join("");
+         }
+         let modelMaeChart;
+         async function initResearch(dayType = "all") {
+            const res = await fetch(`/api/dashboard-data?day_type=${dayType}`);
+            const data = await res.json();
+            document.getElementById("dataStatusBadge").textContent = data.source_label || "Data Siap";
+            const k = data.kpis;
+            document.getElementById("concSleep").textContent =
+               `Rata-rata durasi tidur tercatat ${k.mean_sleep_min} menit (median ${k.median_sleep_min} menit) dari ${k.sleep_days} hari observasi.`;
+            document.getElementById("concCorr").textContent =
+               `Pada ${k.pair_n} hari lengkap, korelasi langkah harian dan durasi tidur adalah r = ${k.pearson_r ?? "—"} (${k.corr_label}).`;
+            const metrics = data.benchmark?.metrics || [];
+            const benchmark = data.benchmark || {};
+            const benchmarkScope = document.getElementById("benchmarkScope");
+            if (metrics.length) {
+               benchmarkScope.textContent =
+                  `Status ${benchmark.status === "COMPLETED (Exploratory Chronological Benchmark)" ? "READY" : benchmark.status || "READY"}. ` +
+                  `${benchmark.total_labeled} observasi berlabel; split kronologis ${benchmark.train_samples} latih ` +
+                  `(${benchmark.train_date_range?.[0] || "â€”"} s.d. ${benchmark.train_date_range?.[1] || "â€”"}) dan ` +
+                  `${benchmark.test_samples} uji (${benchmark.test_date_range?.[0] || "â€”"} s.d. ${benchmark.test_date_range?.[1] || "â€”"}).`;
+            }
+            if (metrics.length) {
+               const best = metrics.reduce((a, b) => a["Test MAE (menit)"] < b["Test MAE (menit)"] ? a : b);
+               document.getElementById("concModel").textContent =
+                  `${best["Model"]} mencatat MAE terendah ${best["Test MAE (menit)"].toFixed(2)} menit (R² ${best["Test R2"].toFixed(3)}).`;
+            } else {
+               const reason = data.benchmark?.reason || "Benchmark model belum tersedia.";
+               document.getElementById("concModel").textContent = reason;
+               document.getElementById("modelBody").innerHTML =
+                  `<tr><td colspan="5" class="text-muted">${reason}</td></tr>`;
+            }
+            renderTable("auditHead", "auditBody", data.audit_table);
+            renderTable("descHead", "descBody", data.descriptive_table);
+            renderBenchmarkTable(metrics);
+            if (metrics.length) {
+               if (modelMaeChart) modelMaeChart.destroy();
+               modelMaeChart = new ApexCharts(document.querySelector("#chartModelMae"), {
+                  chart: { type: "bar", height: 280, toolbar: { show: false } },
+                  colors: ["#4e37b2"],
+                  plotOptions: { bar: { horizontal: true, borderRadius: 4 } },
+                  series: [{ name: "Test MAE (menit)", data: metrics.map(m => Number(m["Test MAE (menit)"].toFixed(2))) }],
+                  xaxis: { categories: metrics.map(m => m["Model"]) }
+               });
+               modelMaeChart.render();
+            }
+            renderTable("dictHead", "dictBody", data.dictionary || []);
+            document.getElementById("stagesList").innerHTML = (data.stages || []).map((s, idx) => `
+               <div class="col-md-6 mb-3">
+                  <div class="p-3 rounded iq-bg-light border h-100">
+                     <h6 class="font-weight-bold text-primary mb-1">Tahap ${idx + 1}: ${s.title || s.stage}</h6>
+                     <p class="mb-0 font-size-13 text-muted">${s.summary || "—"}</p>
+                  </div>
+               </div>
+            `).join("");
+         }
+         document.getElementById("dayFilter").addEventListener("change", e => initResearch(e.target.value));
+         document.getElementById("btnUploadCsv").addEventListener("click", () => document.getElementById("csvUploadInput").click());
+         document.getElementById("csvUploadInput").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const text = await file.text();
+            const res = await fetch("/api/upload-csv", { method: "POST", body: text });
+            if (res.ok) location.reload();
+            else alert("Gagal mengunggah CSV.");
+         });
+         document.getElementById("btnResetCsv").addEventListener("click", async () => {
+            await fetch("/api/reset-csv", { method: "POST" });
+            location.reload();
+         });
+         initResearch();
+      </script>
+   </body>
+</html>

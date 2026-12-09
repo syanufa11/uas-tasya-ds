@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <title>Sleep Insights — Ringkasan Penelitian</title>
+      <link rel="shortcut icon" href="/static/images/favicon.ico" />
+      <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+      <link rel="stylesheet" href="/static/css/typography.css">
+      <link rel="stylesheet" href="/static/css/style.css">
+      <link rel="stylesheet" href="/static/css/responsive.css">
+      <style>
+         .dropdown-toggle::after { transition: transform .15s ease-in-out; }
+         .dropdown-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+      </style>
+   </head>
+   <body>
+      <div class="wrapper">
+         <!-- Sidebar -->
+         <div class="iq-sidebar">
+            <div class="iq-sidebar-logo d-flex justify-content-between">
+               <a href="/" class="header-logo">
+                  <img src="/static/images/logo.png" class="img-fluid rounded-normal" alt="Sleep Insights">
+                  <div class="logo-title">
+                     <span class="text-danger text-uppercase">Sleep<span class="text-primary ml-1">Insights</span></span>
+                  </div>
+               </a>
+               <div class="iq-menu-bt-sidebar">
+                  <div class="iq-menu-bt align-self-center">
+                     <div class="wrapper-menu">
+                        <div class="main-circle"><i class="ri-arrow-left-s-line"></i></div>
+                        <div class="hover-circle"><i class="ri-arrow-right-s-line"></i></div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div id="sidebar-scrollbar">
+               <nav class="iq-sidebar-menu">
+                  <ul id="iq-sidebar-toggle" class="iq-menu">
+                     <li class="active active-menu">
+                        <a href="/" class="iq-waves-effect"><i class="las la-house-damage"></i><span>Ringkasan</span></a>
+                     </li>
+                     <li>
+                        <a href="/sleep-patterns" class="iq-waves-effect"><i class="las la-chart-area"></i><span>Hasil Analisis</span></a>
+                     </li>
+                     <li>
+                        <a href="/data-quality" class="iq-waves-effect"><i class="las la-book-open"></i><span>Data &amp; Kesimpulan</span></a>
+                     </li>
+                  </ul>
+               </nav>
+            </div>
+         </div>
+         <!-- Sidebar END -->
+
+         <!-- TOP Nav Bar -->
+         <div class="iq-top-navbar">
+            <div class="iq-navbar-custom">
+               <nav class="navbar navbar-expand-lg navbar-light p-0">
+                  <div class="iq-menu-bt d-flex align-items-center">
+                     <div class="wrapper-menu">
+                        <div class="main-circle"><i class="ri-arrow-left-s-line"></i></div>
+                        <div class="hover-circle"><i class="ri-arrow-right-s-line"></i></div>
+                     </div>
+                     <div class="iq-navbar-logo d-flex justify-content-between ml-3">
+                        <a href="/" class="header-logo">
+                           <img src="/static/images/logo.png" class="img-fluid rounded" alt="">
+                           <span>Sleep Insights</span>
+                        </a>
+                     </div>
+                  </div>
+                  <div class="iq-search-bar">
+                     <div class="d-flex align-items-center">
+                        <h5 class="mb-0 font-weight-bold text-dark">Ringkasan Penelitian</h5>
+                        <span class="text-muted ml-3 font-size-12 d-none d-md-inline">Pola Tidur &amp; Aktivitas Harian</span>
+                     </div>
+                  </div>
+                  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                     <ul class="navbar-nav ml-auto navbar-list align-items-center">
+                        <li class="nav-item mr-2">
+                           <input type="file" id="csvUploadInput" accept=".csv" class="d-none">
+                           <button type="button" id="btnUploadCsv" class="btn btn-sm btn-primary">
+                              <i class="las la-upload mr-1"></i>Upload CSV
+                           </button>
+                        </li>
+                        <li class="nav-item mr-2">
+                           <button type="button" id="btnResetCsv" class="btn btn-sm btn-outline-secondary" title="Kembalikan ke dataset default">
+                              Reset
+                           </button>
+                        </li>
+                        <li class="nav-item mr-3">
+                           <select id="dayFilter" class="form-control form-control-sm">
+                              <option value="all">Semua Hari</option>
+                              <option value="weekday">Hari Kerja</option>
+                              <option value="weekend">Akhir Pekan</option>
+                           </select>
+                        </li>
+                        <li class="nav-item">
+                           <span class="badge iq-bg-success px-3 py-2 font-size-12" id="dataStatusBadge">Data Siap</span>
+                        </li>
+                     </ul>
+                  </div>
+               </nav>
+            </div>
+         </div>
+         <!-- TOP Nav Bar END -->
+
+         <!-- Page Content -->
+         <div id="content-page" class="content-page">
+            <div class="container-fluid">
+               <div class="row content-body">
+                  <!-- Welcome Banner -->
+                  <div class="col-lg-8">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-bg-danger">
+                        <div class="iq-card-body box iq-box-relative">
+                           <h4 class="d-block mb-3 text-black">Ringkasan Penelitian Tidur &amp; Aktivitas</h4>
+                           <p class="d-inline-block welcome-text text-black" id="heroDesc">
+                              Memuat ringkasan observasi pola tidur, langkah harian, dan waktu aktif dari dataset Samsung Health.
+                           </p>
+                        </div>
+                     </div>
+                  </div>
+                  <!-- Right Summary Card -->
+                  <div class="col-lg-4">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-body">
+                           <ul class="suggestions-lists m-0 p-0">
+                              <li class="d-flex mb-4 align-items-center justify-content-between">
+                                 <div class="col-sm-8 p-0">
+                                    <div class="d-flex align-items-center">
+                                       <div class="avatar-55 text-center rounded iq-bg-danger"><span>TD</span></div>
+                                       <div class="media-support-info ml-3">
+                                          <h5>Cakupan Tidur</h5>
+                                          <p class="mb-0" id="covSub">—</p>
+                                       </div>
+                                    </div>
+                                 </div>
+                                 <div class="col-sm-4 p-0">
+                                    <div class="iq-progress-bar-linear d-inline-block mt-1 w-100">
+                                       <div class="iq-progress-bar">
+                                          <span class="bg-danger" id="covBar" style="width: 0%;"></span>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </li>
+                              <li class="d-flex align-items-center justify-content-between">
+                                 <div class="col-sm-8 p-0">
+                                    <div class="d-flex align-items-center">
+                                       <div class="avatar-55 text-center rounded iq-bg-primary"><span>LK</span></div>
+                                       <div class="media-support-info ml-3">
+                                          <h5>Target Langkah</h5>
+                                          <p class="mb-0" id="stepSub">—</p>
+                                       </div>
+                                    </div>
+                                 </div>
+                                 <div class="col-sm-4 p-0">
+                                    <div class="iq-progress-bar-linear d-inline-block mt-1 w-100">
+                                       <div class="iq-progress-bar">
+                                          <span class="bg-primary" id="stepBar" style="width: 0%;"></span>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+
+                  <!-- 4 KPI Cards -->
+                  <div class="col-md-6 col-lg-3">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-body">
+                           <span class="text-muted font-size-12">Rata-rata Durasi Tidur</span>
+                           <h3 class="mt-2 mb-1 font-weight-bold text-primary" id="kpiSleep">—</h3>
+                           <p class="mb-0 font-size-12 text-muted" id="kpiSleepSub">Median: —</p>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-6 col-lg-3">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-body">
+                           <span class="text-muted font-size-12">Rata-rata Langkah Harian</span>
+                           <h3 class="mt-2 mb-1 font-weight-bold text-info" id="kpiSteps">—</h3>
+                           <p class="mb-0 font-size-12 text-muted">langkah per hari</p>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-6 col-lg-3">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-body">
+                           <span class="text-muted font-size-12">Waktu Aktif Rata-rata</span>
+                           <h3 class="mt-2 mb-1 font-weight-bold text-success" id="kpiActive">—</h3>
+                           <p class="mb-0 font-size-12 text-muted">menit per hari</p>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-6 col-lg-3">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-body">
+                           <span class="text-muted font-size-12">Korelasi Langkah &amp; Tidur</span>
+                           <h3 class="mt-2 mb-1 font-weight-bold text-danger" id="kpiCorr">—</h3>
+                           <p class="mb-0 font-size-12 text-muted" id="kpiCorrSub">—</p>
+                        </div>
+                     </div>
+                  </div>
+
+                  <!-- Main Chart -->
+                  <div class="col-lg-8">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-header d-flex justify-content-between">
+                           <div class="iq-header-title">
+                              <h4 class="card-title">Tren Durasi Tidur (30 Hari Terakhir)</h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body">
+                           <div id="sleepTrendChart" style="min-height: 280px;"></div>
+                        </div>
+                     </div>
+                  </div>
+
+                  <!-- Temuan Utama -->
+                  <div class="col-lg-4">
+                     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+                        <div class="iq-card-header d-flex justify-content-between">
+                           <div class="iq-header-title">
+                              <h4 class="card-title">Temuan Utama</h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body">
+                           <div class="mb-4">
+                              <h6 class="font-weight-bold">Hari Kerja vs Akhir Pekan</h6>
+                              <p class="text-muted font-size-13 mb-0" id="findingWeekend">—</p>
+                           </div>
+                           <hr>
+                           <div class="mb-4">
+                              <h6 class="font-weight-bold">Langkah &amp; Durasi Tidur</h6>
+                              <p class="text-muted font-size-13 mb-0" id="findingCorr">—</p>
+                           </div>
+                           <hr>
+                           <div>
+                              <h6 class="font-weight-bold">Uji Prediksi</h6>
+                              <p class="text-muted font-size-13 mb-0" id="findingModel">—</p>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+
+                  <!-- Recent Records Table -->
+                  <div class="col-lg-12">
+                     <div class="iq-card">
+                        <div class="iq-card-header d-flex justify-content-between">
+                           <div class="iq-header-title">
+                              <h4 class="card-title">Catatan Harian Terbaru</h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body">
+                           <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                              <input type="search" id="recordsSearch" class="form-control form-control-sm mb-2" style="width:180px" placeholder="Search" aria-label="Search table">
+                              <div class="dropdown mb-2">
+                                 <button type="button" id="recordsColumnsButton" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Pilih kolom</button>
+                                 <div id="recordsColumnsMenu" class="dropdown-menu p-3" style="min-width:250px"></div>
+                              </div>
+                           </div>
+                           <div class="table-responsive">
+                              <table class="table mb-0 table-bordered table-striped">
+                                 <thead>
+                                    <tr id="recordsHead"></tr>
+                                 </thead>
+                                 <tbody id="recordsBody"></tbody>
+                              </table>
+                           </div>
+                           <div id="recordsPagination" class="d-flex justify-content-between align-items-center mt-3"></div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <footer class="iq-footer">
+         <div class="container-fluid">
+            <div class="row">
+               <div class="col-lg-6">
+                  <span class="text-muted font-size-12">Sleep Insights — Analisis Pola Tidur &amp; Aktivitas Harian</span>
+               </div>
+               <div class="col-lg-6 text-right">
+                  <span class="text-muted font-size-12">Menggunakan template SERVER360</span>
+               </div>
+            </div>
+         </div>
+      </footer>
+
+      <script src="/static/js/jquery.min.js"></script>
+      <script src="/static/js/popper.min.js"></script>
+      <script src="/static/js/bootstrap.min.js"></script>
+      <script src="/static/js/smooth-scrollbar.js"></script>
+      <script src="/static/js/apexcharts.js"></script>
+      <script src="/static/js/custom.js"></script>
+      <script>
+         let sleepChart = null;
+         let recordsPage = 1;
+         const recordsPageSize = 8;
+         const recordColumns = [
+            ["date", "Tanggal"], ["weekday", "Hari"],
+            ["sleep_duration_minutes", "Durasi Tidur (mnt)"],
+            ["bedtime_hour", "Jam Tidur"], ["wake_hour", "Jam Bangun"],
+            ["step_count", "Langkah"], ["active_time_minutes", "Waktu Aktif (mnt)"],
+         ];
+         let recordsData = [];
+         const hiddenRecordColumns = new Set();
+         function renderRecordColumnChecklist() {
+            document.getElementById("recordsColumnsMenu").innerHTML = recordColumns.map(([key, label]) =>
+               `<div class="dropdown-item"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="record-column-${key}" data-column="${key}" ${hiddenRecordColumns.has(key) ? "" : "checked"}><label class="custom-control-label" for="record-column-${key}">${label}</label></div></div>`
+            ).join("");
+         }
+         function setupRecordControls() {
+            document.getElementById("recordsSearch").addEventListener("input", () => {
+               recordsPage = 1;
+               renderRecords(recordsData);
+            });
+            renderRecordColumnChecklist();
+            document.getElementById("recordsColumnsMenu").addEventListener("click", event => {
+               event.stopPropagation();
+            });
+            document.getElementById("recordsColumnsMenu").addEventListener("change", event => {
+               const key = event.target.dataset.column;
+               if (!key) return;
+               event.target.checked ? hiddenRecordColumns.delete(key) : hiddenRecordColumns.add(key);
+               renderRecords(recordsData);
+            });
+         }
+         function renderRecords(records) {
+            recordsData = records;
+            if (!document.getElementById("recordsColumnsButton").dataset.ready) {
+               setupRecordControls();
+               document.getElementById("recordsColumnsButton").dataset.ready = "true";
+            }
+            const query = document.getElementById("recordsSearch").value.trim().toLocaleLowerCase("id-ID");
+            const columns = recordColumns.filter(([key]) => !hiddenRecordColumns.has(key));
+            const ordered = records.slice().reverse().filter(row =>
+               !query || recordColumns.some(([key]) => String(row[key] ?? "").toLocaleLowerCase("id-ID").includes(query))
+            );
+            const pageCount = Math.max(1, Math.ceil(ordered.length / recordsPageSize));
+            recordsPage = Math.min(recordsPage, pageCount);
+            const start = (recordsPage - 1) * recordsPageSize;
+            const visible = ordered.slice(start, start + recordsPageSize);
+            document.getElementById("recordsHead").innerHTML = columns.map(([, label]) => `<th>${label}</th>`).join("");
+            document.getElementById("recordsBody").innerHTML = visible.map(r => `
+               <tr>${columns.map(([key]) => {
+                  const value = r[key] ?? "—";
+                  return `<td>${key === "step_count" && typeof value === "number" ? value.toLocaleString("id-ID") : value}</td>`;
+               }).join("")}</tr>`).join("");
+            const first = ordered.length ? start + 1 : 0;
+            const last = Math.min(start + recordsPageSize, ordered.length);
+            const pager = document.getElementById("recordsPagination");
+            pager.innerHTML = `<small class="text-muted">Menampilkan ${first}–${last} dari ${ordered.length} baris</small>` +
+               `<nav aria-label="Pagination catatan harian"><ul class="pagination pagination-sm mb-0">` +
+               `<li class="page-item ${recordsPage <= 1 ? "disabled" : ""}"><button class="page-link" data-page="${recordsPage - 1}">Sebelumnya</button></li>` +
+               Array.from({ length: pageCount }, (_, i) => i + 1).map(n =>
+                  `<li class="page-item ${n === recordsPage ? "active" : ""}"><button class="page-link" data-page="${n}">${n}</button></li>`
+               ).join("") +
+               `<li class="page-item ${recordsPage >= pageCount ? "disabled" : ""}"><button class="page-link" data-page="${recordsPage + 1}">Berikutnya</button></li></ul></nav>`;
+            pager.onclick = event => {
+               const button = event.target.closest("button[data-page]");
+               if (button && !button.closest(".disabled")) {
+                  recordsPage = Number(button.dataset.page);
+                  renderRecords(records);
+               }
+            };
+         }
+         async function loadOverview(dayType = "all") {
+            const res = await fetch(`/api/dashboard-data?day_type=${dayType}`);
+            const data = await res.json();
+            const k = data.kpis;
+            document.getElementById("dataStatusBadge").textContent = data.source_label || "Data Siap";
+            document.getElementById("heroDesc").innerHTML =
+               `Ringkasan dari <strong>${k.total_days} hari</strong> observasi. Gunakan filter hari di topbar untuk membandingkan hari kerja dan akhir pekan secara langsung.`;
+            document.getElementById("covSub").textContent = `${k.sleep_days} dari ${k.total_days} hari (${k.coverage_pct}%)`;
+            document.getElementById("covBar").style.width = `${k.coverage_pct}%`;
+            const stepPct = Math.min(100, Math.round((k.mean_steps / 10000) * 100));
+            document.getElementById("stepSub").textContent = `${k.mean_steps.toLocaleString("id-ID")} / 10.000`;
+            document.getElementById("stepBar").style.width = `${stepPct}%`;
+
+            document.getElementById("kpiSleep").textContent = `${k.mean_sleep_min} mnt`;
+            document.getElementById("kpiSleepSub").textContent = `Median: ${k.median_sleep_min} mnt`;
+            document.getElementById("kpiSteps").textContent = k.mean_steps.toLocaleString("id-ID");
+            document.getElementById("kpiActive").textContent = `${k.mean_active_min} mnt`;
+            document.getElementById("kpiCorr").textContent = k.pearson_r !== null ? `r = ${k.pearson_r}` : "—";
+            document.getElementById("kpiCorrSub").textContent = `${k.corr_label} (${k.pair_n} hari)`;
+
+            const sDiff = k.sleep_diff_min >= 0 ? `lebih panjang ${k.sleep_diff_min} mnt` : `lebih pendek ${Math.abs(k.sleep_diff_min)} mnt`;
+            const stDiff = k.step_diff >= 0 ? `lebih banyak ${k.step_diff.toLocaleString("id-ID")}` : `lebih sedikit ${Math.abs(k.step_diff).toLocaleString("id-ID")}`;
+            document.getElementById("findingWeekend").textContent = `Akhir pekan rata-rata tidur ${sDiff} dan langkah ${stDiff} per hari.`;
+            document.getElementById("findingCorr").textContent = `Pada ${k.pair_n} hari lengkap, langkah dan durasi tidur berhubungan ${k.corr_label} (r = ${k.pearson_r ?? "—"}).`;
+
+            const metrics = data.benchmark?.metrics || [];
+            if (metrics.length) {
+               const best = metrics.reduce((a, b) => a["Test MAE (menit)"] < b["Test MAE (menit)"] ? a : b);
+               document.getElementById("findingModel").textContent = `${best["Model"]} mencatat MAE terendah ${best["Test MAE (menit)"].toFixed(2)} menit (R² ${best["Test R2"].toFixed(3)}).`;
+            } else {
+               document.getElementById("findingModel").textContent =
+                  data.benchmark?.reason || "Benchmark model belum tersedia.";
+            }
+
+            renderRecords(data.records);
+
+            const options = {
+               chart: { type: "area", height: 280, toolbar: { show: false } },
+               colors: ["#4e37b2"],
+               dataLabels: { enabled: false },
+               stroke: { curve: "smooth", width: 2.5 },
+               series: [{ name: "Durasi Tidur (mnt)", data: data.series.sleep }],
+               xaxis: { categories: data.series.dates },
+               fill: { type: "gradient", gradient: { opacityFrom: 0.35, opacityTo: 0.05 } }
+            };
+            if (sleepChart) sleepChart.destroy();
+            sleepChart = new ApexCharts(document.querySelector("#sleepTrendChart"), options);
+            sleepChart.render();
+         }
+
+         document.getElementById("dayFilter").addEventListener("change", (e) => loadOverview(e.target.value));
+         document.getElementById("btnUploadCsv").addEventListener("click", () => {
+            document.getElementById("csvUploadInput").click();
+         });
+         document.getElementById("csvUploadInput").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const text = await file.text();
+            const res = await fetch("/api/upload-csv", { method: "POST", body: text });
+            const out = await res.json();
+            if (res.ok) {
+               document.getElementById("dataStatusBadge").textContent = `CSV: ${out.rows} baris`;
+               loadOverview(document.getElementById("dayFilter").value);
+            } else {
+               alert(out.error || "Gagal mengunggah CSV.");
+            }
+            e.target.value = "";
+         });
+         document.getElementById("btnResetCsv").addEventListener("click", async () => {
+            await fetch("/api/reset-csv", { method: "POST" });
+            document.getElementById("dataStatusBadge").textContent = "Data Siap";
+            loadOverview(document.getElementById("dayFilter").value);
+         });
+         loadOverview();
+      </script>
+   </body>
+</html>

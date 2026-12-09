@@ -260,13 +260,16 @@ h1, h2, h3, h4 {{
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  height: 56px;
-  min-height: 56px;
+  height: 64px;
+  min-height: 64px;
   background: {colors.surface};
-  border-bottom: 1px solid {card_border};
+  border: 1px solid {card_border};
+  border-radius: 0.9375rem;
+  box-shadow: {"0 0 20px 0 rgba(0, 0, 0, 0.25)" if is_dark else "0 0 20px 0 rgba(44, 101, 144, 0.08)"};
   padding: 0 1.25rem;
+  margin-bottom: 1.25rem;
   position: sticky;
-  top: 0;
+  top: 0.5rem;
   z-index: 100;
 }}
 
@@ -433,12 +436,12 @@ footer,
   visibility: hidden !important;
 }}
 
-/* Matte editorial card surfaces with crisp 1px structural hairline */
+/* SERVER360 iq-card surfaces with crisp 1px hairline and soft elevation */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   background: {card_bg};
   border-radius: 0.9375rem;
   border: 1px solid {card_border};
-  box-shadow: {SHADOWS.xs};
+  box-shadow: {"0 0 20px 0 rgba(0, 0, 0, 0.25)" if is_dark else "0 0 20px 0 rgba(44, 101, 144, 0.08)"};
   transition:
     border-color var(--si-motion-fast) var(--si-motion-ease),
     box-shadow var(--si-motion-fast) var(--si-motion-ease);
@@ -1818,6 +1821,104 @@ img[data-testid="stLogo"] {{
 .si-bc-home {{
   display: inline-flex;
   align-items: center;
+}}
+
+/* SERVER360 Hero Welcome Card & Summary List */
+.iq-card {{
+  background: {colors.surface};
+  border-radius: 0.9375rem;
+  border: 1px solid {colors.border};
+  box-shadow: 0 0 20px 0 rgba(44, 101, 144, 0.08);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  height: 100%;
+}}
+.iq-card.iq-bg-danger {{
+  background: #ffe4dc;
+  border-color: #ffd3c6;
+  color: #20202a;
+}}
+.iq-card.iq-bg-danger h4 {{
+  color: #000000;
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+}}
+.iq-card.iq-bg-danger p {{
+  color: #3f3f46;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  margin: 0;
+}}
+.iq-suggestion-list {{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}}
+.iq-suggestion-item {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}}
+.iq-suggestion-left {{
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}}
+.iq-avatar-55 {{
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}}
+.iq-avatar-danger {{
+  background: #ffe4dc;
+  color: #ff7750;
+}}
+.iq-avatar-primary {{
+  background: #dbd7f0;
+  color: #4e37b2;
+}}
+.iq-suggestion-meta h5 {{
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: {colors.text_primary};
+}}
+.iq-suggestion-meta p {{
+  margin: 0;
+  font-size: 0.78rem;
+  color: {colors.text_muted};
+}}
+.iq-progress-wrap {{
+  width: 72px;
+  min-width: 72px;
+}}
+.iq-progress-track {{
+  height: 6px;
+  border-radius: 999px;
+  background: {colors.border};
+  overflow: hidden;
+}}
+.iq-progress-fill-danger {{
+  height: 100%;
+  border-radius: 999px;
+  background: #ff7750;
+}}
+.iq-progress-fill-primary {{
+  height: 100%;
+  border-radius: 999px;
+  background: #4e37b2;
 }}
 
 /* Accessible reduced-motion override */

@@ -42,6 +42,7 @@ from src.samsung_health.realtime_pipeline import (  # noqa: E402
 )
 
 DATASET_PATH = _REPO_ROOT / "data_processed" / "samsung_health_merged.csv"
+SHARED_UPLOAD_PATH = _REPO_ROOT / "web" / "uploaded_dataset.csv"
 SUMMARY_JSON_PATH = _REPO_ROOT / "reports" / "focused_analysis" / "focused_analysis_summary.json"
 
 MAIN_PERIOD_START = pd.Timestamp("2025-10-01").date()
@@ -416,6 +417,8 @@ def _clear_uploaded_csv_state() -> None:
     st.session_state.pop("_uploaded_dataset_hash", None)
     st.session_state.pop("_uploaded_dataset_frame", None)
     st.session_state.pop("_uploaded_model_results", None)
+    # SERVER360 and Streamlit share one active uploaded CSV on this machine.
+    SHARED_UPLOAD_PATH.unlink(missing_ok=True)
     st.session_state["uploaded_csv_widget_nonce"] = (
         int(st.session_state.get("uploaded_csv_widget_nonce", 0)) + 1
     )
@@ -447,6 +450,26 @@ def _confirm_remove_csv_dialog(file_name: str) -> None:
 def sidebar_controls() -> None:
     """Compact AdminCN-style sidebar footer controls that persist across all pages."""
     sync_realtime_data_state(force=False)
+    # Pick up uploads made from SERVER360, and notice when its reset button clears
+    # the shared file. The file is the bridge between the two local interfaces.
+    shared_bytes = SHARED_UPLOAD_PATH.read_bytes() if SHARED_UPLOAD_PATH.is_file() else None
+    session_bytes = st.session_state.get("uploaded_csv_bytes")
+    if shared_bytes is None and session_bytes:
+        _clear_uploaded_csv_state()
+    elif shared_bytes is not None and shared_bytes != session_bytes:
+        file_hash = hashlib.sha256(shared_bytes).hexdigest()[:16]
+        try:
+            _load_uploaded_dataset_cached(file_hash, shared_bytes)
+            st.session_state["uploaded_csv_bytes"] = shared_bytes
+            st.session_state["uploaded_csv_name"] = "uploaded_dataset.csv"
+            st.session_state["uploaded_csv_hash"] = file_hash
+            st.session_state["uploaded_csv_from_storage"] = False
+            st.session_state.pop("uploaded_csv_error", None)
+            st.session_state["period_preset"] = "Seluruh File"
+            st.session_state.pop("_uploaded_model_results", None)
+        except ValueError as exc:
+            st.session_state["uploaded_csv_error"] = str(exc)
+
     min_date, max_date = _dataset_date_bounds()
 
     if "analysis_period" not in st.session_state:
@@ -485,6 +508,8 @@ def sidebar_controls() -> None:
                         st.session_state["uploaded_csv_name"] = uploaded.name
                         st.session_state["uploaded_csv_hash"] = file_hash
                         st.session_state["uploaded_csv_from_storage"] = False
+                        SHARED_UPLOAD_PATH.parent.mkdir(parents=True, exist_ok=True)
+                        SHARED_UPLOAD_PATH.write_bytes(raw_bytes)
                         st.session_state["period_preset"] = "Seluruh File"
                         if prev_hash != file_hash and not parsed_df.empty:
                             up_min = parsed_df["date"].min().date()

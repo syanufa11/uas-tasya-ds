@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
@@ -12,6 +13,7 @@ import streamlit as st
 STORAGE_KEY = "sleep_insights_prefs_v1"
 CSV_STORAGE_KEY = "sleep_insights_uploaded_csv_v1"
 _MAX_PERSISTED_CSV_BYTES = 3_500_000  # ~3.5 MB raw (~4.6 MB base64) to stay under 5 MB quota
+_SHARED_UPLOAD_PATH = Path(__file__).resolve().parents[1] / "web" / "uploaded_dataset.csv"
 
 _VALID_PERIOD_PRESETS = {"Periode Utama", "Seluruh Dataset"}
 _VALID_DAY_TYPES = {"Semua", "Hari kerja", "Akhir pekan"}
@@ -170,6 +172,8 @@ def _apply_restored_csv(raw_csv_json: str) -> bool:
         raw_bytes = base64.b64decode(content_b64.encode("ascii"))
         if not raw_bytes or len(raw_bytes) > _MAX_PERSISTED_CSV_BYTES:
             return False
+        _SHARED_UPLOAD_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _SHARED_UPLOAD_PATH.write_bytes(raw_bytes)
         st.session_state["uploaded_csv_bytes"] = raw_bytes
         st.session_state["uploaded_csv_name"] = name
         st.session_state["uploaded_csv_hash"] = file_hash

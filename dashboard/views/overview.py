@@ -57,6 +57,59 @@ def render() -> None:
         else float("nan")
     )
 
+    hero_left, hero_right = st.columns([2, 1], gap="medium")
+    with hero_left:
+        st.html(
+            f"""
+            <div class="iq-card iq-bg-danger">
+              <h4>Ringkasan Penelitian Tidur &amp; Aktivitas</h4>
+              <p>
+                Analisis pola tidur, langkah harian, dan waktu aktif berdasarkan
+                <strong>{len(df)} hari</strong> observasi. Gunakan filter di sidebar
+                untuk meninjau perubahan metrik secara langsung.
+              </p>
+            </div>
+            """
+        )
+    with hero_right:
+        steps_pct = min(100, int((mean_steps / 10000.0) * 100)) if not pd.isna(mean_steps) else 0
+        st.html(
+            f"""
+            <div class="iq-card">
+              <ul class="iq-suggestion-list">
+                <li class="iq-suggestion-item">
+                  <div class="iq-suggestion-left">
+                    <div class="iq-avatar-55 iq-avatar-danger">TD</div>
+                    <div class="iq-suggestion-meta">
+                      <h5>Cakupan Tidur</h5>
+                      <p>{len(sleep_df)} dari {len(df)} hari</p>
+                    </div>
+                  </div>
+                  <div class="iq-progress-wrap">
+                    <div class="iq-progress-track">
+                      <div class="iq-progress-fill-danger" style="width: {coverage_pct:.0f}%;"></div>
+                    </div>
+                  </div>
+                </li>
+                <li class="iq-suggestion-item">
+                  <div class="iq-suggestion-left">
+                    <div class="iq-avatar-55 iq-avatar-primary">LK</div>
+                    <div class="iq-suggestion-meta">
+                      <h5>Target Langkah</h5>
+                      <p>{_format_number(mean_steps, 0)} / 10.000</p>
+                    </div>
+                  </div>
+                  <div class="iq-progress-wrap">
+                    <div class="iq-progress-track">
+                      <div class="iq-progress-fill-primary" style="width: {steps_pct}%;"></div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            """
+        )
+
     metric_cards([
         KPIItem(
             label="Rata-rata durasi tidur",
@@ -97,19 +150,22 @@ def render() -> None:
     section_header("Temuan utama", "Perbandingan hari kerja dan akhir pekan serta hubungan aktivitas dengan tidur.")
     f1, f2 = st.columns(2, gap="medium")
     with f1:
-        st.markdown("**Hari kerja dan akhir pekan**")
-        st.write(f"Rata-rata catatan tidur akhir pekan {'lebih panjang' if sleep_diff>0 else 'lebih pendek'} {_format_number(abs(sleep_diff))} menit; jumlah langkahnya {'lebih banyak' if step_diff>0 else 'lebih sedikit'} {_format_number(abs(step_diff),0)} per hari. Perbedaan ini bersifat deskriptif.")
+        with st.container(border=True):
+            st.markdown("**Hari kerja dan akhir pekan**")
+            st.write(f"Rata-rata catatan tidur akhir pekan {'lebih panjang' if sleep_diff>0 else 'lebih pendek'} {_format_number(abs(sleep_diff))} menit; jumlah langkahnya {'lebih banyak' if step_diff>0 else 'lebih sedikit'} {_format_number(abs(step_diff),0)} per hari. Perbedaan ini bersifat deskriptif.")
     with f2:
-        st.markdown("**Langkah dan durasi tidur**")
-        st.write(f"Pada {pair_n} hari lengkap, langkah dan durasi tidur berhubungan {correlation_strength_label(pearson_r)} (r = {_format_number(pearson_r,2) if pearson_r is not None else '—'}). Hubungan ini tidak menunjukkan sebab-akibat.")
+        with st.container(border=True):
+            st.markdown("**Langkah dan durasi tidur**")
+            st.write(f"Pada {pair_n} hari lengkap, langkah dan durasi tidur berhubungan {correlation_strength_label(pearson_r)} (r = {_format_number(pearson_r,2) if pearson_r is not None else '—'}). Hubungan ini tidak menunjukkan sebab-akibat.")
 
     if not has_uploaded_dataset():
         benchmark = stages._load_model_results()
         model_rows = benchmark.get("metrics", [])
         if model_rows:
             best = min(model_rows, key=lambda row: row["Test MAE (menit)"])
-            st.markdown("#### Uji prediksi")
-            st.write(f"Audit data lolos. Evaluasi berurutan memakai {benchmark.get('train_samples',0)} hari latih dan {benchmark.get('test_samples',0)} hari uji. {best['Model']} mencatat MAE terendah: **{_format_number(best['Test MAE (menit)'],2)} menit** (R² {best['Test R2']:.3f}). Daya jelasnya rendah.")
+            with st.container(border=True):
+                st.markdown("#### Uji prediksi")
+                st.write(f"Audit data lolos. Evaluasi berurutan memakai {benchmark.get('train_samples',0)} hari latih dan {benchmark.get('test_samples',0)} hari uji. {best['Model']} mencatat MAE terendah: **{_format_number(best['Test MAE (menit)'],2)} menit** (R² {best['Test R2']:.3f}). Daya jelasnya rendah.")
 
     with st.expander("Catatan harian dan unduhan", icon=":material/table_view:"):
         render_data_explorer(
