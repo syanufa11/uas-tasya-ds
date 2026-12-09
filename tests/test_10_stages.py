@@ -1,10 +1,10 @@
 """Verification tests for the 10 Lecturer Data Science Stages & Single Source of Truth."""
 
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD_DIR = ROOT / "dashboard"
-import sys
 
 sys.path.insert(0, str(DASHBOARD_DIR))
 import sot  # noqa: E402

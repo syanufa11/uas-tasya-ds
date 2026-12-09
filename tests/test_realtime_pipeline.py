@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
-
-from streamlit.testing.v1 import AppTest
 
 from src.samsung_health.realtime_pipeline import (
     DataRefreshManager,
     compute_file_fingerprint,
 )
+
 
 def test_compute_file_fingerprint_missing_and_existing(tmp_path: Path) -> None:
     """Missing files return exists=False; existing files produce stable SHA-256."""
