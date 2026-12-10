@@ -275,8 +275,38 @@
                                     </div>
                                     <div class="col-md-6 mb-3">
                                        <details class="conclusion-card">
-                                          <summary class="text-warning">4. Keterbatasan Penelitian</summary>
+                                          <summary class="text-warning">4. Batasan Penelitian &amp; Penggunaan Model</summary>
                                           <ul class="mb-0 font-size-13 text-dark" id="notebookLimitations"><li>Data berasal dari satu pengguna (N=1).</li><li>Analisis bersifat eksploratif, bukan bukti sebab-akibat atau rekomendasi medis.</li></ul>
+                                       </details>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                       <details class="conclusion-card">
+                                          <summary class="text-info">5. Insight &amp; Rekomendasi</summary>
+                                          <div class="font-size-13 text-dark">
+                                             <p class="mb-1 font-weight-bold">Temuan dari data (dataset penelitian bawaan)</p>
+                                             <ul>
+                                                <li>Jam mulai tidur lebih bervariasi (IQR 2,33 jam) daripada jam bangun (IQR 1,00 jam).</li>
+                                                <li>Akhir pekan: tidur rata-rata 28,90 menit lebih panjang; jam tidur bergeser 37 menit dan jam bangun 71 menit lebih lambat dibanding hari kerja. Rata-rata terendah pada hari Senin (360,69 menit).</li>
+                                                <li>Korelasi aktivitas dengan durasi tidur pada tanggal yang sama negatif lemah (langkah: r = -0,1353; waktu aktif: r = -0,1399; n = 413) dan bukan bukti sebab-akibat.</li>
+                                             </ul>
+                                             <p class="mb-1 font-weight-bold">Saran (usulan, bukan hasil analisis)</p>
+                                             <ul class="mb-0">
+                                                <li>Pengguna dapat mempertimbangkan menjaga jam tidur dan jam bangun lebih konsisten, termasuk pada akhir pekan. Saran ini bersumber dari variasi jadwal yang teramati, bukan dari bukti bahwa cara ini akan memperbaiki tidur.</li>
+                                                <li>Pantau pola secara berkala sebagai bahan refleksi, dan coba perubahan kebiasaan secara bertahap.</li>
+                                                <li>Tidak ada saran menambah atau mengurangi aktivitas demi mengubah durasi tidur, karena hubungannya lemah dan tidak kausal.</li>
+                                                <li>Keluhan tidur yang menetap sebaiknya dikonsultasikan dengan tenaga kesehatan.</li>
+                                             </ul>
+                                          </div>
+                                       </details>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                       <details class="conclusion-card">
+                                          <summary class="text-secondary">6. Rancangan Penggunaan Data &amp; Privasi</summary>
+                                          <div class="font-size-13 text-dark">
+                                             <p><strong>Saat ini:</strong> hanya data pribadi satu pengguna. Split kronologis 335 latih / 84 uji; tanpa himpunan validasi terpisah dan tanpa personalisasi. Data 84 hari tersebut adalah data uji kronologis dari pengguna yang sama, bukan data uji independen.</p>
+                                             <p><strong>Usulan pengembangan (belum dilaksanakan):</strong> data publik yang beragam untuk training dan validation; data pribadi untuk uji atau personalisasi. Data pribadi yang sudah dipakai melatih atau menyetel model tidak boleh disebut data uji; bila personalisasi dilakukan, pisahkan periode penyesuaian dan periode uji.</p>
+                                             <p class="mb-0"><strong>Privasi:</strong> data kesehatan bersifat sensitif. Diperlukan persetujuan, pemeriksaan lisensi, anonimisasi, dan penyimpanan seminimal mungkin. Model dari data publik belum tentu cocok untuk setiap individu.</p>
+                                          </div>
                                        </details>
                                     </div>
                                  </div>
@@ -553,7 +583,7 @@
             if (metrics.length) {
                const best = metrics.reduce((a, b) => a["Test MAE (menit)"] < b["Test MAE (menit)"] ? a : b);
                document.getElementById("concModel").textContent =
-                  `${best["Model"]} mencatat MAE terendah ${best["Test MAE (menit)"].toFixed(2)} menit (R² ${best["Test R2"].toFixed(3)}).`;
+                  `${best["Model"]} mencatat MAE terendah ${best["Test MAE (menit)"].toFixed(2)} menit (R² ${best["Test R2"].toFixed(3)}). Artinya perkiraan durasi tidur rata-rata meleset sekitar ${Math.round(best["Test MAE (menit)"])} menit dan hanya menjelaskan sekitar ${(best["Test R2"] * 100).toFixed(1)}% variasi pada data uji. Ini perkiraan pola, bukan diagnosis atau jaminan.`;
             } else {
                const reason = data.benchmark?.reason || "Benchmark model belum tersedia.";
                document.getElementById("concModel").textContent = reason;

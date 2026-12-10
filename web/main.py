@@ -773,6 +773,18 @@ def get_notebook_output() -> JSONResponse:
                     ),
                     "Target tanpa label tidak diimputasi dan tidak masuk ke pemodelan.",
                     "Analisis eksploratif; bukan inferensi kausal atau rekomendasi medis.",
+                    (
+                        "Jumlah dan keterwakilan data terbatas "
+                        "(335 latih / 84 uji dari satu pengguna)."
+                    ),
+                    (
+                        "Faktor seperti stres, kafein, jadwal kerja, dan kondisi kesehatan "
+                        "tidak tercakup; R² uji hanya sekitar 0,09."
+                    ),
+                    (
+                        "Hasil model dan korelasi tidak membuktikan sebab-akibat; "
+                        "rekomendasi bersifat informatif."
+                    ),
                 ],
             },
         }
