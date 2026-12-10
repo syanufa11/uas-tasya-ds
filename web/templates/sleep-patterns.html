@@ -169,6 +169,19 @@
                                  <div id="chartHubungan" style="min-height: 300px;" class="mb-4"></div>
                                  <h6 class="font-weight-bold">Korelasi Same-Day (Pearson &amp; Spearman)</h6>
                                  <div class="table-responsive mb-4"><table class="table table-bordered"><thead><tr id="notebookCorrHead"></tr></thead><tbody id="notebookCorrBody"></tbody></table></div>
+                                 <h6 class="font-weight-bold">Heatmap Matriks Korelasi (Periode Utama)</h6>
+                                 <div class="row mb-4">
+                                    <div class="col-md-6 mb-3 mb-md-0">
+                                       <div class="p-2 border rounded bg-white">
+                                          <div id="chartHeatmapPearson" style="min-height: 260px;"></div>
+                                       </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                       <div class="p-2 border rounded bg-white">
+                                          <div id="chartHeatmapSpearman" style="min-height: 260px;"></div>
+                                       </div>
+                                    </div>
+                                 </div>
                                  <div class="row">
                                     <div class="col-lg-7 mb-3">
                                        <h6 class="font-weight-bold mb-2">Analisis Kuartil Langkah Harian (Q1–Q4)</h6>
@@ -345,6 +358,34 @@
             host.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Boxplot durasi tidur hari kerja dan akhir pekan"><text x="${width/2}" y="20" text-anchor="middle" fill="#222" font-size="13">Durasi Tidur: Hari Kerja vs Akhir Pekan</text>${axis}${shapes}<text transform="translate(15 ${height/2}) rotate(-90)" text-anchor="middle" fill="#555" font-size="12">Durasi Tidur (menit)</text></svg>`;
             attachNotebookTooltip(host);
          }
+         let heatmapPearsonChart = null, heatmapSpearmanChart = null;
+         function renderCorrHeatmap(elId, prevChart, title, labels, matrix) {
+            if (prevChart) prevChart.destroy();
+            const series = labels.map((rowLabel, i) => ({
+               name: rowLabel,
+               data: labels.map((colLabel, j) => ({ x: colLabel, y: Number(matrix[i][j].toFixed(2)) }))
+            })).reverse();
+            const chart = new ApexCharts(document.querySelector(elId), {
+               chart: { type: "heatmap", height: 260, toolbar: { show: false } },
+               title: { text: title, align: "center", style: { fontSize: "13px", fontWeight: 600, color: "#352879" } },
+               dataLabels: { enabled: true, style: { colors: ["#1f2937"] } },
+               plotOptions: {
+                  heatmap: {
+                     shadeIntensity: 0.5,
+                     colorScale: {
+                        ranges: [
+                           { from: -1.0, to: -0.3, color: "#3b82f6", name: "Negatif" },
+                           { from: -0.3, to: 0.3, color: "#e5e7eb", name: "Lemah" },
+                           { from: 0.3, to: 1.0, color: "#ef4444", name: "Positif" }
+                        ]
+                     }
+                  }
+               },
+               series
+            });
+            chart.render();
+            return chart;
+         }
          function renderNotebookEda() {
             if(!notebookOutput)return;
             const c=notebookOutput.charts;
@@ -353,6 +394,10 @@
             renderNotebookMonthly(c.monthly);renderNotebookBoxplot(c.weekday_sleep);
             renderNotebookTable('notebookWeekHead','notebookWeekBody',notebookOutput.weekday_weekend);
             renderNotebookTable('notebookCorrHead','notebookCorrBody',notebookOutput.correlations);
+            if (c.corr_heatmap) {
+               heatmapPearsonChart = renderCorrHeatmap('#chartHeatmapPearson', heatmapPearsonChart, 'Pearson (Periode Utama)', c.corr_heatmap.labels, c.corr_heatmap.pearson);
+               heatmapSpearmanChart = renderCorrHeatmap('#chartHeatmapSpearman', heatmapSpearmanChart, 'Spearman (Periode Utama)', c.corr_heatmap.labels, c.corr_heatmap.spearman);
+            }
          }
          const notebookOutputReady = fetch('/api/notebook-output',{cache:'no-store'})
             .then(r=>{if(r.status===404){const e=new Error('Belum ada dataset. Unggah CSV di halaman Ringkasan.');e.empty=true;throw e;}if(!r.ok)throw new Error(`API output grafik (${r.status})`);return r.json();})

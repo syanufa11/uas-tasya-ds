@@ -757,6 +757,23 @@ def get_notebook_output() -> JSONResponse:
                     "values": monthly.round(2).tolist(),
                 },
                 "weekday_sleep": [box_stats(weekday_sleep), box_stats(weekend_sleep)],
+                "corr_heatmap": {
+                    "labels": ["Durasi Tidur", "Langkah", "Waktu Aktif"],
+                    "pearson": (
+                        main[["sleep_duration_minutes", "step_count", "active_time_minutes"]]
+                        .dropna()
+                        .corr(method="pearson")
+                        .round(4)
+                        .values.tolist()
+                    ),
+                    "spearman": (
+                        main[["sleep_duration_minutes", "step_count", "active_time_minutes"]]
+                        .dropna()
+                        .corr(method="spearman")
+                        .round(4)
+                        .values.tolist()
+                    ),
+                },
             },
             "conclusion": {
                 "sleep_n": int(main.sleep_duration_minutes.notna().sum()),
