@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,7 @@ async def disable_api_cache(request: Request, call_next):
 
 _UPLOAD_PREVIEW: dict[str, pd.DataFrame] = {}
 _ACTIVE_UPLOAD: pd.DataFrame | None = None
+_ACTIVE_UPLOAD_FILE = Path(tempfile.gettempdir()) / "sleep_insights_active_upload.csv"
 _EXPECTED_UPLOAD_COLUMNS = [
     "date", "sleep_duration_minutes", "sleep_interval_minutes", "sleep_start_local",
     "sleep_end_local", "bedtime_hour", "wake_hour", "step_count", "active_time_minutes",
@@ -143,8 +145,9 @@ DENSE_MONTH_COVERAGE = 0.9  # ambang kepadatan label tidur per bulan
 
 def _dataset_source() -> tuple[str, str]:
     """Return (kind, label). The dataset comes only from the user's uploaded CSV."""
-    if _ACTIVE_UPLOAD is not None:
-        return "upload", f"CSV diunggah: {len(_ACTIVE_UPLOAD)} baris"
+    active = _load_dataset()
+    if not active.empty:
+        return "upload", f"CSV diunggah: {len(active)} baris"
     return "none", "Belum ada dataset"
 
 
@@ -163,9 +166,18 @@ def _main_period(df: pd.DataFrame) -> pd.DataFrame:
     return df[df["date"] >= start].copy() if start is not None else df.copy()
 
 def _load_dataset() -> pd.DataFrame:
-    """Return the uploaded CSV, or an empty frame (no demo/synthetic data)."""
+    """Return the uploaded CSV (memory or container tmp), or an empty frame."""
+    global _ACTIVE_UPLOAD
     if _ACTIVE_UPLOAD is not None:
         return _ACTIVE_UPLOAD.copy()
+    if _ACTIVE_UPLOAD_FILE.is_file():
+        try:
+            _ACTIVE_UPLOAD, _ = _validate_upload(
+                _ACTIVE_UPLOAD_FILE.read_text(encoding="utf-8-sig")
+            )
+            return _ACTIVE_UPLOAD.copy()
+        except Exception:
+            _ACTIVE_UPLOAD_FILE.unlink(missing_ok=True)
     return pd.DataFrame()
 
 
@@ -195,7 +207,7 @@ def serve_data_quality() -> FileResponse:
 
 @app.post("/api/upload-csv")
 async def upload_csv(request: Request) -> JSONResponse:
-    raw = (await request.body()).decode("utf-8", errors="replace")
+    raw = (await request.body()).decode("utf-8-sig", errors="replace")
     if not raw.strip():
         return JSONResponse({"error": "File CSV kosong."}, status_code=400)
     try:
@@ -231,6 +243,12 @@ async def confirm_csv(request: Request) -> JSONResponse:
             status_code=400,
         )
     _ACTIVE_UPLOAD = df
+    try:
+        out = df.copy()
+        out["date"] = out["date"].dt.strftime("%d/%m/%Y")
+        _ACTIVE_UPLOAD_FILE.write_text(out.to_csv(index=False), encoding="utf-8")
+    except OSError:
+        pass
     return JSONResponse({"ok": True, "rows": len(df)})
 
 
@@ -246,6 +264,7 @@ def reset_csv() -> JSONResponse:
     global _ACTIVE_UPLOAD
     _ACTIVE_UPLOAD = None
     _UPLOAD_PREVIEW.clear()
+    _ACTIVE_UPLOAD_FILE.unlink(missing_ok=True)
     return JSONResponse({"ok": True})
 
 

@@ -15,8 +15,10 @@ DATA = Path(__file__).resolve().parent.parent / "data_processed" / "samsung_heal
 @pytest.fixture(autouse=True)
 def _reset_upload():
     main._ACTIVE_UPLOAD = None
+    main._ACTIVE_UPLOAD_FILE.unlink(missing_ok=True)
     yield
     main._ACTIVE_UPLOAD = None
+    main._ACTIVE_UPLOAD_FILE.unlink(missing_ok=True)
 
 
 def test_no_dataset_without_upload():
