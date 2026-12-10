@@ -441,7 +441,11 @@ def sidebar_controls() -> None:
     # the shared file. The file is the bridge between the two local interfaces.
     shared_bytes = SHARED_UPLOAD_PATH.read_bytes() if SHARED_UPLOAD_PATH.is_file() else None
     session_bytes = st.session_state.get("uploaded_csv_bytes")
-    if shared_bytes is None and session_bytes:
+    if (
+        shared_bytes is None
+        and session_bytes
+        and not st.session_state.get("uploaded_csv_from_storage")
+    ):
         _clear_uploaded_csv_state()
     elif shared_bytes is not None and shared_bytes != session_bytes:
         file_hash = hashlib.sha256(shared_bytes).hexdigest()[:16]
