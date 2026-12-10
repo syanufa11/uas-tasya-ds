@@ -15,8 +15,6 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from scipy import stats
 
-from src.samsung_health.dashboard_data import demo_dataset
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT_DIR / "dashboard"
 WEB_DIR = Path(__file__).resolve().parent
@@ -34,7 +32,7 @@ from sot import (  # noqa: E402
     correlation_strength_label,
 )
 
-app = FastAPI(title="Sleep Insights — SERVER360")
+app = FastAPI(title="Sleep Insights â€” SERVER360")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
@@ -108,6 +106,9 @@ def _validate_upload(raw: str) -> tuple[pd.DataFrame, list[str]]:
         if invalid(df[column].dropna()).any():
             raise ValueError(f"Nilai {column} di luar rentang yang masuk akal.")
 
+    main = _main_period(df)
+    main_start = main["date"].min().strftime("%d-%m-%Y")
+    main_end = main["date"].max().strftime("%d-%m-%Y")
     notes = [
         f"{len(df)} baris dan {len(df.columns)} kolom lolos validasi format dan nilai.",
         (
@@ -120,8 +121,8 @@ def _validate_upload(raw: str) -> tuple[pd.DataFrame, list[str]]:
             "menghapus outlier statistik, atau membuang hari kosong."
         ),
         (
-            "740 baris kalender dapat tetap valid. Periode utama notebook "
-            "(1 Okt 2025–18 Nov 2026) adalah filter analisis terpisah, bukan aturan cleaning."
+            f"{len(df)} baris kalender dapat tetap valid. Periode utama notebook "
+            f"({main_start}–{main_end}) adalah filter analisis terpisah, bukan aturan cleaning."
         ),
     ]
     return df.sort_values("date").reset_index(drop=True), notes
@@ -137,27 +138,35 @@ def _format_local_timestamp(value: Any) -> str | None:
     return timestamp.tz_convert("Asia/Jakarta").strftime("%d-%m-%Y %H:%M")
 
 
+DENSE_MONTH_COVERAGE = 0.9  # ambang kepadatan label tidur per bulan
+
+
+def _dataset_source() -> tuple[str, str]:
+    """Return (kind, label). The dataset comes only from the user's uploaded CSV."""
+    if _ACTIVE_UPLOAD is not None:
+        return "upload", f"CSV diunggah: {len(_ACTIVE_UPLOAD)} baris"
+    return "none", "Belum ada dataset"
+
+
+def _main_period(df: pd.DataFrame) -> pd.DataFrame:
+    """Periode Utama = pemantauan padat: mulai dari bulan pertama yang, bersama semua
+    bulan sesudahnya, memiliki label tidur >= 90%. Jika tidak ada, seluruh data."""
+    if df.empty:
+        return df.copy()
+    monthly = df.set_index("date")["sleep_duration_minutes"].notna().resample("MS").mean()
+    dense = monthly.ge(DENSE_MONTH_COVERAGE)
+    start = None
+    for month in reversed(monthly.index):
+        if not dense[month]:
+            break
+        start = month
+    return df[df["date"] >= start].copy() if start is not None else df.copy()
+
 def _load_dataset() -> pd.DataFrame:
-    """Load an uploaded CSV or the explicitly synthetic public demo dataset."""
+    """Return the uploaded CSV, or an empty frame (no demo/synthetic data)."""
     if _ACTIVE_UPLOAD is not None:
         return _ACTIVE_UPLOAD.copy()
-    frame = demo_dataset().rename(
-        columns={
-            "duration_h": "sleep_duration_minutes",
-            "bed_hour": "bedtime_hour",
-            "wake_hour": "wake_hour",
-            "active_min": "active_time_minutes",
-        }
-    )
-    frame["sleep_duration_minutes"] *= 60
-    frame["active_time_minutes"] = frame["active_time_minutes"].astype(float)
-    frame["weekday"] = frame["date"].dt.day_name()
-    frame["sleep_interval_minutes"] = frame["sleep_duration_minutes"]
-    frame["sleep_start_local"] = pd.NaT
-    frame["sleep_end_local"] = pd.NaT
-    frame["secondary_sleep_session_count"] = 0
-    frame["day_of_week"] = frame["weekday"]
-    return frame
+    return pd.DataFrame()
 
 
 def _load_benchmark() -> dict[str, Any]:
@@ -247,6 +256,7 @@ def get_dashboard_data(
     df = _load_dataset()
     if df.empty:
         return JSONResponse({"error": "Dataset tidak ditemukan."}, status_code=404)
+    df = _main_period(df)  # notebook: ringkasan dashboard memakai Periode Utama
 
     if day_type == "weekday" and "is_weekend" in df.columns:
         df = df[~df["is_weekend"].astype(bool)]
@@ -334,13 +344,14 @@ def get_dashboard_data(
     for column in ("sleep_start_local", "sleep_end_local"):
         if column in records_df.columns:
             records_df[column] = records_df[column].map(_format_local_timestamp)
-    records = records_df.fillna("—").to_dict(orient="records")
+    records = records_df.fillna("â€”").to_dict(orient="records")
 
     benchmark = _load_benchmark()
 
     return JSONResponse(
         {
-            "source_label": f"CSV diunggah: {len(df)} baris",
+            "source_label": _dataset_source()[1],
+            "source_kind": _dataset_source()[0],
             "kpis": {
                 "total_days": int(len(df)),
                 "sleep_days": int(len(sleep_df)),
@@ -363,10 +374,10 @@ def get_dashboard_data(
                 "active": active_series,
             },
             "audit_counts": audit_counts,
-            "audit_table": audit_df.fillna("—").to_dict(orient="records"),
-            "descriptive_table": desc_df.fillna("—").to_dict(orient="records"),
+            "audit_table": audit_df.fillna("â€”").to_dict(orient="records"),
+            "descriptive_table": desc_df.fillna("â€”").to_dict(orient="records"),
             "quartile_table": (
-                quartile_df.fillna("—").to_dict(orient="records")
+                quartile_df.fillna("â€”").to_dict(orient="records")
                 if not quartile_df.empty
                 else []
             ),
@@ -432,9 +443,7 @@ def get_notebook_output() -> JSONResponse:
     df = _load_dataset()
     if df.empty:
         return JSONResponse({"error": "Dataset tidak ditemukan."}, status_code=404)
-    main = df[df.date.between("2025-10-01", "2026-11-18")].copy()
-    if main.empty:
-        main = df.copy()
+    main = _main_period(df)
     summary_cols = [
         c
         for c in [
@@ -460,7 +469,7 @@ def get_notebook_output() -> JSONResponse:
     def circular(column: str) -> dict:
         values = main[column].dropna().to_numpy(dtype=float)
         if not len(values):
-            return {"mean_hour": None, "clock": "—", "resultant_length": None}
+            return {"mean_hour": None, "clock": "â€”", "resultant_length": None}
         angles = values * 2 * np.pi / 24
         sin_m, cos_m = np.sin(angles).mean(), np.cos(angles).mean()
         mean_hour = float((np.arctan2(sin_m, cos_m) % (2 * np.pi)) * 24 / (2 * np.pi))
@@ -556,7 +565,7 @@ def get_notebook_output() -> JSONResponse:
     ) -> dict:
         counts, edges = np.histogram(series.dropna(), bins=bins, range=value_range)
         return {
-            "labels": [f"{edges[i]:.0f}–{edges[i + 1]:.0f}" for i in range(len(counts))],
+            "labels": [f"{edges[i]:.0f}â€“{edges[i + 1]:.0f}" for i in range(len(counts))],
             "values": counts.astype(int).tolist(),
             "edges": edges.tolist(),
             "centers": ((edges[:-1] + edges[1:]) / 2).tolist(),
@@ -606,6 +615,8 @@ def get_notebook_output() -> JSONResponse:
     n_train = int(n_labeled * 0.8)
     return JSONResponse(
         {
+            "source_kind": _dataset_source()[0],
+            "source_label": _dataset_source()[1],
             "full_rows": len(df),
             "main_rows": len(main),
             "main_start": main.date.min().strftime("%d-%m-%Y"),
@@ -679,3 +690,4 @@ def get_notebook_output() -> JSONResponse:
             },
         }
     )
+

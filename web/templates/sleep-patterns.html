@@ -202,7 +202,7 @@
                               </div>
                               <div class="tab-pane fade" id="tab-eda" role="tabpanel">
                                  <h5>Distribusi dan Pola Kalender — Periode Utama</h5>
-                                 <p class="text-muted">Periode 1 Oktober 2025–18 November 2026, mengikuti notebook.</p>
+                                 <p class="text-muted" id="notebookEdaPeriod">Periode utama mengikuti data yang diunggah.</p>
                                  <div id="notebookEdaError" class="alert alert-warning d-none"></div>
                                  <div class="notebook-eda-grid">
                                     <div id="notebookSleepHist" class="notebook-eda-chart"></div>
@@ -354,9 +354,9 @@
             renderNotebookTable('notebookCorrHead','notebookCorrBody',notebookOutput.correlations);
          }
          const notebookOutputReady = fetch('/api/notebook-output',{cache:'no-store'})
-            .then(r=>{if(!r.ok)throw new Error(`API output grafik (${r.status})`);return r.json();})
-            .then(d=>{if(!d.charts)throw new Error(d.error||'Data grafik tidak tersedia.');notebookOutput=d;requestAnimationFrame(renderNotebookEda);return notebookOutput;})
-            .catch(error=>{const alert=document.getElementById('notebookEdaError');alert.textContent=`Grafik gagal dimuat: ${error.message}`;alert.classList.remove('d-none');console.error(error);return null;});
+            .then(r=>{if(r.status===404){const e=new Error('Belum ada dataset. Unggah CSV di halaman Ringkasan.');e.empty=true;throw e;}if(!r.ok)throw new Error(`API output grafik (${r.status})`);return r.json();})
+            .then(d=>{if(!d.charts)throw new Error(d.error||'Data grafik tidak tersedia.');notebookOutput=d;document.getElementById('notebookEdaPeriod').textContent=`Periode ${d.main_start} s.d. ${d.main_end} (${d.main_rows} hari), dihitung otomatis dari data yang diunggah.`;requestAnimationFrame(renderNotebookEda);return notebookOutput;})
+            .catch(error=>{const alert=document.getElementById('notebookEdaError');alert.textContent=error.empty?error.message:`Grafik gagal dimuat: ${error.message}`;alert.classList.remove('d-none');console.error(error);return null;});
          function showNotebookEda() {
             const panel=document.querySelector('#tab-eda');
             document.querySelectorAll('#analysisTabsContent .tab-pane').forEach(pane=>pane.classList.remove('show','active'));
