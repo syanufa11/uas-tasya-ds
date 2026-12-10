@@ -359,19 +359,6 @@ def render_analysis_filter_popover() -> None:
                 help_text="Periode Utama: 1 Okt 2025 – 18 Nov 2026 (414 hari). "
                 "Seluruh Dataset: 9 Nov 2024 – 18 Nov 2026 (740 hari).",
             )
-        st.date_input(
-            "Rentang tanggal",
-            min_value=min_date,
-            max_value=max_date,
-            format="DD/MM/YYYY",
-            key="analysis_period",
-        )
-        render_filter_control(
-            "Jenis hari",
-            options=["Semua", "Hari kerja", "Akhir pekan"],
-            default="Semua",
-            key="day_type",
-        )
         render_filter_control(
             "Catatan tidur",
             options=["Semua", "Ada catatan", "Tidak tercatat"],
@@ -478,8 +465,23 @@ def sidebar_controls() -> None:
             if has_uploaded_dataset()
             else (MAIN_PERIOD_START, max(MAIN_PERIOD_END, max_date))
         )
+    if "day_type" not in st.session_state:
+        st.session_state["day_type"] = "Semua"
 
     with st.sidebar:
+        st.date_input(
+            "Rentang tanggal",
+            min_value=min_date,
+            max_value=max_date,
+            format="DD/MM/YYYY",
+            key="analysis_period",
+        )
+        render_filter_control(
+            "Jenis hari",
+            options=["Semua", "Hari kerja", "Akhir pekan"],
+            default="Semua",
+            key="day_type",
+        )
         with render_expandable_panel(
             "Sumber data (CSV)",
             expanded=True,

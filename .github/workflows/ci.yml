@@ -25,12 +25,12 @@ jobs:
           cache: "pip"
           cache-dependency-path: |
             requirements.txt
-            requirements/modeling.txt
+            requirements/dev.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements/modeling.txt streamlit plotly altair pytest ruff pyyaml
+          pip install -r requirements/dev.txt
 
       - name: Check Python syntax
         run: python -m compileall -q src dashboard/sot.py web scripts tests
@@ -46,11 +46,10 @@ jobs:
           python -c "
           from pathlib import Path
           import json
-          config = json.loads(Path('railway.json').read_text(encoding='utf-8'))
-          assert config['build']['builder'] == 'RAILPACK'
-          assert config['build']['buildCommand'] == 'pip install -r requirements.txt'
-          assert config['deploy']['startCommand'].startswith('uvicorn web.main:app ')
-          assert config['deploy']['healthcheckPath'] == '/'
+          railway = json.loads(Path('railway.json').read_text(encoding='utf-8'))
+          assert railway['build']['builder'] == 'RAILPACK'
+          assert railway['deploy']['startCommand'] == 'uvicorn web.main:app --host 0.0.0.0 --port $PORT'
+          assert railway['deploy']['healthcheckPath'] == '/'
           from web.main import app
           paths = {route.path for route in app.routes}
           assert {'/', '/sleep-patterns', '/data-quality', '/api/dashboard-data'} <= paths

@@ -1,0 +1,7 @@
+# Dev/CI only. Production (Railway) uses ../requirements.txt.
+-r modeling.txt
+streamlit>=1.67,<2
+altair
+plotly>=6,<7
+pytest
+ruff

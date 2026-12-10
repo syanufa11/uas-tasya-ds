@@ -13,7 +13,7 @@ Proyek Data Science tingkat S2 untuk audit, pembersihan, analisis pola dan konsi
 - Melakukan audit *read-only* terhadap struktur, skema, tipe data, kelengkapan, dan rentang waktu pada ekspor mentah Samsung Health.
 - Menyiapkan alur pembersihan dan transformasi data yang *reproducible* tanpa mengubah data mentah dan tanpa *data leakage* pada data temporal.
 - Menganalisis pola durasi, waktu tidur/bangun, serta konsistensi tidur (termasuk perbandingan hari kerja dan akhir pekan).
-- Menyediakan dashboard interaktif berbasis Streamlit untuk eksplorasi metrik kualitas data, pola tidur, dan metodologi penelitian (saat ini menggunakan data demo sintetis yang aman untuk publikasi).
+- Menyediakan dashboard web FastAPI untuk eksplorasi pola tidur dan kualitas data; pengguna mengunggah CSV secara langsung.
 
 Dokumentasi latar belakang, masalah pengguna, objektif bisnis, manfaat, dan
 luaran yang diharapkan tersedia di
@@ -73,7 +73,7 @@ Ikon antarmuka: [Lucide](https://lucide.dev/), SVG lokal berlisensi ISC dengan
 atribusi Feather. Rincian: [sistem ikon dashboard](docs/icon_system.md).
 
 - **Bahasa**: Python 3.x
-- **Dashboard & Visualisasi**: Streamlit (`>=1.67,<2`), Plotly, Altair
+- **Web dashboard**: FastAPI, Uvicorn, HTML, CSS, JavaScript
 - **Pengolahan Data**: pandas, NumPy
 - **Kerangka Kerja & Dokumentasi**: CRISP-DM, Git, Markdown
 
@@ -98,28 +98,23 @@ atribusi Feather. Rincian: [sistem ikon dashboard](docs/icon_system.md).
 
 3. **Instal dependensi dashboard:**
    ```bash
-   pip install -r dashboard/requirements.txt
+   pip install -r requirements.txt
    ```
+   Untuk pengembangan/tes (termasuk Streamlit legacy): `pip install -r requirements/dev.txt`.
 
 ---
 
-## 6. Cara Menjalankan Dashboard
+## 6. Cara Menjalankan Web Dashboard
 
 Jalankan perintah berikut dari root proyek:
 
 ```bash
-streamlit run dashboard/app.py
+uvicorn web.main:app --reload
 ```
 
-Dashboard akan terbuka di browser (default `http://localhost:8501`) dengan struktur navigasi **Ringkasan Eksekutif + 10 Tahap Data Science** (sesuai `dashboard/app.py`):
+Buka `http://127.0.0.1:8000`. Halaman: `/` (ringkasan), `/sleep-patterns`, `/data-quality`, dan `/api/dashboard-data`. CSV diunggah langsung lewat browser dan tidak disimpan di repositori.
 
-- **Ringkasan Eksekutif:** *Ringkasan & Peta 10 Tahap* (`overview`)
-- **Tahap 1–2 (Bisnis & Data):** *1. Business Understanding*, *2. Mengumpulkan Data*
-- **Tahap 3–4 (Telaah & Validasi):** *3. Menelaah Data* (terintegrasi dengan analitik pola tidur, konsistensi, aktivitas fisik, dan relasi tidur–aktivitas), *4. Memvalidasi Data*
-- **Tahap 5–7 (Persiapan & Konstruksi):** *5. Menentukan Objek Data*, *6. Membersihkan Data*, *7. Mengkonstruksi Data*
-- **Tahap 8–10 (Label, Model & Evaluasi):** *8. Menentukan Label Data*, *9. Membangun Model*, *10. Mengevaluasi Hasil Pemodelan* (serta *UI Playground* opsional pada mode pengembang `?dev=1`)
-
-Seluruh tampilan publik menggunakan data demo sintetis apabila dataset lokal privat tidak tersedia.
+Dashboard Streamlit lama (`dashboard/`) hanya dipertahankan sebagai kode legacy dan tidak dipakai untuk deployment. Untuk menjalankannya: `pip install -r requirements/dev.txt` lalu `streamlit run dashboard/app.py`.
 
 ---
 
@@ -154,11 +149,12 @@ Jalankan pemeriksaan berikut dari root proyek (tidak memerlukan data Samsung Hea
 
 ---
 
-## 8. CI/CD dan Deployment (Streamlit Community Cloud)
+## 8. CI/CD dan Deployment
 
-- **CI otomatis:** Workflow `.github/workflows/ci.yml` berjalan pada setiap `push` ke `main`, `pull_request` ke `main`, serta `workflow_dispatch` untuk menjalankan pemeriksaan sintaks, Ruff, `pytest`, validasi konfigurasi/import Streamlit, dan guard privasi.
-- **Free Hosting:** Target deployment menggunakan **Streamlit Community Cloud** (`https://share.streamlit.io/`) dengan branch `main` dan entrypoint `dashboard/app.py` (mode demo sintetis, tanpa dataset pribadi).
-- Panduan lengkap arsitektur CI/CD, langkah deployment, pembaruan dashboard, dan troubleshooting tersedia di [docs/deployment.md](docs/deployment.md).
+- Workflow `.github/workflows/ci.yml` memeriksa sintaks, lint, tes, konfigurasi FastAPI/hosting, dan privasi pada push serta pull request ke `main`.
+- Hosting utama adalah **Railway** (`railway.json`, builder Railpack). Hubungkan service Railway ke repo GitHub, branch `main`, dan aktifkan *Wait for CI* agar deploy hanya berjalan setelah workflow CI lulus.
+- Start command: `uvicorn web.main:app --host 0.0.0.0 --port $PORT`; healthcheck `/`.
+- Panduan lengkap: [docs/deployment.md](docs/deployment.md).
 
 ### Checklist Command Sebelum Push / Deploy
 
@@ -203,7 +199,7 @@ Praktik pengembangan perangkat lunak Python pada AI Skills (`.github/skills/pyth
 ## Dashboard analitik
 
 Skill orisinal `build-admin-panel` tersedia untuk Copilot di `.github/skills/`.
-Dashboard tetap Streamlit dengan Plotly dan analisis Altair yang dipertahankan.
+Web dashboard berjalan dengan FastAPI dan halaman HTML/CSS/JavaScript.
 Filter bersama meliputi periode, jendela hari, dan jenis hari. Tema terang/gelap
 tersedia pada menu Settings > Appearance. Semua angka publik bersifat sintetis;
 korelasi tidak menyatakan sebab-akibat.
