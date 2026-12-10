@@ -43,18 +43,18 @@ jobs:
 
       - name: Validate Railway configuration and FastAPI app
         run: |
-          python -c "
+          python - <<'EOF'
           from pathlib import Path
           import json
-          railway = json.loads(Path('railway.json').read_text(encoding='utf-8'))
-          assert railway['build']['builder'] == 'RAILPACK'
-          assert railway['deploy']['startCommand'] == 'uvicorn web.main:app --host 0.0.0.0 --port $PORT'
-          assert railway['deploy']['healthcheckPath'] == '/'
+          railway = json.loads(Path("railway.json").read_text(encoding="utf-8"))
+          assert railway["build"]["builder"] == "RAILPACK"
+          assert railway["deploy"]["startCommand"] == "uvicorn web.main:app --host 0.0.0.0 --port $PORT"
+          assert railway["deploy"]["healthcheckPath"] == "/"
           from web.main import app
           paths = {route.path for route in app.routes}
-          assert {'/', '/sleep-patterns', '/data-quality', '/api/dashboard-data'} <= paths
-          print('Railway configuration and FastAPI routes passed.')
-          "
+          assert {"/", "/sleep-patterns", "/data-quality", "/api/dashboard-data"} <= paths
+          print("Railway configuration and FastAPI routes passed.")
+          EOF
 
       - name: Check for sensitive files and credential leaks
         run: python scripts/check_privacy.py
