@@ -32,7 +32,7 @@ from sot import (  # noqa: E402
     correlation_strength_label,
 )
 
-app = FastAPI(title="Sleep Insights â€” SERVER360")
+app = FastAPI(title="Sleep Insights — SERVER360")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
@@ -249,6 +249,77 @@ def reset_csv() -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
+def _build_dynamic_stages(
+    full_df: pd.DataFrame,
+    main_df: pd.DataFrame,
+    audit_counts: dict[str, Any],
+    benchmark: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Build 10-stage summaries dynamically from the uploaded dataset and benchmark."""
+    full_n = len(full_df)
+    main_n = len(main_df)
+    full_missing = int(full_df["sleep_duration_minutes"].isna().sum())
+    main_missing = int(main_df["sleep_duration_minutes"].isna().sum())
+    labeled_n = int(full_df["sleep_duration_minutes"].notna().sum())
+    dups = int(full_df["date"].duplicated().sum())
+    outliers = int(audit_counts.get("step_outliers", 0))
+    train_n = benchmark.get("train_samples", 0)
+    test_n = benchmark.get("test_samples", 0)
+    metrics = benchmark.get("metrics", [])
+    by_model = {m.get("Model"): m for m in metrics}
+    lr = by_model.get("LinearRegression")
+    rf = by_model.get("RandomForestRegressor")
+    eval_summary = (
+        f"Evaluasi kronologis selesai: LinearRegression "
+        f"(MAE {lr['Test MAE (menit)']} mnt; R² {lr['Test R2']}) & "
+        f"RandomForestRegressor (MAE {rf['Test MAE (menit)']} mnt; R² {rf['Test R2']})."
+        if lr and rf
+        else f"Status benchmark: {benchmark.get('status', 'BLOCKED')}."
+    )
+    overrides = {
+        2: (
+            f"Dataset gabungan {full_n} hari ({full_df.shape[1]} kolom) tersedia dan "
+            "terintegrasi pada zona waktu lokal Asia/Jakarta (WIB)."
+        ),
+        4: (
+            f"Audit missing values ({full_missing}/{full_n} penuh; "
+            f"{main_missing}/{main_n} utama), duplikasi ({dups}), "
+            "rentang nilai, dan rekomendasi non-destruktif selesai."
+        ),
+        5: (
+            f"Kriteria inklusi/eksklusi dan kamus {full_df.shape[1]} atribut kanonik "
+            f"ditetapkan ({full_n} penuh; {main_n} periode utama)."
+        ),
+        6: (
+            "Pembersihan non-destruktif diterapkan: 0 imputasi target; "
+            f"{outliers} outlier langkah pada periode utama dipertahankan."
+        ),
+        7: (
+            f"Dataset ({full_n}×{full_df.shape[1]}) & fitur historis bebas leakage "
+            "(lag H-1, rolling 7 hari, atribut kalender) terbentuk; preprocessing "
+            "(SimpleImputer & StandardScaler) terpasang di dalam Pipeline modeling."
+        ),
+        8: (
+            f"Target numerik sleep_duration_minutes ({labeled_n} observasi valid, "
+            "tanpa imputasi target) ditetapkan untuk regresi kronologis."
+        ),
+        9: (
+            "2 model regresi (LinearRegression & RandomForestRegressor) + baseline "
+            f"DummyRegressor dilatih pada split kronologis 80/20 "
+            f"({train_n} train / {test_n} test)."
+        ),
+        10: eval_summary,
+    }
+    return [
+        {
+            "stage": s.number,
+            "title": s.title,
+            "summary": overrides.get(s.number, s.summary),
+        }
+        for s in STAGE_REGISTRY
+    ]
+
+
 @app.get("/api/dashboard-data")
 def get_dashboard_data(
     day_type: str = Query("all", description="all | weekday | weekend"),
@@ -344,7 +415,7 @@ def get_dashboard_data(
     for column in ("sleep_start_local", "sleep_end_local"):
         if column in records_df.columns:
             records_df[column] = records_df[column].map(_format_local_timestamp)
-    records = records_df.fillna("â€”").to_dict(orient="records")
+    records = records_df.fillna("—").to_dict(orient="records")
 
     benchmark = _load_benchmark()
 
@@ -374,17 +445,14 @@ def get_dashboard_data(
                 "active": active_series,
             },
             "audit_counts": audit_counts,
-            "audit_table": audit_df.fillna("â€”").to_dict(orient="records"),
-            "descriptive_table": desc_df.fillna("â€”").to_dict(orient="records"),
+            "audit_table": audit_df.fillna("—").to_dict(orient="records"),
+            "descriptive_table": desc_df.fillna("—").to_dict(orient="records"),
             "quartile_table": (
-                quartile_df.fillna("â€”").to_dict(orient="records")
+                quartile_df.fillna("—").to_dict(orient="records")
                 if not quartile_df.empty
                 else []
             ),
-            "stages": [
-                {"stage": s.number, "title": s.title, "summary": s.summary}
-                for s in STAGE_REGISTRY
-            ],
+            "stages": _build_dynamic_stages(_load_dataset(), df, audit_counts, benchmark),
             "dictionary": CANONICAL_DATA_DICTIONARY,
             "benchmark": benchmark,
             "records": records,
@@ -469,7 +537,7 @@ def get_notebook_output() -> JSONResponse:
     def circular(column: str) -> dict:
         values = main[column].dropna().to_numpy(dtype=float)
         if not len(values):
-            return {"mean_hour": None, "clock": "â€”", "resultant_length": None}
+            return {"mean_hour": None, "clock": "—", "resultant_length": None}
         angles = values * 2 * np.pi / 24
         sin_m, cos_m = np.sin(angles).mean(), np.cos(angles).mean()
         mean_hour = float((np.arctan2(sin_m, cos_m) % (2 * np.pi)) * 24 / (2 * np.pi))
@@ -565,7 +633,7 @@ def get_notebook_output() -> JSONResponse:
     ) -> dict:
         counts, edges = np.histogram(series.dropna(), bins=bins, range=value_range)
         return {
-            "labels": [f"{edges[i]:.0f}â€“{edges[i + 1]:.0f}" for i in range(len(counts))],
+            "labels": [f"{edges[i]:.0f}–{edges[i + 1]:.0f}" for i in range(len(counts))],
             "values": counts.astype(int).tolist(),
             "edges": edges.tolist(),
             "centers": ((edges[:-1] + edges[1:]) / 2).tolist(),
